@@ -349,7 +349,7 @@
         } },
         { id: 'q3', type: 'gen', gen: function (rnd, K) {
           var nbsp = '\u00a0';
-          var acct = rnd.step(10000, 50000, 1000), r = rnd.pick([1, 2, 3]), maxLoss = rnd.step(50, 300, 10);
+          var acct = rnd.step(10000, 50000, 1000), r = rnd.pick([1, 2]), maxLoss = rnd.step(50, 300, 10);
           var risk = K.round(acct * r / 100, 2), ratio = risk / maxLoss;
           var n = Math.floor(ratio + 1e-9);
           var tail = n === 0

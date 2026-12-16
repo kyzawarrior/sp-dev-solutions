@@ -280,7 +280,9 @@
           var s = rnd.pick([40, 50, 80, 100, 120, 160, 200]), up = rnd.pick([5, 10, 15]), days = rnd.pick([30, 45, 60]);
           var k = K.round(s * (100 + up) / 100, 2);
           var prem = K.round(K.bs.priceDays('call', s, k, days, 0.3, 0.04), 2);
-          var be = K.round(k + prem, 2), pct = K.round((be - s) / s * 100, 2);
+          /* Přesný výsledek může končit pětkou na třetím místě (44,69 / 40 → 11,725 %). Plovoucí čárka ho
+             spočítá jako 11,72499…, takže drobná korekce zajistí běžné zaokrouhlení nahoru (11,73 %). */
+          var be = K.round(k + prem, 2), pct = K.round((be - s) / s * 100 + 1e-9, 2);
           return { type: 'num',
             q: 'Akcie stojí ' + K.fmt.short(s) + nbsp + '$. Call se strikem ' + K.fmt.short(k) + nbsp + '$ a expirací za ' + days + ' dní stojí ' + K.fmt.money(prem) + '. O kolik procent musí akcie do expirace vyrůst, abys byl v bodě zvratu? (v %, na 2 desetinná místa)',
             answer: pct, tol: 0.01, unit: '%',

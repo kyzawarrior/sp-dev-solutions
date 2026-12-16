@@ -308,7 +308,7 @@
           ] },
           { type: 'callout', variant: 'warn', title: 'Neroluj ztráty donekonečna', html: '<p>Rolování za kredit vypadá jako výhra, ale ztráta nezmizela – jen se přesunula do nové pozice s delší dobou rizika. Než přeroluješ, zeptej se: <em>Otevřel bych tuhle novou pozici i dnes, kdybych žádnou neměl?</em> Pokud ne, je lepší ztrátu uzavřít.</p>' },
           { type: 'check', question: { type: 'num',
-            q: 'Máš krytý call 105, do expirace zbývá 5 dní a XYZ stojí 108 $. Call 105 koupíš zpět za ' + f.money(ccOld) + ' a prodáš call 110 s expirací za 35 dní za ' + f.money(ccNew) + '. Kolik za toto rolování nahoru a ven zaplatíš? (v $ za kontrakt)',
+            q: 'Máš krytý call 105, do expirace zbývá 5 dní a XYZ stojí 108 $. Call 105 koupíš zpět za ' + f.money(ccOld) + ' a prodáš call 110 s expirací za 35 dní za ' + f.money(ccNew) + '. Kolik za toto rolování nahoru a ven zaplatíš? (v $ za kontrakt, jako kladné číslo)',
             answer: ccRoll, tol: 0.01, unit: '$',
             explain: f.num(ccOld) + ' − ' + f.num(ccNew) + ' = ' + f.money(ccRoll / 100) + ' za akcii, tedy ' + usd(ccRoll) + ' za kontrakt (čistý debet). Za to se ti strop posune ze 105 na 110 $, takže při odkoupení dostaneš za akcie o 500 $ víc.' } }
         ]
