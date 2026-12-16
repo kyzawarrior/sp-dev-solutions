@@ -48,11 +48,12 @@
     return [label, f.pct(SKEW[k], 0), f.money(bs(type, k, 30, { iv: SKEW[k] })), f.money(bs(type, k, 30))];
   }
   var rowsSkew = [
-    skewRow('Put 90 (OTM)', 'put', 90),
-    skewRow('Put 95 (OTM)', 'put', 95),
-    ['Call / put 100 (ATM)', f.pct(0.30, 0), f.num(C30) + ' / ' + f.money(P30), f.num(C30) + ' / ' + f.money(P30)],
-    skewRow('Call 105 (OTM)', 'call', 105),
-    skewRow('Call 110 (OTM)', 'call', 110)
+    skewRow('Put 90', 'put', 90),
+    skewRow('Put 95', 'put', 95),
+    skewRow('Put 100', 'put', 100),
+    skewRow('Call 100', 'call', 100),
+    skewRow('Call 105', 'call', 105),
+    skewRow('Call 110', 'call', 110)
   ];
   var put90s = bs('put', 90, 30, { iv: SKEW[90] }), call110s = bs('call', 110, 30, { iv: SKEW[110] });
   var bearPutFlat = K.round(P30 - bs('put', 90, 30), 2), bearPutSkew = K.round(P30 - put90s, 2);
@@ -84,14 +85,14 @@
         title: 'Co je volatilita',
         blocks: [
           { type: 'text', html: '<p>Dvě akcie stojí na začátku i na konci roku 100 $. První se celý rok držela mezi 95 a 105 $, druhá se mezitím propadla na 60 $ a pak vyletěla na 140 $. Výsledek je stejný, cesta úplně jiná. <span class="term" data-term="volatilita">Volatilita</span> měří právě tu cestu – jak moc cena kolísá. O směru neříká nic.</p>' +
-            '<p>Statisticky je volatilita směrodatná odchylka denních procentních změn ceny, převedená na celý rok. Když ji spočítáš z minulých cen, dostaneš <span class="term" data-term="hv">historickou volatilitu (HV)</span>. Obvykle se bere posledních 20 nebo 30 obchodních dní.</p>' },
+            '<p>Statisticky je volatilita <strong>směrodatná odchylka</strong> denních procentních změn ceny (zhruba typická velikost jednoho denního výkyvu), převedená na celý rok. Když ji spočítáš z minulých cen, dostaneš <span class="term" data-term="hv">historickou volatilitu (HV)</span>. Často se počítá z posledních 20 nebo 30 obchodních dní.</p>' },
           { type: 'formula', html: 'Denní pohyb ≈ roční volatilita / 16', note: 'Rok má asi 252 obchodních dní a √252 ≈ 15,9 ≈ 16. Obráceně: roční volatilita ≈ denní pohyb × 16.' },
-          { type: 'callout', variant: 'example', html: '<p>Denní změny ceny XYZ mají za poslední měsíc směrodatnou odchylku 1,5 %. Historická volatilita je tedy zhruba 1,5 × 16 = 24 % (přesněji 1,5 × 15,9 = 23,8 %).</p>' },
+          { type: 'callout', variant: 'example', html: '<p>Denní změny ceny XYZ mají za poslední měsíc směrodatnou odchylku 1,5 %. Historická volatilita je tedy zhruba 1,5 × 16 = 24 % (přesněji 1,5 × √252 ≈ 1,5 × 15,87 ≈ 23,8 %).</p>' },
           { type: 'text', html: '<p>Proč se dělí zrovna odmocninou? Náhodné výkyvy se v čase zčásti vyruší, takže rozkmit ceny neroste s časem, ale s jeho <strong>odmocninou</strong>. Za čtyřikrát delší dobu se akcie typicky pohne jen dvakrát víc. Stejnou odmocninu jsi viděl v lekci 4 u ceny opce na penězích.</p>' +
             '<p>Volatilita 30 % zjednodušeně znamená, že akcie za 100 $ skončí za rok zhruba ve dvou případech ze tří mezi 70 a 130 $. Za jeden den se typicky pohne asi o 30 / 16 ≈ 1,9 %.</p>' },
-          { type: 'table', caption: 'Pravidlo šestnácti: typický denní pohyb (1σ)', head: ['Roční volatilita', 'Denní pohyb', 'U akcie za 100 $'], num: [0, 1, 2], rows: rowsDaily,
+          { type: 'table', caption: 'Pravidlo šestnácti: typický denní pohyb', head: ['Roční<br>volatilita', 'Denní<br>pohyb', 'U akcie<br>za 100 $'], num: [0, 1, 2], rows: rowsDaily,
             note: 'Takto velký nebo menší pohyb přijde zhruba ve dvou dnech ze tří. Ve zbylých dnech je pohyb větší.' },
-          { type: 'check', question: { type: 'num', q: 'Akcie XYZ má volatilitu 40 %. O kolik procent se podle pravidla šestnácti typicky pohne za jeden obchodní den? (v %, na 2 desetinná místa)', answer: 2.5, tol: 0.01, unit: '%',
+          { type: 'check', question: { type: 'num', q: 'Akcie XYZ má roční volatilitu 40 %. O kolik procent se podle pravidla šestnácti typicky pohne za jeden obchodní den? (v %, na 2 desetinná místa)', answer: 2.5, tol: 0.01, unit: '%',
             explain: '40 % / 16 = 2,50 %. U akcie za 100 $ je to zhruba ±2,50 $ denně. Pozor, nedělí se 365 ani 252: denní pohyb je roční volatilita vydělená <em>odmocninou</em> z počtu obchodních dní.' } }
         ]
       },
@@ -125,7 +126,8 @@
           { type: 'widget', name: 'expmove', config: { S: 100, iv: 0.30, days: 30, controls: ['S', 'iv', 'days'] },
             caption: 'Nastav 120 dní: čas je čtyřikrát delší, ale očekávaný pohyb jen dvojnásobný (17,20 $). Pak zkus 7 dní a měň IV.' },
           { type: 'text', html: '<p>Očekávaný pohyb ani nemusíš počítat, trh ti ho prozradí cenou <span class="term" data-term="straddle">straddlu</span>. To je koupený call a koupený put se stejným strikem na penězích a se stejnou expirací. Straddle při expiraci vyplatí velikost pohybu bez ohledu na směr, a proto stojí zhruba <strong>0,8 × očekávaný pohyb</strong>.</p>' +
-            '<p>U XYZ: straddle 100 stojí ' + f.num(C30) + ' + ' + f.num(P30) + ' = ' + f.money(C30 + P30) + ', zatímco 0,8 × ' + f.num(EM) + ' = ' + f.money(0.8 * EM) + '. Obráceně platí: očekávaný pohyb ≈ cena straddlu / 0,8. Takhle se před výsledky hospodaření rychle odhaduje, jak velký skok trh čeká.</p>' },
+            '<p>U XYZ: straddle 100 stojí ' + f.num(C30) + ' + ' + f.num(P30) + ' = ' + f.money(C30 + P30) + ', zatímco 0,8 × ' + f.num(EM) + ' = ' + f.money(0.8 * EM) + '. Obráceně platí: očekávaný pohyb ≈ cena straddlu / 0,8. Takhle se před výsledky hospodaření rychle odhaduje, jak velký skok trh čeká.</p>' +
+            '<p>Pozor, obchodní platformy „očekávaný pohyb“ nepočítají všechny stejně, některé vycházejí rovnou z ceny straddlu. Než jejich číslo použiješ, zjisti, co přesně ukazuje.</p>' },
           { type: 'reveal', label: 'Proč právě 0,8?', html: '<p>Straddle při expiraci vyplatí |S − K|, tedy velikost pohybu bez ohledu na směr. Při normálním rozdělení je průměrná velikost pohybu √(2/π) ≈ 0,8násobek směrodatné odchylky. Malých pohybů je víc než velkých, proto je průměr menší než 1σ.</p>' },
           { type: 'callout', variant: 'warn', title: 'Tlusté chvosty', html: '<p>Pásma 68 % a 95 % platí pro normální rozdělení, se kterým počítá model. Skutečné trhy mají <strong>tlusté chvosty (fat tails)</strong>: velké pohyby přicházejí častěji, než model čeká. 19. října 1987 spadl index S&amp;P 500 za jediný den o víc než 20 % – podle normálního rozdělení by takový pád neměl přijít prakticky nikdy. Očekávaný pohyb ber jako měřítko, ne jako hranici.</p>' }
         ]
@@ -134,9 +136,9 @@
       {
         title: 'IV rank a IV percentil',
         blocks: [
-          { type: 'text', html: '<p>Je IV 40 % hodně, nebo málo? Záleží na akcii. U klidné velké firmy by to byla výjimečně vysoká hodnota, u malé biotechnologické firmy spíš běžná. Dnešní IV proto srovnáváš s její vlastní historií za poslední rok.</p>' },
+          { type: 'text', html: '<p>Je IV 40 % hodně, nebo málo? Záleží na akcii. U klidné velké firmy by to byla výjimečně vysoká hodnota, u malé biotechnologické firmy spíš běžná. Dnešní IV proto srovnáváš s její vlastní historií za poslední rok. Nejčastěji pomocí <span class="term" data-term="iv-rank">IV ranku (IVR)</span>.</p>' },
           { type: 'formula', html: 'IV rank = (IV dnes − roční minimum) / (roční maximum − roční minimum) × 100', note: 'Vychází od 0 % (IV je na ročním minimu) do 100 % (IV je na ročním maximu).' },
-          { type: 'callout', variant: 'example', html: '<p>IV XYZ je dnes 36 %. Za poslední rok byla nejníž 20 % a nejvýš 60 %. <span class="term" data-term="iv-rank">IV rank (IVR)</span> = (36 − 20) / (60 − 20) × 100 = 16 / 40 × 100 = <strong>40 %</strong>. Dnešní IV leží ve dvou pětinách ročního rozpětí.</p>' },
+          { type: 'callout', variant: 'example', html: '<p>IV XYZ je dnes 36 %. Za poslední rok byla nejníž 20 % a nejvýš 60 %. IV rank = (36 − 20) / (60 − 20) × 100 = 16 / 40 × 100 = <strong>40 %</strong>. Dnešní IV leží ve dvou pětinách ročního rozpětí.</p>' },
           { type: 'text', html: '<p><strong>IV percentil</strong> se ptá jinak: v kolika procentech dní za poslední rok byla IV nižší než dnes? Rozdíl je důležitý, když rozpětí zkreslí jediný extrém.</p>' +
             '<p>Dejme tomu, že se IV XYZ většinu roku držela mezi 20 a 30 % a jen během jednoho měsíce paniky vyskočila až na 60 %. IV rank je pořád 40 %, ale IV byla nižší než dnes zhruba v 90 % dní – IV percentil je kolem 90 %. Dnešních 36 % je tedy na poměry XYZ vysoko, i když IV rank vypadá průměrně.</p>' },
           { type: 'callout', variant: 'tip', title: 'Vodítko, ne pravidlo', html: '<p>Vysoký IV rank (třeba nad 50 %) znamená, že opce jsou na poměry dané akcie drahé, a prodávající za ně inkasují vyšší prémie. Nízký IV rank znamená levné opce, což hraje spíš do karet kupujícím. Je to ale jen vodítko: IV bývá vysoká z dobrého důvodu (blíží se zpráva, trh je nervózní) a může ještě vzrůst. Platformy navíc IV rank počítají různě, třeba z různých expirací.</p>' },
@@ -148,7 +150,7 @@
       {
         title: 'Výsledky hospodaření a IV crush',
         blocks: [
-          { type: 'text', html: '<p>Několikrát do roka zveřejňuje firma <strong>výsledky hospodaření (earnings)</strong>. Akcie po nich často skočí o několik procent, ale nikdo předem neví kterým směrem. Tuhle nejistotu trh započítá do cen opcí: IV opcí s nejbližší expirací před výsledky roste.</p>' +
+          { type: 'text', html: '<p>Americké firmy zveřejňují <strong>výsledky hospodaření (earnings)</strong> jednou za čtvrtletí. Akcie po nich často skočí o několik procent, ale nikdo předem neví kterým směrem. Tuhle nejistotu trh započítá do cen opcí: před výsledky roste IV hlavně u opcí, které expirují brzy po nich.</p>' +
             '<p>Jakmile jsou čísla venku, nejistota zmizí a IV se propadne. Tomu se říká <span class="term" data-term="iv-crush">propad IV (IV crush)</span>. Opce pak můžou zlevnit, i když se akcie pohne správným směrem.</p>' },
           { type: 'callout', variant: 'example', title: 'Správný směr, a přesto ztráta', html: '<p>XYZ stojí 100 $ a večer zveřejní výsledky. Call 100 s expirací za 7 dní má IV 80 % a stojí <strong>4,45 $</strong> (445 $ za kontrakt). Trh tím čeká týdenní pohyb asi ±11 $.</p>' +
             '<p>Druhý den XYZ vzroste o 3 % na 103 $. Nejistota zmizí a IV spadne na 35 %. Call pak stojí jen <strong>3,75 $</strong> – na kontraktu ztrácíš asi 70 $, ačkoli jsi trefil směr.</p>' },
@@ -161,11 +163,11 @@
             ], showBreakdown: true },
             caption: 'Každý scénář ukazuje den po výsledcích. Klepni postupně na všechny čtyři a v rozkladu sleduj, kolik ubrala vega a kolik přidala delta.' },
           { type: 'text', html: '<p>Co scénáře ukazují (za kontrakt):</p>' +
-            '<ul><li><strong>+3 %, IV na 35 %:</strong> −71 $. To je příklad výše.</li>' +
+            '<ul><li><strong>+3 %, IV na 35 %:</strong> −71 $. To je příklad výše (70 $ tam vyšlo ze zaokrouhlených cen).</li>' +
             '<li><strong>Beze změny, IV na 35 %:</strong> −263 $. Tolik stojí samotný propad IV a jeden den času.</li>' +
             '<li><strong>+3 %, IV zůstane 80 %:</strong> +141 $. Takhle by obchod dopadl bez propadu IV.</li>' +
             '<li><strong>+10 %, IV na 35 %:</strong> +564 $. Dost velký pohyb propad IV přebije.</li></ul>' +
-            '<p>Aby call den po výsledcích vyšel aspoň na nulu, musela by XYZ vyrůst zhruba na 103,90 $. A nepomohla by ani sázka na pohyb oběma směry: straddle 100 by před výsledky stál 8,83 $ a druhý den 4,43 $, ztratil by tedy skoro polovinu.</p>' },
+            '<p>Aby call den po výsledcích vyšel aspoň na nulu, musela by XYZ vyrůst zhruba na 103,90 $. A nepomohla by ani sázka na pohyb oběma směry: straddle 100 by před výsledky stál 8,83 $ a druhý den (XYZ 103 $, IV 35 %) jen 4,43 $, ztratil by tedy skoro polovinu.</p>' },
           { type: 'callout', variant: 'key', html: '<p>U výsledků hospodaření nestačí trefit směr. Kupující opce potřebuje pohyb větší, než trh už zaplatil v ceně opce. Prodávající na propadu IV vydělává – ale jen do chvíle, kdy akcie skočí víc, než trh čekal.</p>' }
         ]
       },
@@ -175,8 +177,8 @@
         blocks: [
           { type: 'text', html: '<p>Kdyby Black–Scholesův model platil přesně, měly by všechny opce na stejnou akcii se stejnou expirací stejnou IV. Ve skutečnosti se IV liší strike od striku. Když ji vyneseš do grafu podle striku, dostaneš křivku, které se podle tvaru říká <strong>úsměv volatility (volatility smile)</strong>, nebo <span class="term" data-term="skew">sklon volatility (skew)</span>.</p>' +
             '<p>U akcií a akciových indexů je typický sklon: <strong>OTM puty mají vyšší IV než stejně vzdálené OTM cally</strong>. Investoři totiž za ochranu před propadem platí víc a trhy navíc padají prudčeji, než rostou. Výrazný sklon se drží od krachu v říjnu 1987, který ukázal, že velké propady nejsou tak vzácné, jak model čeká.</p>' },
-          { type: 'table', caption: 'Opce XYZ (100 $) s expirací za 30 dní: typický akciový sklon', head: ['Opce', 'IV', 'Cena se sklonem', 'Cena při IV 30 %'], num: [1, 2, 3], rows: rowsSkew,
-            note: 'IV jednotlivých striků jsou ilustrační, ale takový tvar na akciových trzích běžně uvidíš. Ceny za akcii.' },
+          { type: 'table', caption: 'Opce XYZ (100 $) s expirací za 30 dní: typický akciový sklon', head: ['Opce', 'IV', 'Cena<br>se sklonem', 'Cena při<br>IV 30 %'], num: [1, 2, 3], rows: rowsSkew,
+            note: 'Puty 90 a 95 a cally 105 a 110 jsou mimo peníze (OTM). IV jednotlivých striků jsou ilustrační, ale takový tvar na akciových trzích běžně uvidíš. Ceny za akcii.' },
           { type: 'text', html: '<p>Při jedné IV 30 % by byl call 110 dražší (' + f.money(bs('call', 110, 30)) + ') než stejně vzdálený put 90 (' + f.money(bs('put', 90, 30)) + '). Se sklonem je to naopak: put 90 stojí ' + f.money(put90s) + ', call 110 jen ' + f.money(call110s) + '. Ochrana před propadem je drahá, sázka na velký růst levná.</p>' +
             '<p>Jinde vypadá křivka jinak. U měn bývá souměrnější – opravdový úsměv, kdy mají vyšší IV OTM opce na obou stranách. U některých komodit, kde hrozí spíš prudký růst ceny (třeba u zemědělských plodin při neúrodě), mívají naopak vyšší IV OTM cally.</p>' +
             '<p>Sklon mění i ceny <span class="term" data-term="vertikalni-spread">vertikálních spreadů</span> z lekce 8 (tam pro jednoduchost počítáme s jednou IV 30 %). Když koupíš put 100 a prodáš drahý put 90, zaplatíš ' + f.money(bearPutSkew) + ' místo ' + f.money(bearPutFlat) + '. Když koupíš call 100 a prodáš levný call 110, zaplatíš naopak ' + f.money(bullCallSkew) + ' místo ' + f.money(bullCallFlat) + '.</p>' },
@@ -188,13 +190,13 @@
       {
         title: 'VIX – index strachu',
         blocks: [
-          { type: 'text', html: '<p><span class="term" data-term="vix">VIX</span> je nejznámější měřítko nálady na amerických akciových trzích. Burza Cboe ho počítá z cen opcí na index S&amp;P 500 s mnoha striky a vyjadřuje, jakou volatilitu indexu trh čeká na příštích 30 dní. Je to tedy implikovaná volatilita celého trhu v ročních procentech.</p>' +
+          { type: 'text', html: '<p><span class="term" data-term="vix">VIX</span> je nejznámější měřítko nálady na amerických akciových trzích. Burza Cboe ho počítá z cen opcí na index S&amp;P 500 s mnoha striky a vyjadřuje, jakou volatilitu indexu trh čeká na příštích 30 dní. Je to tedy implikovaná volatilita indexu S&amp;P 500, uvedená v ročních procentech.</p>' +
             '<p>Číslo převedeš na očekávaný pohyb stejně jako u XYZ. VIX 20 znamená, že trh čeká pohyb S&amp;P 500 za 30 dní zhruba ±20 % × √(30/365) ≈ ±5,7 % a podle pravidla šestnácti denně asi ±1,25 %.</p>' },
-          { type: 'table', caption: 'Co znamenají různé hodnoty VIX', head: ['VIX', 'Nálada na trhu', 'Očekávaný pohyb S&amp;P 500 za 30 dní'], num: [0, 2], rows: rowsVix,
+          { type: 'table', caption: 'Co znamenají různé hodnoty VIX', head: ['VIX', 'Nálada na trhu', 'Očekávaný pohyb<br>S&amp;P 500 za 30 dní'], num: [0, 2], rows: rowsVix,
             note: 'Pohyb = jedna směrodatná odchylka (±1σ), tedy pásmo, do kterého se index vejde asi ve dvou případech ze tří.' },
           { type: 'text', html: '<p>VIX se obvykle pohybuje opačně než akcie. Když trh prudce padá, investoři shánějí puty jako pojistku, IV roste a VIX vyskočí – odtud přezdívka „index strachu“. Rekordní uzavírací hodnoty 82,69 dosáhl 16. března 2020 během covidové paniky. V klidném roce 2017 naopak klesl pod 10.</p>' +
             '<p>VIX má také sklon k <strong>návratu k průměru (mean reversion)</strong>: po výkyvu se obvykle vrací k dlouhodobému průměru kolem 19–20. Panika ani klid netrvají věčně.</p>' },
-          { type: 'callout', variant: 'warn', title: 'VIX si koupit nemůžeš', html: '<p>VIX je jen vypočtené číslo, přímo ho koupit nelze. Obchodují se futures a opce na VIX a fondy (ETP), které futures drží. Ty ale sledují očekávanou <em>budoucí</em> hodnotu VIX, ne tu dnešní. V klidných časech bývají futures dražší než dnešní VIX (contango), a fondy sázející na růst VIX proto dlouhodobě ztrácejí hodnotu, i když VIX stojí na místě.</p>' },
+          { type: 'callout', variant: 'warn', title: 'VIX si koupit nemůžeš', html: '<p>VIX je jen vypočtené číslo, přímo ho koupit nelze. Obchodují se futures a opce na VIX a burzovní produkty (ETP), které futures drží. Ty ale sledují očekávanou <em>budoucí</em> hodnotu VIX, ne tu dnešní. V klidných časech bývají futures dražší než dnešní VIX (contango), a produkty sázející na růst VIX proto dlouhodobě ztrácejí hodnotu, i když VIX stojí na místě.</p>' },
           { type: 'callout', variant: 'info', html: '<p>VIX vznikl v roce 1993. Dnešní metodiku, která místo několika opcí na penězích používá opce s celou škálou striků, má od roku 2003.</p>' }
         ]
       },
@@ -208,7 +210,7 @@
             { title: 'Prodávající volatility', html: '<ul><li>Inkasuje prémii a vydělává ve většině klidných období.</li><li>Zisky jsou malé a časté.</li><li>Vzácně přijde prudký pohyb a jediná ztráta může smazat zisky mnoha měsíců.</li></ul>' },
             { title: 'Kupující volatility', html: '<ul><li>Platí prémii a ve většině klidných období ztrácí.</li><li>Ztráty jsou malé a časté (théta).</li><li>Vzácně přijde velký pohyb: obchod pak vydělá mnohonásobek, nebo kupujícího ochrání před katastrofou.</li></ul>' }
           ] },
-          { type: 'callout', variant: 'example', title: 'Únor 2018', html: '<p>5. února 2018 se VIX během jediného dne víc než zdvojnásobil – ze 17 na 37. Jeden z nejznámějších burzovních produktů (ETN), které roky vydělávaly na sázce na klid, přišel přes noc zhruba o 96 % hodnoty a byl zrušen. Roky malých zisků smazal jediný den.</p>' },
+          { type: 'callout', variant: 'example', title: 'Únor 2018', html: '<p>5. února 2018 se VIX během jediného dne víc než zdvojnásobil – ze 17 na 37. Jeden z nejznámějších burzovních produktů (ETN), které roky vydělávaly na sázce na klid, ztratil přes 80 % hodnoty a vydavatel ho pak zrušil. Roky malých zisků smazal jediný den.</p>' },
           { type: 'text', html: '<p>Ani jedna strana tedy nemá „jisté peníze“. Prodávající dostává zaplaceno za to, že nese riziko vzácné, ale velké ztráty, a musí ji umět ustát. Kupující platí za ochranu a za šanci na velký pohyb, a proto většinou prodělává malé částky. Prodeji opcí se věnuje lekce 7, strategiím na velký pohyb i na klid lekce 9.</p>' },
           { type: 'callout', variant: 'key', html: '<p>U každého obchodu s opcemi si polož otázku: čekám pohyb větší, nebo menší, než trh už započítal do IV? Kupující potřebuje víc pohybu, než zaplatil, prodávající méně, než inkasoval. Kurz ti nic nedoporučuje – jen ukazuje, za co na které straně platíš.</p>' }
         ]
@@ -221,7 +223,7 @@
       'IV rank a IV percentil ukazují, jestli je dnešní IV na poměry akcie vysoká, nebo nízká. Je to vodítko, ne pravidlo.',
       'Před výsledky hospodaření IV roste a po nich se propadne (IV crush). Kupující opce potřebuje pohyb větší, než trh započítal.',
       'U akcií mají OTM puty vyšší IV než OTM cally (sklon). VIX je 30denní implikovaná volatilita S&amp;P 500: v klidu kolem 12–20, ve stresu nad 30.',
-      'IV bývá v průměru vyšší než skutečná volatilita. Prodávající mívají časté malé zisky a vzácné velké ztráty, kupující naopak.'
+      'IV bývá v průměru vyšší než volatilita, která pak skutečně nastane. Prodávající mívají časté malé zisky a vzácné velké ztráty, kupující naopak.'
     ],
     quiz: {
       pool: [
@@ -229,7 +231,7 @@
           var nbsp = '\u00a0';
           var S = rnd.step(20, 300, 5), iv = rnd.step(15, 80, 1), days = rnd.pick([7, 14, 21, 30, 45, 60, 90]);
           var fac = Math.sqrt(days / 365), facR = K.round(fac, 4);
-          var em = K.round(S * iv / 100 * fac, 2);
+          var em = K.round(S * iv / 100 * facR, 2);  // stejný zaokrouhlený činitel, jaký dostane student
           return { type: 'num',
             q: 'Akcie stojí ' + K.fmt.short(S) + nbsp + '$ a její opce s expirací za ' + days + ' dní mají IV ' + iv + nbsp + '%. Jaký je očekávaný pohyb (1σ) do expirace? Použij √(' + days + '/365) ≈ ' + K.fmt.num(facR, 4) + '. (v $ za akcii, na 2 desetinná místa)',
             answer: em, tol: 0.02, unit: '$',
@@ -291,10 +293,10 @@
           options: ['Volatilitu S&amp;P 500 na 30 dní dopředu, jak ji čekají ceny opcí', 'Skutečnou volatilitu S&amp;P 500 za posledních 30 dní', 'Průměrnou IV všech akcií obchodovaných v USA', 'Počet opcí na S&amp;P 500 zobchodovaných za den'], answer: 0,
           explain: 'VIX počítá burza Cboe z cen opcí na index S&amp;P 500. Vyjadřuje, jakou volatilitu indexu trh čeká na příštích 30 dní – je to tedy implikovaná, ne historická volatilita.' },
         { id: 'q10', type: 'tf', q: 'Index VIX si můžeš koupit přímo, stejně jako akcii.', answer: false,
-          explain: 'VIX je jen vypočtený index. Obchodovat se dají futures a opce na VIX nebo fondy, které futures drží. Ty ale sledují očekávanou budoucí hodnotu VIX, ne tu dnešní, a chovají se proto jinak.' },
+          explain: 'VIX je jen vypočtený index. Obchodovat se dají futures a opce na VIX nebo burzovní produkty (ETP), které futures drží. Ty ale sledují očekávanou budoucí hodnotu VIX, ne tu dnešní, a chovají se proto jinak.' },
         { id: 'q11', type: 'single', q: 'IV percentil akcie je dnes 90 %. Co to znamená?',
           options: ['V 90 % dní za poslední rok byla IV nižší než dnes', 'Dnešní IV dosahuje 90 % ročního maxima', 'Akcie se s pravděpodobností 90 % pohne víc, než trh čeká', 'IV je o 90 % vyšší než historická volatilita'], answer: 0,
-          explain: 'IV percentil udává, v kolika procentech dní za poslední rok byla IV nižší než dnes. Na rozdíl od IV ranku ho nezkreslí jeden extrémní výkyv.' },
+          explain: 'IV percentil udává, v kolika procentech dní za poslední rok byla IV nižší než dnes. Na rozdíl od IV ranku ho krátký extrémní výkyv skoro nezkreslí.' },
         { id: 'q12', type: 'single', q: 'Co popisuje riziková prémie volatility (volatility risk premium)?',
           options: ['IV bývá v průměru vyšší než volatilita, která pak skutečně nastane', 'Opce s vyšší IV přinášejí kupujícímu v průměru vyšší zisk', 'Historická volatilita bývá v průměru vyšší než implikovaná', 'Prodávající opcí platí burze příplatek za riziko'], answer: 0,
           explain: 'Kupující opcí v průměru platí za ochranu víc, než kolik pohyb nakonec „spotřebuje“ – podobně jako u pojištění. Prodávajícím to přináší časté malé zisky, ale za cenu vzácných velkých ztrát.' },

@@ -414,7 +414,7 @@
           answer: false,
           explain: 'Tržní příkaz se při nákupu vyplní za ask, nebo i hůř, takže zaplatíš celé rozpětí. Limitní příkaz kolem střední ceny bývá výrazně levnější.' },
         { id: 'q14', type: 'multi',
-          q: 'Vyber všechny body, které si do obchodního plánu sepíšeš ještě před vstupem.',
+          q: 'Vyber všechny body, které patří do obchodního plánu sepsaného ještě před vstupem.',
           options: ['Max. ztráta a počet kontraktů', 'Cíl zisku, při kterém pozici zavřeš', 'Kdy pozici zavřeš se ztrátou', 'Do kdy nejpozději obchod ukončíš', 'Kolik kontraktů přikoupíš, když se obchod nedaří', 'Kolik obchodů musíš ještě udělat, abys ztrátu dohnal'],
           answers: [0, 1, 2, 3],
           explain: 'Plán určuje riziko, cíl zisku, výstup při ztrátě a časový stop. Přikupování ztrátové pozice a snaha ztrátu rychle dohnat jsou naopak typické chyby, kterým má plán zabránit.' }
