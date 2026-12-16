@@ -258,7 +258,7 @@
             '<ul><li><strong>+5 % za týden:</strong> delta přidá asi 266 $, gama 58 $ a théta ubere 44 $. Odhad +280 $ sedí s modelem téměř na dolar.</li>' +
             '<li><strong>IV −10 bodů:</strong> vega pozice 11,40 $ × (−10) = −114 $. Model ukáže totéž – akcie se ani nepohnula, a přesto ztrácíš.</li>' +
             '<li><strong>Nic se nestane 10 dní:</strong> théta odhadne −62 $, skutečnost je −68 $. Théta se během těch 10 dní zrychlila.</li>' +
-            '<li><strong>Skok +15 %:</strong> odhad +1 319 $, model +1 192 $. Rozdíl 127 $ je velký, protože odhad počítá s gamou při 100 $. Jak call zabíhá hluboko do peněz, gama klesá (při 115 $ je skoro jen 0,01) a delta už roste pomaleji, než odhad předpokládá.</li></ul>' },
+            '<li><strong>Skok +15 %:</strong> odhad +1 319 $, model +1 192 $. Rozdíl 127 $ je velký, protože odhad počítá s gamou při 100 $. Jak call zabíhá hluboko do peněz, gama klesá (při 115 $ už je jen asi 0,01) a delta už roste pomaleji, než odhad předpokládá.</li></ul>' },
           { type: 'callout', variant: 'key', html: '<p>Řecká písmena jsou <strong>místní odhad</strong>: přesná pro malé změny a krátký čas. Při velkém skoku ceny nebo těsně před expirací se sama rychle mění a odhad z nich ujíždí. Pak je lepší pozici přecenit modelem – přesně to dělá řádek „Skutečnost“.</p>' }
         ]
       }

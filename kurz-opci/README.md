@@ -21,12 +21,13 @@ opční řetězec, očekávaný pohyb, krytý call / cash-secured put, velikost 
 ## Jak kurz pustit na telefonu
 
 ### 1. Odkaz na claude.ai (nejjednodušší)
-Otevři odkaz na artefakt v aplikaci Claude nebo v prohlížeči telefonu. Postup se ukládá k tvému účtu Claude,
-takže můžeš pokračovat na telefonu i na počítači.
+Otevři v aplikaci Claude nebo v prohlížeči telefonu artefakt https://claude.ai/artifact/Avj33S96UcJ9PLRaFVTj2c
+(je soukromý, vidí ho jen jeho vlastník). Postup se ukládá k účtu Claude, takže můžeš pokračovat na telefonu i na počítači.
 
 ### 2. Jako aplikace na ploše (GitHub Pages nebo jiný web)
-Složka `kurz-opci/` je hotový statický web. Když ji zveřejníš (např. GitHub Pages: *Settings → Pages →
-Deploy from a branch*, kořen větve), otevři adresu `…/kurz-opci/` v telefonu a zvol **Přidat na plochu**
+Kurz je hotový statický web: `index.html` a složky vedle něj. Když ho zveřejníš (např. GitHub Pages: *Settings → Pages →
+Deploy from a branch* → `main` / `(root)`; u soukromého repozitáře to vyžaduje placený účet GitHub),
+otevři adresu webu v telefonu a zvol **Přidat na plochu**
 (Safari: Sdílet → Přidat na plochu; Chrome: ⋮ → Přidat na plochu / Instalovat). Po prvním otevření kurz
 funguje i **offline**. Postup se ukládá v telefonu.
 
@@ -35,8 +36,8 @@ funguje i **offline**. Postup se ukládá v telefonu.
 (nejlépe funguje na Androidu v Chrome). Na iPhonu soubor z aplikace Soubory JavaScript nespustí — použij odkaz (1) nebo (2).
 
 ### 4. Z vlastního počítače přes Wi-Fi
+Ve složce s `index.html`:
 ```bash
-cd kurz-opci
 python3 -m http.server 8000
 ```
 V telefonu (ve stejné Wi-Fi) otevři `http://<IP-adresa-počítače>:8000/`.
