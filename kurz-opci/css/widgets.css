@@ -1,0 +1,156 @@
+/*
+ * Kurz opcí — styly interaktivních widgetů. Všechny třídy začínají „w-“.
+ * Barvy výhradně přes proměnné z css/base.css. Primitiva (.btn .chip .seg .stats .stat …) se znovu používají.
+ * Kořen každého widgetu (.w-root) je kontejner pro @container dotazy (šířka karty, ne okna).
+ */
+
+/* ---------- Kořen a společné prvky ---------- */
+.w-root {
+  container-type: inline-size;
+  container-name: w;
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+.w-root > * { min-width: 0; }
+.w-title { margin: 0; font-size: calc(21px * var(--fs)); line-height: 1.2; }
+.w-note { margin: 0; font-size: calc(14px * var(--fs)); line-height: 1.45; color: var(--muted); }
+.w-note strong { color: var(--ink); }
+.w-panel { background: var(--bg); border-radius: var(--radius-s); padding: 14px 16px; }
+.w-big {
+  font-weight: 800; font-size: calc(36px * var(--fs)); line-height: 1.05;
+  letter-spacing: -0.01em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+.w-big-sub { display: block; margin-top: 4px; font-size: calc(14px * var(--fs)); color: var(--muted); font-weight: 600; line-height: 1.35; }
+.w-sentence { margin: 0; line-height: 1.5; }
+.w-sec { display: grid; gap: 12px; }
+.w-sec-t { margin: 0; font-size: calc(17px * var(--fs)); font-weight: 800; line-height: 1.25; }
+.w-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.w-icon { flex: none; display: block; }
+.w-hidden { display: none !important; }
+
+/* Pilulky stavu (v penězích / na penězích / mimo peníze …) — ploché barevné pole jako stanice metra */
+.w-pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.w-pill {
+  display: inline-flex; align-items: center; min-height: 30px; padding: 4px 12px; border-radius: 999px;
+  font-weight: 700; font-size: calc(14.5px * var(--fs)); line-height: 1.2;
+  background: var(--surface-2); color: var(--ink);
+}
+.w-pill.is-blue { background: var(--blue); color: #fff; }
+.w-pill.is-amber { background: var(--amber); color: var(--black); }
+.w-pill.is-ink { background: var(--ink); color: var(--on-ink); }
+.w-pill.is-profit { background: var(--profit-tint); color: var(--profit); }
+.w-pill.is-loss { background: var(--loss-tint); color: var(--loss); }
+
+/* ---------- Ovládací prvky (K.ctl) ---------- */
+.w-controls { display: grid; gap: 16px; }
+@container w (min-width: 540px) {
+  .w-controls.w-cols { grid-template-columns: 1fr 1fr; column-gap: 24px; }
+}
+.w-segrow { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; }
+
+.w-slider { display: grid; gap: 0; }
+.w-sl-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.w-sl-l { font-weight: 600; font-size: calc(15px * var(--fs)); line-height: 1.3; }
+.w-sl-v { font-weight: 800; font-size: calc(16px * var(--fs)); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.w-sl-hint { font-size: calc(13.5px * var(--fs)); color: var(--muted); line-height: 1.35; margin-top: -2px; }
+
+.w-ctl { display: grid; gap: 6px; justify-items: start; }
+.w-ctl-l { font-weight: 600; font-size: calc(15px * var(--fs)); line-height: 1.3; }
+.w-seg { max-width: 100%; }
+.w-seg button { min-height: 44px; }
+
+.w-chips { gap: 8px; }
+
+.w-stepper { display: grid; gap: 6px; min-width: 0; }
+.w-st-l { font-weight: 600; font-size: calc(15px * var(--fs)); line-height: 1.3; }
+.w-st-row { display: flex; align-items: stretch; gap: 6px; min-width: 0; }
+.w-st-btn {
+  flex: none; width: 44px; min-height: 48px; padding: 0;
+  border: 0; border-radius: var(--radius-s); background: var(--surface-2); color: var(--ink);
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.w-st-btn:hover { background: var(--line); }
+.w-st-btn[aria-disabled=true] { opacity: .38; cursor: not-allowed; }
+.w-st-row input.w-st-in {
+  flex: 1 1 auto; width: 100%; min-width: 0; padding: 10px 6px; text-align: center;
+  font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.w-st-row input.w-st-in[aria-invalid=true] { border-color: var(--loss); }
+.w-st-unit { align-self: center; color: var(--muted); font-weight: 600; font-size: calc(15px * var(--fs)); }
+.w-steppers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(138px, 100%), 1fr)); gap: 12px; }
+
+/* Statistiky uvnitř karty: dlaždice na barvě pozadí stránky */
+.w-stats { gap: 8px; }
+.w-stats .stat { background: var(--bg); border-radius: var(--radius-s); }
+.w-stats .stat .v { font-size: calc(20px * var(--fs)); }
+.w-stat-sub { display: block; margin-top: 2px; font-size: calc(13px * var(--fs)); color: var(--muted); line-height: 1.3; font-weight: 500; }
+
+/* ---------- Graf (K.chart) ---------- */
+.w-chart { display: grid; gap: 6px; min-width: 0; --w-chart-bg: var(--surface); }
+.w-chart-read {
+  min-height: 1.45em; font-size: calc(15.5px * var(--fs)); line-height: 1.45; font-weight: 700;
+  font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+.w-chart-read.is-idle { color: var(--muted); font-weight: 500; }
+.w-chart-read .w-rd-2 { display: block; font-weight: 600; color: var(--muted); font-size: calc(14px * var(--fs)); }
+.w-chart-svg {
+  display: block; width: 100%; height: 220px; overflow: visible;
+  touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  cursor: crosshair; border-radius: 6px;
+}
+.w-chart-s .w-chart-svg { height: 196px; }
+@container w (min-width: 520px) {
+  .w-chart-svg { height: 260px; }
+  .w-chart-s .w-chart-svg { height: 230px; }
+}
+.w-chart-svg:focus { outline: none; }
+.w-chart-svg:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.w-chart-cap { margin: 0; font-size: calc(13.5px * var(--fs)); line-height: 1.4; color: var(--muted); }
+
+.w-ch-t { font-size: 12px; font-weight: 600; font-family: inherit; }
+.w-ch-tick { fill: var(--muted); font-weight: 500; }
+.w-ch-grid { stroke: var(--line); stroke-width: 1; }
+.w-ch-base { stroke: var(--line); stroke-width: 1.5; }
+.w-ch-zero { stroke: var(--ink); stroke-width: 1.5; stroke-opacity: .85; }
+.w-ch-area-pos { fill: var(--profit-fill); fill-opacity: .16; }
+.w-ch-area-neg { fill: var(--loss-fill); fill-opacity: .16; }
+.w-ch-band { fill: var(--blue); fill-opacity: .13; }
+.w-ch-band.is-strong { fill-opacity: .26; }
+.w-ch-line { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.w-ch-line.is-dashed { stroke-width: 2; stroke-dasharray: 6 5; stroke-linecap: butt; }
+.w-ch-line.is-blue { stroke: var(--blue); }
+.w-ch-line.is-muted { stroke: var(--muted); }
+.w-ch-pl-pos { stroke: var(--profit-fill); stroke-width: 3; }
+.w-ch-pl-neg { stroke: var(--loss-fill); stroke-width: 3; }
+.w-ch-pl-zero { stroke: var(--muted); stroke-width: 3; }
+.w-ch-mline { stroke-width: 1.5; stroke-dasharray: 3 4; fill: none; }
+.w-ch-mline.is-be { stroke: var(--ink); stroke-opacity: .5; }
+.w-ch-mline.is-spot { stroke: var(--blue); }
+.w-ch-mline.is-strike { stroke: var(--muted); }
+.w-ch-mline.is-cur { stroke: var(--amber); stroke-dasharray: none; stroke-width: 2; }
+.w-ch-mline.is-muted { stroke: var(--muted); stroke-opacity: .7; }
+.w-ch-pill rect { fill: var(--surface-2); }
+.w-ch-pill text { fill: var(--ink); font-weight: 700; }
+.w-ch-pill.is-be rect { fill: var(--ink); }
+.w-ch-pill.is-be text { fill: var(--on-ink); }
+.w-ch-pill.is-spot rect { fill: var(--blue); }
+.w-ch-pill.is-spot text { fill: #fff; }
+.w-ch-pill.is-cur rect { fill: var(--amber); }
+.w-ch-pill.is-cur text { fill: var(--black); }
+.w-ch-becirc { fill: var(--w-chart-bg); stroke: var(--ink); stroke-width: 2; }
+.w-ch-dot { stroke: var(--w-chart-bg); stroke-width: 3; fill: var(--ink); }
+.w-ch-dot.is-pos { fill: var(--profit-fill); }
+.w-ch-dot.is-neg { fill: var(--loss-fill); }
+.w-ch-dot.is-blue { fill: var(--blue); }
+.w-ch-dot.is-amber { fill: var(--amber); }
+.w-ch-xline { stroke: var(--ink); stroke-width: 1.5; }
+.w-ch-xdot { stroke: var(--w-chart-bg); stroke-width: 2.5; fill: var(--ink); }
+.w-ch-xdot.is-pos { fill: var(--profit-fill); }
+.w-ch-xdot.is-neg { fill: var(--loss-fill); }
+.w-ch-slab {
+  font-weight: 700; fill: var(--muted);
+  paint-order: stroke; stroke: var(--w-chart-bg); stroke-width: 4px; stroke-linejoin: round;
+}
+.w-ch-slab.is-blue { fill: var(--link); }
