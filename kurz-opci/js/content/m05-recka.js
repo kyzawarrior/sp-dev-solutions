@@ -294,6 +294,8 @@
           var nOpt = withStock ? 1 : 2;
           for (i = 0; i < nOpt; i++) {
             var isCall = rnd() < 0.5, long = rnd() < 0.5, n = rnd.int(1, 5), d = rnd.step(0.1, 0.9, 0.05);
+            // druhá noha nesmí být stejná opce jako první (stejný typ i delta) – působilo by to jako chyták
+            while (i === 1 && legs[0].isCall === isCall && Math.abs(legs[0].delta) === d) d = rnd.step(0.1, 0.9, 0.05);
             legs.push({ isCall: isCall, long: long, n: n, delta: isCall ? d : -d });
           }
           function optNoun(isCall, n) { return (isCall ? 'call' : 'put') + (n === 1 ? '' : (n <= 4 ? 'y' : 'ů')); }

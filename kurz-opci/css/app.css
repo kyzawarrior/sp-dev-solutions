@@ -285,7 +285,7 @@ html[data-sync=synced] .sync-dot { background: var(--profit-fill); }
 .b-table figcaption { font-weight: 800; margin: 0 0 8px; }
 .b-table .scroll { border-radius: 4px; }
 .b-table .scroll:focus-visible { outline-offset: 3px; }
-.b-table th { white-space: nowrap; }
+.b-table th { white-space: normal; hyphens: manual; }
 .b-note { margin: 8px 0 0; color: var(--muted); font-size: calc(14px * var(--fs)); }
 @media (max-width: 600px) { .stack td.n { white-space: normal; } .stack th { white-space: normal; } }
 /* velikost písma z nastavení platí i pro tabulky na telefonu (base.css tam dává pevných 13,5 px) */

@@ -192,7 +192,8 @@ input[type=range]:focus-visible { outline: 3px solid var(--blue); outline-offset
 table { border-collapse: collapse; width: 100%; font-size: calc(15.5px * var(--fs)); }
 th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 th { font-weight: 700; color: var(--muted); font-size: calc(14px * var(--fs)); }
-td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+td.n { white-space: nowrap; }
 @media (max-width: 600px) {
   table { font-size: 13.5px; }
   .stack thead { display: none; }

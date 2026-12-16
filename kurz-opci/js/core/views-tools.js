@@ -19,18 +19,18 @@
     function leg(kind, side, strike, extra) { return K.payoff.bsLeg(kind, side, strike, Object.assign({}, o, extra || {})); }
     var stock = function () { return { kind: 'stock', side: 'long', price: 100, qty: 100 }; };
     return [
-      { name: 'Long call', legs: [leg('call', 'long', 100)] },
-      { name: 'Short call', legs: [leg('call', 'short', 100)] },
-      { name: 'Long put', legs: [leg('put', 'long', 100)] },
-      { name: 'Short put', legs: [leg('put', 'short', 100)] },
+      { name: 'Koupený call', legs: [leg('call', 'long', 100)] },
+      { name: 'Prodaný call', legs: [leg('call', 'short', 100)] },
+      { name: 'Koupený put', legs: [leg('put', 'long', 100)] },
+      { name: 'Prodaný put', legs: [leg('put', 'short', 100)] },
       { name: 'Krytý call', legs: [stock(), leg('call', 'short', 105)] },
       { name: 'Ochranný put', legs: [stock(), leg('put', 'long', 95)] },
       { name: 'Bull call spread', legs: [leg('call', 'long', 100), leg('call', 'short', 110)] },
       { name: 'Bear put spread', legs: [leg('put', 'long', 100), leg('put', 'short', 90)] },
       { name: 'Bull put spread', legs: [leg('put', 'short', 95), leg('put', 'long', 90)] },
       { name: 'Bear call spread', legs: [leg('call', 'short', 105), leg('call', 'long', 110)] },
-      { name: 'Long straddle', legs: [leg('call', 'long', 100), leg('put', 'long', 100)] },
-      { name: 'Long strangle', legs: [leg('call', 'long', 105), leg('put', 'long', 95)] },
+      { name: 'Koupený straddle', legs: [leg('call', 'long', 100), leg('put', 'long', 100)] },
+      { name: 'Koupený strangle', legs: [leg('call', 'long', 105), leg('put', 'long', 95)] },
       { name: 'Iron condor', legs: [leg('put', 'long', 90), leg('put', 'short', 95), leg('call', 'short', 105), leg('call', 'long', 110)] },
       { name: 'Motýlek (butterfly)', legs: [leg('call', 'long', 95), leg('call', 'short', 100, { qty: 2 }), leg('call', 'long', 105)] },
       { name: 'Kalendářní spread', legs: [leg('call', 'short', 100, { days: 30, legDays: 30 }), leg('call', 'long', 100, { days: 60, legDays: 60 })] }

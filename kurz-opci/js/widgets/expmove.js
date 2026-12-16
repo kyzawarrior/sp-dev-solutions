@@ -81,7 +81,7 @@
         stats.set('day', '±' + f.pct(daily, 1));
         stats.sub('day', 'IV / √252 ≈ ±' + f.money(S * daily) + ' za obchodní den');
         stats.set('r16', f.pct(st.iv, 0) + ' / 16 ≈ ' + f.pct(st.iv / 16, 1));
-        stats.sub('r16', '√252 ≈ 15,9 obchodních dní v roce');
+        stats.sub('r16', 'rok má asi 252 obchodních dní, √252 ≈ 15,9');
 
         var lo = S - 3.3 * m, hi = S + 3.3 * m;
         if (!(m > 0)) { lo = S * 0.9; hi = S * 1.1; }

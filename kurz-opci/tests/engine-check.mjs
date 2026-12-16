@@ -182,7 +182,7 @@ async function walkScreens(vp) {
     await page.waitForTimeout(n === 4 || n === 5 ? 250 : 50);
     await checkScreen(page, 'krok ' + n, vp);
     const nextTxt = (await page.textContent('.bb-next')).trim();
-    if (n === total) ok(/Spustit mini-test/.test(nextTxt), `${vp.name}: na shrnutí je „Spustit mini-test“ (${nextTxt})`);
+    if (n === total) ok(/Spustit mini[-\u2011]test/.test(nextTxt), `${vp.name}: na shrnutí je „Spustit mini-test“ (${nextTxt})`);
     else if (n === total - 1) ok(/Shrnutí/.test(nextTxt), `${vp.name}: poslední krok vede na shrnutí (${nextTxt})`);
     else ok(/Další/.test(nextTxt), `${vp.name}: krok ${n} má „Další“`);
     if (n < total) {

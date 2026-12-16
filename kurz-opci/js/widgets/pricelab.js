@@ -176,7 +176,7 @@
         }
         if (g === 'delta') {
           if (Math.abs(d) < 0.005) return 'Když XYZ stoupne o 1 $, cena opce se skoro nezmění – opce je daleko mimo peníze.';
-          return 'Když XYZ stoupne o 1 $, opce ' + moveWord(d) + ' zhruba o ' + f.num(Math.abs(d)) + ' $ (za kontrakt o ' + f.money(K.round(Math.abs(d), 2) * 100) + ').';
+          return 'Když XYZ stoupne o 1 $, opce ' + moveWord(d) + ' zhruba o ' + f.num(Math.abs(d)) + '\u00a0$ (za kontrakt o ' + f.money(K.round(Math.abs(d), 2) * 100) + ').';
         }
         if (g === 'gamma') {
           if (gr.gamma < 0.0005) return 'Když XYZ stoupne o 1 $, delta se skoro nezmění.';
@@ -185,14 +185,14 @@
         if (g === 'theta') {
           if (Math.abs(gr.theta) < 0.0005) return 'Uplynutí jednoho dne cenu opce skoro nezmění.';
           return 'Každý den, který uplyne (při jinak stejných podmínkách), opce ' + moveWord(gr.theta) + ' zhruba o ' + f.num(Math.abs(gr.theta), 3) +
-            ' $ (za kontrakt o ' + f.money(K.round(Math.abs(gr.theta), 3) * 100) + ').';
+            '\u00a0$ (za kontrakt o ' + f.money(K.round(Math.abs(gr.theta), 3) * 100) + ').';
         }
         if (g === 'vega') {
-          if (gr.vega < 0.0005) return 'Změna implikované volatility cenu opce skoro neovlivní.';
-          return 'Když IV stoupne o 1 bod (z ' + f.pct(st.iv, 0) + ' na ' + f.pct(st.iv + 0.01, 0) + '), opce zdraží zhruba o ' + f.num(gr.vega) + ' $.';
+          if (gr.vega < 0.005) return 'Změna implikované volatility cenu opce skoro neovlivní.';
+          return 'Když IV stoupne o 1 bod (z ' + f.pct(st.iv, 0) + ' na ' + f.pct(st.iv + 0.01, 0) + '), opce zdraží zhruba o ' + f.num(gr.vega) + '\u00a0$.';
         }
         if (Math.abs(gr.rho) < 0.005) return 'Změna úrokové sazby o 1 procentní bod cenu opce skoro neovlivní.';
-        return 'Když úroková sazba stoupne o 1 procentní bod, opce ' + moveWord(gr.rho) + ' zhruba o ' + f.num(Math.abs(gr.rho)) + ' $.';
+        return 'Když úroková sazba stoupne o 1 procentní bod, opce ' + moveWord(gr.rho) + ' zhruba o ' + f.num(Math.abs(gr.rho)) + '\u00a0$.';
       }
       var DEC = { delta: 2, gamma: 3, theta: 3, vega: 2, rho: 2 };
 

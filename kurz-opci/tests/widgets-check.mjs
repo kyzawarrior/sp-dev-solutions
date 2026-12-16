@@ -492,7 +492,10 @@ const DRIVERS = {
     await frames(page);
     check(Number(await sl.inputValue()) > v0, `${L}: posuvník reaguje na šipky`);
     await expectPl('klávesnice');
-    await sl.fill(String(st.strike * 0.9));
+    // cíl 90 % striku, ale vždy v rozsahu posuvníku (např. lekce 10 ukazuje jen 94,90–95,10 $)
+    const smin = Number(await sl.getAttribute('min')), smax = Number(await sl.getAttribute('max'));
+    const target = st.strike * 0.9;
+    await sl.fill(String(target >= smin && target <= smax ? target : smin));
     await frames(page);
     await expectPl('fill');
     await page.keyboard.press('End');

@@ -220,7 +220,8 @@ input[type=range]:focus-visible { outline: 3px solid var(--blue); outline-offset
 table { border-collapse: collapse; width: 100%; font-size: calc(15.5px * var(--fs)); }
 th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 th { font-weight: 700; color: var(--muted); font-size: calc(14px * var(--fs)); }
-td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+td.n { white-space: nowrap; }
 @media (max-width: 600px) {
   table { font-size: 13.5px; }
   .stack thead { display: none; }
@@ -526,7 +527,7 @@ html[data-sync=synced] .sync-dot { background: var(--profit-fill); }
 .b-table figcaption { font-weight: 800; margin: 0 0 8px; }
 .b-table .scroll { border-radius: 4px; }
 .b-table .scroll:focus-visible { outline-offset: 3px; }
-.b-table th { white-space: nowrap; }
+.b-table th { white-space: normal; hyphens: manual; }
 .b-note { margin: 8px 0 0; color: var(--muted); font-size: calc(14px * var(--fs)); }
 @media (max-width: 600px) { .stack td.n { white-space: normal; } .stack th { white-space: normal; } }
 /* velikost písma z nastavení platí i pro tabulky na telefonu (base.css tam dává pevných 13,5 px) */
@@ -3833,7 +3834,7 @@ html.has-dialog { overflow: hidden; }
         }
         if (g === 'delta') {
           if (Math.abs(d) < 0.005) return 'Když XYZ stoupne o 1 $, cena opce se skoro nezmění – opce je daleko mimo peníze.';
-          return 'Když XYZ stoupne o 1 $, opce ' + moveWord(d) + ' zhruba o ' + f.num(Math.abs(d)) + ' $ (za kontrakt o ' + f.money(K.round(Math.abs(d), 2) * 100) + ').';
+          return 'Když XYZ stoupne o 1 $, opce ' + moveWord(d) + ' zhruba o ' + f.num(Math.abs(d)) + '\u00a0$ (za kontrakt o ' + f.money(K.round(Math.abs(d), 2) * 100) + ').';
         }
         if (g === 'gamma') {
           if (gr.gamma < 0.0005) return 'Když XYZ stoupne o 1 $, delta se skoro nezmění.';
@@ -3842,14 +3843,14 @@ html.has-dialog { overflow: hidden; }
         if (g === 'theta') {
           if (Math.abs(gr.theta) < 0.0005) return 'Uplynutí jednoho dne cenu opce skoro nezmění.';
           return 'Každý den, který uplyne (při jinak stejných podmínkách), opce ' + moveWord(gr.theta) + ' zhruba o ' + f.num(Math.abs(gr.theta), 3) +
-            ' $ (za kontrakt o ' + f.money(K.round(Math.abs(gr.theta), 3) * 100) + ').';
+            '\u00a0$ (za kontrakt o ' + f.money(K.round(Math.abs(gr.theta), 3) * 100) + ').';
         }
         if (g === 'vega') {
-          if (gr.vega < 0.0005) return 'Změna implikované volatility cenu opce skoro neovlivní.';
-          return 'Když IV stoupne o 1 bod (z ' + f.pct(st.iv, 0) + ' na ' + f.pct(st.iv + 0.01, 0) + '), opce zdraží zhruba o ' + f.num(gr.vega) + ' $.';
+          if (gr.vega < 0.005) return 'Změna implikované volatility cenu opce skoro neovlivní.';
+          return 'Když IV stoupne o 1 bod (z ' + f.pct(st.iv, 0) + ' na ' + f.pct(st.iv + 0.01, 0) + '), opce zdraží zhruba o ' + f.num(gr.vega) + '\u00a0$.';
         }
         if (Math.abs(gr.rho) < 0.005) return 'Změna úrokové sazby o 1 procentní bod cenu opce skoro neovlivní.';
-        return 'Když úroková sazba stoupne o 1 procentní bod, opce ' + moveWord(gr.rho) + ' zhruba o ' + f.num(Math.abs(gr.rho)) + ' $.';
+        return 'Když úroková sazba stoupne o 1 procentní bod, opce ' + moveWord(gr.rho) + ' zhruba o ' + f.num(Math.abs(gr.rho)) + '\u00a0$.';
       }
       var DEC = { delta: 2, gamma: 3, theta: 3, vega: 2, rho: 2 };
 
@@ -4237,7 +4238,7 @@ html.has-dialog { overflow: hidden; }
         stats.set('day', '±' + f.pct(daily, 1));
         stats.sub('day', 'IV / √252 ≈ ±' + f.money(S * daily) + ' za obchodní den');
         stats.set('r16', f.pct(st.iv, 0) + ' / 16 ≈ ' + f.pct(st.iv / 16, 1));
-        stats.sub('r16', '√252 ≈ 15,9 obchodních dní v roce');
+        stats.sub('r16', 'rok má asi 252 obchodních dní, √252 ≈ 15,9');
 
         var lo = S - 3.3 * m, hi = S + 3.3 * m;
         if (!(m > 0)) { lo = S * 0.9; hi = S * 1.1; }
@@ -6540,6 +6541,8 @@ html.has-dialog { overflow: hidden; }
           var nOpt = withStock ? 1 : 2;
           for (i = 0; i < nOpt; i++) {
             var isCall = rnd() < 0.5, long = rnd() < 0.5, n = rnd.int(1, 5), d = rnd.step(0.1, 0.9, 0.05);
+            // druhá noha nesmí být stejná opce jako první (stejný typ i delta) – působilo by to jako chyták
+            while (i === 1 && legs[0].isCall === isCall && Math.abs(legs[0].delta) === d) d = rnd.step(0.1, 0.9, 0.05);
             legs.push({ isCall: isCall, long: long, n: n, delta: isCall ? d : -d });
           }
           function optNoun(isCall, n) { return (isCall ? 'call' : 'put') + (n === 1 ? '' : (n <= 4 ? 'y' : 'ů')); }
@@ -6617,7 +6620,7 @@ html.has-dialog { overflow: hidden; }
         { id: 'q8', type: 'single', q: 'Call na XYZ má deltu 0,25. Co to znamená?',
           options: ['Když XYZ zdraží o 1 $, kontrakt zdraží zhruba o 25 $', 'Když XYZ zdraží o 1 %, opce zdraží zhruba o 25 %', 'Když XYZ zdraží o 1 $, opce zdraží o 25 $ za akcii', 'Opce skončí v zisku s pravděpodobností 25 %'], answer: 0,
           explain: 'Delta 0,25 znamená změnu asi o 0,25 $ za akcii, tedy o 25 $ za kontrakt (× 100). Šanci, že opce skončí v penězích (ne v zisku), odhaduje delta jen přibližně.' },
-        { id: 'q9', type: 'single', q: 'Řecká písmena odhadla zisk callu při skoku XYZ o 15 % na 1 319 $, přesný výpočet modelem dal 1 192 $. Proč se liší?',
+        { id: 'q9', type: 'single', q: 'Při skoku XYZ o 15 % odhadla řecká písmena zisk koupeného callu na 1 319 $ za kontrakt, přesný výpočet modelem dal 1 192 $. Proč se liší?',
           options: ['Řecká písmena se během velkého pohybu sama mění', 'Model Black–Scholes velké pohyby počítá chybně', 'Při velkém pohybu automaticky vzroste IV', 'Odhad zapomněl odečíst zaplacenou prémii'], answer: 0,
           explain: 'Řecká písmena jsou místní odhad pro malé změny. Odhad počítá s deltou a gamou při výchozí ceně, jenže jak call zabíhá do peněz, gama klesá a delta roste pomaleji. Pro velké změny je lepší pozici přecenit modelem.' },
         { id: 'q10', type: 'single', q: 'Jak se mění théta opce na penězích, když se blíží expirace?',
@@ -6877,7 +6880,7 @@ html.has-dialog { overflow: hidden; }
           var em = K.round(S * iv / 100 * facR, 2);  // stejný zaokrouhlený činitel, jaký dostane student
           return { type: 'num',
             q: 'Akcie stojí ' + K.fmt.short(S) + nbsp + '$ a její opce s expirací za ' + days + ' dní mají IV ' + iv + nbsp + '%. Jaký je očekávaný pohyb (1σ) do expirace? Použij √(' + days + '/365) ≈ ' + K.fmt.num(facR, 4) + '. (v $ za akcii, na 2 desetinná místa)',
-            answer: em, tol: 0.02, unit: '$',
+            answer: em, tol: 0.05, unit: '$',
             explain: 'Očekávaný pohyb = S × IV × √(dny/365) = ' + K.fmt.short(S) + ' × ' + K.fmt.num(iv / 100) + ' × ' + K.fmt.num(facR, 4) + ' ≈ ' + K.fmt.money(em) + '. Zhruba v 68' + nbsp + '% případů tedy akcie do expirace skončí mezi ' + K.fmt.num(S - em) + ' a ' + K.fmt.money(S + em) + '.' };
         } },
         { id: 'q2', type: 'gen', gen: function (rnd, K) {
@@ -10815,7 +10818,7 @@ html.has-dialog { overflow: hidden; }
           V.btn('#lekce-' + m.id + '-1', 'Projít znovu', 'btn-ghost'));
       } else if (!rec.seen.length) cta = V.btn('#lekce-' + m.id + '-1', 'Začít lekci', 'btn-primary btn-block btn-go');
       else if (nextUnseen) cta = V.btn('#lekce-' + m.id + '-' + nextUnseen, nextUnseen === N ? 'Pokračovat shrnutím' : 'Pokračovat krokem ' + nextUnseen, 'btn-primary btn-block btn-go');
-      else if (testAv) cta = V.btn('#test-' + m.id, 'Spustit mini-test', 'btn-primary btn-block btn-go');
+      else if (testAv) cta = V.btn('#test-' + m.id, 'Spustit mini\u2011test', 'btn-primary btn-block btn-go');
     }
 
     // kroky
@@ -10845,7 +10848,7 @@ html.has-dialog { overflow: hidden; }
         testBody.push(V.btn('#test-' + m.id, 'Zkusit znovu', 'btn-ghost'));
       } else if (testAv) {
         if (best) testBody.push(h('p', { class: 'test-state', text: 'Zatím nejlépe ' + best + '. Zkus to znovu.' }));
-        testBody.push(V.btn('#test-' + m.id, 'Spustit mini-test', 'btn-primary'));
+        testBody.push(V.btn('#test-' + m.id, 'Spustit mini\u2011test', 'btn-primary'));
       } else if (unlocked) {
         var left = N - K.prog.seenCount(m);
         testBody.push(h('p', { class: 'test-state' }, icon('lock', 18),
@@ -10916,7 +10919,7 @@ html.has-dialog { overflow: hidden; }
       card = h('section', { class: 'card test-cta' },
         h('h3', { text: 'Teď si to ověř' }),
         h('p', { text: 'Mini-test: ' + V.questionsWord(nQ) + ', na splnění ' + K.quiz.passMark(nQ) + ' správně. Otázky se pokaždé losují znovu.' }),
-        V.btn('#test-' + m.id, 'Spustit mini-test', 'btn-primary btn-block btn-go'));
+        V.btn('#test-' + m.id, 'Spustit mini\u2011test', 'btn-primary btn-block btn-go'));
     } else {
       var N = K.prog.totalSteps(m), rec = K.prog.rec(m.id), missingSteps = [];
       for (var i = 1; i < N; i++) if (rec.seen.indexOf(i) < 0) missingSteps.push(i);
@@ -10964,7 +10967,7 @@ html.has-dialog { overflow: hidden; }
     var prevHref = n > 1 ? '#lekce-' + m.id + '-' + (n - 1) : '#lekce-' + m.id;
     var nextHref, nextLabel;
     if (!isSummary) { nextHref = '#lekce-' + m.id + '-' + (n + 1); nextLabel = n + 1 === N ? 'Shrnutí' : 'Další'; }
-    else if (pool.length) { nextHref = '#test-' + m.id; nextLabel = 'Spustit mini-test'; }
+    else if (pool.length) { nextHref = '#test-' + m.id; nextLabel = 'Spustit mini\u2011test'; }
     else { nextHref = '#prehled'; nextLabel = 'Na mapu'; }
 
     var bottom = h('nav', { class: 'bottombar', 'aria-label': 'Navigace v lekci' }, h('div', { class: 'bb-in' },
@@ -11445,18 +11448,18 @@ html.has-dialog { overflow: hidden; }
     function leg(kind, side, strike, extra) { return K.payoff.bsLeg(kind, side, strike, Object.assign({}, o, extra || {})); }
     var stock = function () { return { kind: 'stock', side: 'long', price: 100, qty: 100 }; };
     return [
-      { name: 'Long call', legs: [leg('call', 'long', 100)] },
-      { name: 'Short call', legs: [leg('call', 'short', 100)] },
-      { name: 'Long put', legs: [leg('put', 'long', 100)] },
-      { name: 'Short put', legs: [leg('put', 'short', 100)] },
+      { name: 'Koupený call', legs: [leg('call', 'long', 100)] },
+      { name: 'Prodaný call', legs: [leg('call', 'short', 100)] },
+      { name: 'Koupený put', legs: [leg('put', 'long', 100)] },
+      { name: 'Prodaný put', legs: [leg('put', 'short', 100)] },
       { name: 'Krytý call', legs: [stock(), leg('call', 'short', 105)] },
       { name: 'Ochranný put', legs: [stock(), leg('put', 'long', 95)] },
       { name: 'Bull call spread', legs: [leg('call', 'long', 100), leg('call', 'short', 110)] },
       { name: 'Bear put spread', legs: [leg('put', 'long', 100), leg('put', 'short', 90)] },
       { name: 'Bull put spread', legs: [leg('put', 'short', 95), leg('put', 'long', 90)] },
       { name: 'Bear call spread', legs: [leg('call', 'short', 105), leg('call', 'long', 110)] },
-      { name: 'Long straddle', legs: [leg('call', 'long', 100), leg('put', 'long', 100)] },
-      { name: 'Long strangle', legs: [leg('call', 'long', 105), leg('put', 'long', 95)] },
+      { name: 'Koupený straddle', legs: [leg('call', 'long', 100), leg('put', 'long', 100)] },
+      { name: 'Koupený strangle', legs: [leg('call', 'long', 105), leg('put', 'long', 95)] },
       { name: 'Iron condor', legs: [leg('put', 'long', 90), leg('put', 'short', 95), leg('call', 'short', 105), leg('call', 'long', 110)] },
       { name: 'Motýlek (butterfly)', legs: [leg('call', 'long', 95), leg('call', 'short', 100, { qty: 2 }), leg('call', 'long', 105)] },
       { name: 'Kalendářní spread', legs: [leg('call', 'short', 100, { days: 30, legDays: 30 }), leg('call', 'long', 100, { days: 60, legDays: 60 })] }

@@ -79,7 +79,7 @@
           V.btn('#lekce-' + m.id + '-1', 'Projít znovu', 'btn-ghost'));
       } else if (!rec.seen.length) cta = V.btn('#lekce-' + m.id + '-1', 'Začít lekci', 'btn-primary btn-block btn-go');
       else if (nextUnseen) cta = V.btn('#lekce-' + m.id + '-' + nextUnseen, nextUnseen === N ? 'Pokračovat shrnutím' : 'Pokračovat krokem ' + nextUnseen, 'btn-primary btn-block btn-go');
-      else if (testAv) cta = V.btn('#test-' + m.id, 'Spustit mini-test', 'btn-primary btn-block btn-go');
+      else if (testAv) cta = V.btn('#test-' + m.id, 'Spustit mini\u2011test', 'btn-primary btn-block btn-go');
     }
 
     // kroky
@@ -109,7 +109,7 @@
         testBody.push(V.btn('#test-' + m.id, 'Zkusit znovu', 'btn-ghost'));
       } else if (testAv) {
         if (best) testBody.push(h('p', { class: 'test-state', text: 'Zatím nejlépe ' + best + '. Zkus to znovu.' }));
-        testBody.push(V.btn('#test-' + m.id, 'Spustit mini-test', 'btn-primary'));
+        testBody.push(V.btn('#test-' + m.id, 'Spustit mini\u2011test', 'btn-primary'));
       } else if (unlocked) {
         var left = N - K.prog.seenCount(m);
         testBody.push(h('p', { class: 'test-state' }, icon('lock', 18),
@@ -180,7 +180,7 @@
       card = h('section', { class: 'card test-cta' },
         h('h3', { text: 'Teď si to ověř' }),
         h('p', { text: 'Mini-test: ' + V.questionsWord(nQ) + ', na splnění ' + K.quiz.passMark(nQ) + ' správně. Otázky se pokaždé losují znovu.' }),
-        V.btn('#test-' + m.id, 'Spustit mini-test', 'btn-primary btn-block btn-go'));
+        V.btn('#test-' + m.id, 'Spustit mini\u2011test', 'btn-primary btn-block btn-go'));
     } else {
       var N = K.prog.totalSteps(m), rec = K.prog.rec(m.id), missingSteps = [];
       for (var i = 1; i < N; i++) if (rec.seen.indexOf(i) < 0) missingSteps.push(i);
@@ -228,7 +228,7 @@
     var prevHref = n > 1 ? '#lekce-' + m.id + '-' + (n - 1) : '#lekce-' + m.id;
     var nextHref, nextLabel;
     if (!isSummary) { nextHref = '#lekce-' + m.id + '-' + (n + 1); nextLabel = n + 1 === N ? 'Shrnutí' : 'Další'; }
-    else if (pool.length) { nextHref = '#test-' + m.id; nextLabel = 'Spustit mini-test'; }
+    else if (pool.length) { nextHref = '#test-' + m.id; nextLabel = 'Spustit mini\u2011test'; }
     else { nextHref = '#prehled'; nextLabel = 'Na mapu'; }
 
     var bottom = h('nav', { class: 'bottombar', 'aria-label': 'Navigace v lekci' }, h('div', { class: 'bb-in' },
