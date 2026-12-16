@@ -44,20 +44,20 @@
       {
         title: 'Opce jako rezervace',
         blocks: [
-          { type: 'text', html: '<p>Představ si, že ti developer nabízí nový byt za 5 000 000 Kč. Ještě si nejsi jistý, a tak se dohodnete: zaplatíš nevratnou rezervaci 50 000 Kč a developer ti byt za tuhle cenu tři měsíce podrží. Do té doby se rozhodneš, jestli ho koupíš.</p>' +
-            '<p>Pak můžou nastat dvě situace. Ceny bytů v okolí vyskočí a podobný byt stojí 5 500 000 Kč – ty ten svůj koupíš za dohodnutých 5 000 000 Kč a i po odečtení rezervace jsi o 450 000 Kč v plusu. Nebo ceny klesnou na 4 600 000 Kč – pak byt nekoupíš, rezervace propadne a přijdeš „jen“ o 50 000 Kč.</p>' },
-          { type: 'text', html: '<p>Přesně takhle funguje <span class="term" data-term="opce">opce (option)</span>. Je to smlouva, která ti dává <strong>právo, ale ne povinnost</strong> koupit nebo prodat určité aktivum za předem dohodnutou cenu do určitého data. Za toto právo platíš předem a peníze ti nikdo nevrátí, ať ho využiješ, nebo ne.</p>' +
-            '<p>Cena opce se jmenuje <span class="term" data-term="premie">prémie (premium)</span>. V příkladu s bytem je prémií rezervace: malá částka, za kterou získáš velkou možnost.</p>' },
+          { type: 'text', html: '<p>Představ si, že ti developer nabízí nový byt za 5 000 000 Kč. Ještě si nejsi jistý, a tak se dohodnete: zaplatíš nevratný rezervační poplatek 50 000 Kč a developer ti byt za tuhle cenu tři měsíce podrží. Do té doby se rozhodneš, jestli ho koupíš.</p>' +
+            '<p>Pak mohou nastat dvě situace. Ceny bytů v okolí vyskočí a podobný byt stojí 5 500 000 Kč – ty ten svůj koupíš za dohodnutých 5 000 000 Kč a i po odečtení poplatku jsi o 450 000 Kč v plusu. Nebo ceny klesnou na 4 600 000 Kč – pak byt nekoupíš, rezervace propadne a přijdeš „jen“ o 50 000 Kč.</p>' },
+          { type: 'text', html: '<p>Přesně takhle funguje <span class="term" data-term="opce">opce (option)</span>. Je to smlouva, která ti dává <strong>právo, ale ne povinnost</strong>, koupit nebo prodat určité aktivum za předem dohodnutou cenu do určitého data. Za toto právo platíš předem a peníze ti nikdo nevrátí, ať ho využiješ, nebo ne.</p>' +
+            '<p>Cena opce se jmenuje <span class="term" data-term="premie">prémie (premium)</span>. V příkladu s bytem je prémií rezervační poplatek: malá částka, za kterou získáš velkou možnost.</p>' },
           { type: 'table', caption: 'Rezervace bytu a opce mají stejné součásti',
             head: ['Rezervace bytu', 'Opce na akcie'],
             rows: [
               ['Byt', 'Podkladové aktivum, např. akcie XYZ'],
               ['Dohodnutá cena 5 000 000 Kč', 'Realizační cena (strike)'],
               ['Tři měsíce na rozmyšlenou', 'Doba do expirace'],
-              ['Rezervace 50 000 Kč', 'Prémie'],
+              ['Rezervační poplatek 50 000 Kč', 'Prémie'],
               ['Developer, který musí byt podržet', 'Prodávající opce']
             ] },
-          { type: 'text', html: '<p>Developer to má obráceně. Rezervaci dostal hned, ale zavázal se: když se rozhodneš byt koupit, musí ti ho prodat za 5 000 000 Kč, i kdyby mezitím stál mnohem víc. Kdo opci prodává, inkasuje prémii a nese povinnost. Podrobně se k němu dostaneme v kroku 5.</p>' },
+          { type: 'text', html: '<p>Developer to má obráceně. Poplatek dostal hned, ale zavázal se: když se rozhodneš byt koupit, musí ti ho prodat za 5 000 000 Kč, i kdyby mezitím stál mnohem víc. Kdo opci prodává, inkasuje prémii a nese povinnost. Podrobně se k němu dostaneme v kroku 5.</p>' },
           { type: 'callout', variant: 'key', html: '<p>Opce = <strong>právo, ne povinnost</strong>. Kupující za něj platí prémii a nikdy nemůže ztratit víc než tuto prémii.</p>' },
           { type: 'callout', variant: 'tip', title: 'Jeden rozdíl', html: '<p>Rezervaci bytu většinou přeprodat nejde. Opci na burze ano – a prodej opce ještě před koncem její platnosti je v praxi nejčastější způsob, jak opční obchod uzavřít.</p>' }
         ]
@@ -86,7 +86,7 @@
       {
         title: 'Anatomie opce',
         blocks: [
-          { type: 'text', html: '<p>Opce na burze jsou standardizované, takže každou přesně popíše pár údajů. Brokeři je zapisují podobně jako lístek níže: <strong>XYZ · ' + K.fmt.date(EXP) + ' · 100 · C · 4,50</strong>. Rozeberme ho zleva doprava.</p>' },
+          { type: 'text', html: '<p>Opce na burze jsou standardizované, takže každou přesně popíše pár údajů. Brokeři je zapisují podobně jako na lístku níže: <strong>XYZ · ' + K.fmt.date(EXP) + ' · 100 · C · 4,50</strong>. Rozeberme ho zleva doprava.</p>' },
           { type: 'keyterms', items: [
             { term: 'XYZ', def: '<span class="term" data-term="podklad">Podkladové aktivum (underlying)</span> – akcie, ETF nebo index, ke kterému se opce vztahuje. Od jeho ceny se odvíjí hodnota opce.' },
             { term: K.fmt.date(EXP), def: '<span class="term" data-term="expirace">Datum expirace</span> – poslední den platnosti opce. Standardní měsíční opce končí třetí pátek v měsíci, existují ale i týdenní a dlouhodobé, až na pár let dopředu.' },
@@ -151,7 +151,7 @@
             '<li><strong>Uplatnění a přidělení.</strong> Opce, která má při expiraci hodnotu, se uplatní: držitel callu koupí 100 akcií za strike, držitel putu je za strike prodá. Prodávající dostane přidělení a obchod musí splnit.</li>' +
             '<li><strong>Bezcenný zánik.</strong> Opce, kterou nemá smysl uplatnit, propadne. Kupující přijde o celou prémii, prodávající si ji celou nechá.</li></ol>' },
           { type: 'text', html: '<p>Kterou cestou se opce vydá, rozhoduje cena akcie vůči striku. Opce je <span class="term" data-term="itm">v penězích (ITM)</span>, když má smysl ji uplatnit: call, když akcie stojí nad strikem, put, když stojí pod ním. V opačném případě je <span class="term" data-term="otm">mimo peníze (OTM)</span>. Podrobně se na to podíváš v příští lekci.</p>' +
-            '<p>O uplatnění při expiraci se nemusíš starat ručně. Opci, která je v penězích aspoň o 0,01 $, OCC automaticky uplatní, pokud nedáš jiný pokyn. U callu to ale znamená nákup 100 akcií, který musíš zaplatit. Když na něj na účtu nemáš, broker může pozici před expirací sám uzavřít.</p>' },
+            '<p>O uplatnění při expiraci se nemusíš starat ručně. Opci, která je v penězích aspoň o 0,01 $, OCC automaticky uplatní, pokud nedáš jiný pokyn. U callu to ale znamená nákup 100 akcií, který musíš zaplatit. Když na něj nemáš na účtu dost peněz, broker může pozici před expirací sám uzavřít.</p>' },
           { type: 'widget', name: 'expiry', config: { type: 'call', side: 'long', strike: 100, premium: 4.5, price: 110, lock: ['side'] },
             caption: 'Posouvej cenu XYZ v den expirace. Sleduj, kdy se opce uplatní, kdy propadne a od jaké ceny jsi v zisku. Přepni si i na put.' },
           { type: 'callout', variant: 'key', html: '<p><strong>V penězích ještě neznamená v zisku.</strong> Call 100 koupený za 4,50 $ se při ceně 102 $ uplatní, ale vrátí jen 2 $ na akcii. Po odečtení prémie jsi ve ztrátě 2,50 $ na akcii, tedy 250 $ na kontrakt. Zisk začíná až nad 104,50 $ – této ceně se říká <span class="term" data-term="break-even">bod zvratu (break-even)</span>.</p>' }
@@ -174,13 +174,13 @@
             '<li>Musíš trefit směr, velikost i načasování pohybu – nestačí mít pravdu „někdy“.</li>' +
             '<li>Prodávající může ztratit mnohonásobek přijaté prémie, u nekrytého callu teoreticky neomezeně.</li>' +
             '<li>Opce jsou složitější než akcie a každý obchod stojí poplatky i rozdíl mezi nákupní a prodejní cenou.</li></ul>' },
-          { type: 'text', html: '<p>A kde se opce obchodují? Opce na americké akcie, ETF a indexy se obchodují na regulovaných burzách. Nejznámější je chicagská Cboe, kde v roce 1973 začal burzovní obchod se standardizovanými opcemi. Ty se k nim dostaneš přes brokera, který opce nabízí.</p>' +
+          { type: 'text', html: '<p>A kde se s opcemi obchoduje? Opce na americké akcie, ETF a indexy jsou kotované na regulovaných burzách. Nejznámější je chicagská Cboe, kde v roce 1973 začal burzovní obchod se standardizovanými opcemi. Ty se k nim dostaneš přes brokera, který opce nabízí.</p>' +
             '<p>Broker ti opce nezpřístupní automaticky. Nejdřív se zeptá na tvé zkušenosti a finanční situaci a podle toho ti přidělí <span class="term" data-term="urovne-opravneni">úroveň oprávnění</span>. Nejnižší úrovně obvykle zahrnují kryté cally a nákup opcí, rizikovější strategie jako nekrytý prodej přicházejí na řadu až později.</p>' }
         ]
       }
     ],
     summary: [
-      'Opce je <strong>právo, ne povinnost</strong> koupit (call) nebo prodat (put) podkladové aktivum za strike do expirace.',
+      'Opce je <strong>právo, ne povinnost</strong>, koupit (call) nebo prodat (put) podkladové aktivum za strike do expirace.',
       'Kupující platí <strong>prémii</strong> a víc než ni ztratit nemůže; prodávající ji inkasuje a nese povinnost.',
       'Prémie se kotuje <strong>za akcii</strong>, kontrakt má 100 akcií: 4,50 $ = 450 $ za kontrakt.',
       'Uplatnění provádí kupující, přidělení dostává prodávající; splnění obchodů garantuje OCC.',

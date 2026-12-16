@@ -60,10 +60,10 @@
         title: 'Kdy koupit call',
         blocks: [
           { type: 'text', html: '<p>Koupený <span class="term" data-term="call">call</span> (long call) je sázka na růst. Dává smysl, když čekáš, že akcie v určitém čase výrazně vyroste, a chceš mít předem jasno, kolik můžeš nejvýš ztratit.</p>' +
-            '<p>Celou lekci budeme pracovat s jedním obchodem. Akcie XYZ stojí 100 $ a ty čekáš, že během příštího měsíce vyroste. Místo akcií si koupíš jeden call.</p>' },
+            '<p>Celou lekci budeme sledovat jeden obchod. Akcie XYZ stojí 100 $ a ty čekáš, že během příštího měsíce vyroste. Místo akcií si koupíš jeden call.</p>' },
           { type: 'callout', variant: 'example', title: 'Tvůj obchod', html: '<p>Koupě 1 kontraktu: call XYZ se strikem 105 $ a expirací za 30 dní.<br>Prémie 2,00 $ za akcii, tedy <strong>200 $ za kontrakt</strong>.</p>' },
           { type: 'text', html: '<p>Co sis koupil? Právo koupit 100 akcií XYZ po 105 $ kdykoli během příštích 30 dní. Zaplatil jsi 200 $ a víc ztratit nemůžeš, ani kdyby akcie spadla na nulu. Když XYZ hodně vyroste, zisk nemá horní hranici.</p>' +
-            '<p>Na 100 akcií bys potřeboval 10 000 $, call tě stál 200 $. Cenou za to je, že může celý propadnout. Aby se obchod vyplatil, nestačí, že XYZ vyroste – do expirace se musí dostat <strong>nad 107 $</strong>: strike 105 $ plus zaplacená prémie 2 $.</p>' },
+            '<p>Na 100 akcií bys potřeboval 10 000 $, call tě stál 200 $. Cenou za to je, že může celý propadnout. Aby obchod při expiraci vydělal, nestačí, že XYZ vyroste – musí skončit <strong>nad 107 $</strong>: strike 105 $ plus zaplacená prémie 2 $.</p>' },
           { type: 'callout', variant: 'key', title: 'Tři věci, které musíš trefit', html: '<p><strong>Směr</strong> (nahoru), <strong>velikost</strong> pohybu (nad 107 $) a <strong>čas</strong> (do 30 dní). Když jedna z nich nevyjde, call prodělá – i když jsi s růstem nakonec měl pravdu.</p>' },
           { type: 'text', html: '<p>Kdy naopak call nedává smysl? Třeba když čekáš jen pomalý růst během několika let. Akcie žádnou expiraci nemají a počkají na tebe, call ne.</p>' }
         ]
@@ -88,10 +88,10 @@
           { type: 'reveal', label: 'Ukaž výpočet pro 110 $', html: '<p>Hodnota callu: max(110 − 105; 0) = 5,00 $.</p><p>Zisk za akcii: 5,00 − 2,00 = 3,00 $.</p><p>Zisk za kontrakt: 3,00 × 100 = 300 $.</p>' },
           { type: 'text', html: '<p>Z tabulky vyčteš tři klíčová čísla koupeného callu:</p>' +
             '<ul><li><strong>Maximální ztráta</strong> je zaplacená prémie, 200 $. Je stejná při 105 $ i při 50 $.</li>' +
-            '<li><span class="term" data-term="break-even">Bod zvratu (break-even)</span> leží na 107 $ = strike + prémie. Tam jsi přesně na nule.</li>' +
+            '<li><span class="term" data-term="break-even">Bod zvratu (break-even)</span> leží na 107 $ (strike + prémie). Tam jsi přesně na nule.</li>' +
             '<li><strong>Maximální zisk</strong> je neomezený. Nad strikem ti každý další dolar růstu přidá 100 $ na kontrakt.</li></ul>' },
           { type: 'formula', html: 'Bod zvratu = strike + prémie = 105 + 2 = 107 $' },
-          { type: 'callout', variant: 'tip', html: '<p>Tabulka platí jen v den expirace. Před ní má call navíc <span class="term" data-term="casova-hodnota">časovou hodnotu</span>, takže se prodává dráž než max(S − K; 0).</p>' },
+          { type: 'callout', variant: 'tip', html: '<p>Tabulka platí jen v den expirace. Před ní má call navíc <span class="term" data-term="casova-hodnota">časovou hodnotu</span>, takže se prodává za víc, než je max(S − K; 0).</p>' },
           { type: 'check', question: { type: 'num',
             q: 'XYZ je při expiraci na 115 $. Kolik vyděláš na jednom kontraktu callu 105 koupeného za 2,00 $? (v $ za kontrakt)',
             answer: 800, tol: 0.01, unit: '$',
@@ -257,7 +257,7 @@
           return { type: 'num',
             q: 'Akcie XYZ stojí ' + K.fmt.short(s0) + ' $. Koupíš call se strikem ' + K.fmt.short(k) + ' $ za ' + K.fmt.money(p) + '. O kolik procent musí akcie do expirace vyrůst, aby byl obchod na nule? (v %, na 2 desetinná místa)',
             answer: pct, tol: 0.01, unit: '%',
-            explain: 'Bod zvratu = ' + K.fmt.short(k) + ' + ' + K.fmt.num(p) + ' = ' + K.fmt.money(be) + '. Potřebný růst = (' + K.fmt.num(be) + ' − ' + K.fmt.short(s0) + ') / ' + K.fmt.short(s0) + ' = ' + K.fmt.num(pct) + ' %. Nestačí dorůst ke striku, akcie musí pokrýt i prémii.' };
+            explain: 'Bod zvratu = ' + K.fmt.short(k) + ' + ' + K.fmt.num(p) + ' = ' + K.fmt.money(be) + '. Potřebný růst = (' + K.fmt.num(be) + ' − ' + K.fmt.short(s0) + ') / ' + K.fmt.short(s0) + ' × 100 = ' + K.fmt.num(pct) + ' %. Nestačí dorůst ke striku, akcie musí pokrýt i prémii.' };
         } },
         { id: 'q5', type: 'gen', gen: function (rnd, K) {
           var k = rnd.step(50, 150, 5), p = rnd.pick([1, 2, 2.5, 4, 5]);
@@ -266,7 +266,7 @@
           return { type: 'num',
             q: 'Koupil jsi call se strikem ' + K.fmt.short(k) + ' $ za ' + K.fmt.money(p) + '. Při expiraci stojí akcie ' + K.fmt.short(s) + ' $. Jaký je tvůj výnos v procentech ze zaplacené prémie? (v %; ztrátu zadej se znaménkem minus)',
             answer: ret, tol: 0.01, unit: '%',
-            explain: 'Hodnota callu = max(' + K.fmt.short(s) + ' − ' + K.fmt.short(k) + '; 0) = ' + K.fmt.money(val) + '. Výnos = (' + K.fmt.num(val) + ' − ' + K.fmt.num(p) + ') / ' + K.fmt.num(p) + ' = ' + K.fmt.signed(ret, 0) + ' %.' +
+            explain: 'Hodnota callu = max(' + K.fmt.short(s) + ' − ' + K.fmt.short(k) + '; 0) = ' + K.fmt.money(val) + '. Výnos = (' + K.fmt.num(val) + ' − ' + K.fmt.num(p) + ') / ' + K.fmt.num(p) + ' × 100 = ' + K.fmt.signed(ret, 0) + ' %.' +
               (val === 0 ? ' Call propadl, takže přicházíš o celou prémii – to je druhá strana páky.' : '') };
         } },
         { id: 'q6', type: 'gen', gen: function (rnd, K) {

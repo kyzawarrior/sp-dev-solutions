@@ -40,7 +40,7 @@
 
     /* ---------- Lekce 2: Kupní opce (call) ---------- */
     { id: 'call', term: 'Kupní opce (call)', en: 'call option', module: 'call',
-      def: '<p>Opce, která držiteli dává právo <strong>koupit</strong> podkladové aktivum za strike do data expirace. Při expiraci má hodnotu S − K, je-li cena podkladu S nad strikem K, jinak nulovou; kupující je v zisku, když cena skončí nad strikem plus zaplacenou prémií.</p>' },
+      def: '<p>Opce, která držiteli dává právo <strong>koupit</strong> podkladové aktivum za strike do data expirace. Při expiraci má hodnotu S − K, je-li cena podkladu S nad strikem K, jinak nulovou; kupující je v zisku, když cena skončí nad bodem zvratu (strike + prémie).</p>' },
     { id: 'itm', term: 'V penězích (ITM, in the money)', en: 'in the money', module: 'call',
       def: '<p>Opce s kladnou vnitřní hodnotou: call, když je cena podkladu <strong>nad</strong> strikem, put, když je <strong>pod</strong> ním. Opce v penězích aspoň o 0,01 $ se při expiraci automaticky uplatní.</p>' },
     { id: 'atm', term: 'Na penězích (ATM, at the money)', en: 'at the money', module: 'call',
@@ -68,7 +68,7 @@
     { id: 'casova-hodnota', term: 'Časová hodnota (time value)', en: 'time value (extrinsic value)', module: 'cena',
       def: '<p>Část prémie nad vnitřní hodnotou: časová hodnota = prémie − vnitřní hodnota. Platíš v ní za šanci, že se cena do expirace ještě příznivě pohne; s blížící se expirací se zrychleně rozpadá a při expiraci je nulová.</p>' },
     { id: 'black-scholes', term: 'Model Black–Scholes (Black–Scholes model)', en: 'Black–Scholes model', module: 'cena',
-      def: '<p>Matematický model z roku 1973, který z ceny podkladu, strike, času do expirace, volatility, úrokové sazby a dividend spočítá teoretickou cenu evropské opce. Předpokládá mimo jiné konstantní volatilitu; v praxi se často používá obráceně – k výpočtu IV z tržních cen.</p>' },
+      def: '<p>Matematický model z roku 1973, který z ceny podkladu, striku, času do expirace, volatility, úrokové sazby a dividend spočítá teoretickou cenu evropské opce. Předpokládá mimo jiné konstantní volatilitu; v praxi se často používá obráceně – k výpočtu IV z tržních cen.</p>' },
     { id: 'parita', term: 'Parita put–call (put–call parity)', en: 'put–call parity', module: 'cena',
       def: '<p>Vztah mezi cenou evropského callu (C) a putu (P) se stejným strikem a expirací: C − P = S − K · e<sup>−rT</sup> (bez dividend). Kdyby neplatil, dalo by se bez rizika vydělat (arbitráž), a proto ho trh udržuje.</p>' },
 
