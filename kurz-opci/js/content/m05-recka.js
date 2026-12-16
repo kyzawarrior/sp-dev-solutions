@@ -281,9 +281,9 @@
           var chg = K.round(delta * move, 2), np = K.round(p + chg, 2);
           var name = isCall ? 'Call' : 'Put';
           return { type: 'num',
-            q: name + ' na akcii XYZ stojí ' + K.fmt.money(p) + ' a má deltu ' + K.fmt.num(delta) + '. Akcie ' + (up ? 'zdraží' : 'zlevní') + ' o ' + K.fmt.money(m) + '. Odhadni pomocí delty, kolik bude ' + (isCall ? 'call' : 'put') + ' stát. (v $ za akcii)',
+            q: name + ' na akcii XYZ stojí ' + K.fmt.money(p) + ' a má deltu ' + K.fmt.num(delta) + '. Akcie ' + (up ? 'zdraží' : 'zlevní') + ' o ' + m + '\u00a0$. Odhadni pomocí delty, kolik bude ' + (isCall ? 'call' : 'put') + ' stát. (v $ za akcii)',
             answer: np, tol: 0.01, unit: '$',
-            explain: 'Změna ceny ≈ delta × změna akcie = ' + K.fmt.num(delta) + ' × (' + K.fmt.signed(move) + ') = ' + K.fmt.signed(chg) + '\u00a0$. ' + name + ' bude stát zhruba ' + K.fmt.num(p) + (chg >= 0 ? ' + ' : ' − ') + K.fmt.num(Math.abs(chg)) + ' = ' + K.fmt.money(np) + '.' +
+            explain: 'Změna ceny ≈ delta × změna akcie = ' + K.fmt.num(delta) + ' × (' + K.fmt.signed(move, 0) + ') = ' + K.fmt.signed(chg) + '\u00a0$. ' + name + ' bude stát zhruba ' + K.fmt.num(p) + (chg >= 0 ? ' + ' : ' − ') + K.fmt.num(Math.abs(chg)) + ' = ' + K.fmt.money(np) + '.' +
               (isCall ? ' Call má kladnou deltu, takže s akcií roste i klesá stejným směrem.' : ' Put má zápornou deltu, takže se hýbe opačně než akcie.') };
         } },
         { id: 'q2', type: 'gen', gen: function (rnd, K) {
@@ -375,7 +375,7 @@
           options: ['Řecká písmena se během velkého pohybu sama mění', 'Model Black–Scholes velké pohyby počítá chybně', 'Při velkém pohybu automaticky vzroste IV', 'Odhad zapomněl odečíst zaplacenou prémii'], answer: 0,
           explain: 'Řecká písmena jsou místní odhad pro malé změny. Odhad počítá s deltou a gamou při výchozí ceně, jenže jak call zabíhá do peněz, gama klesá a delta roste pomaleji. Pro velké změny je lepší pozici přecenit modelem.' },
         { id: 'q10', type: 'single', q: 'Jak se mění théta opce na penězích, když se blíží expirace?',
-          options: ['Roste – opce ztrácí každý den víc', 'Klesá – opce už nemá co ztratit', 'Zůstává až do expirace stejná', 'Mění se, jen když se pohne akcie'], answer: 0,
+          options: ['Je čím dál zápornější – opce ztrácí každý den víc', 'Blíží se nule – opce už nemá co ztratit', 'Zůstává až do expirace stejná', 'Mění se, jen když se pohne akcie'], answer: 0,
           explain: 'U opce na penězích se rozpad časové hodnoty ke konci zrychluje: call 100 ztrácí 30 dní před expirací asi 0,06 $ denně, týden před ní 0,12 $ a den před ní 0,32 $. Pomalu ztrácejí opce daleko od striku, které už skoro žádnou časovou hodnotu nemají.' },
         { id: 'q11', type: 'tf', q: 'Delta koupeného putu je vždy mezi −1 a 0.', answer: true,
           explain: 'Put zlevňuje, když akcie roste, takže má zápornou deltu. Hluboko v penězích se blíží −1 (chová se jako 100 prodaných akcií), hluboko mimo peníze se blíží 0.' },

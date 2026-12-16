@@ -114,12 +114,13 @@
   var pFullBUP = above(95), pBeBUP = above(beBUP), pMaxBUP = 1 - above(90); // ≈ 72 % / 76 % / 11 % (≈ 1 z 9)
   var thBUP = greek(BUP, 'theta');                                          // ≈ +1,93 $ za den
   /* Scénáře před expirací (přesný model jako ve widgetu scenario) */
-  function vBUP(S, days) {
-    var o = { S: S, T: days / 365, sigma: IV, r: R };
+  function vBUP(S, days, iv) {
+    var o = { S: S, T: days / 365, sigma: iv || IV, r: R };
     return (-K.bs.price(Object.assign({ type: 'put', K: 95 }, o)) + K.bs.price(Object.assign({ type: 'put', K: 90 }, o))) * 100;
   }
   var sc15 = vBUP(100, D - 15) - vBUP(100, D);                              // ≈ +40 $
   var scDrop = vBUP(95, D) - vBUP(100, D);                                  // ≈ −97 $
+  var scIV = vBUP(100, D, IV + 0.15) - vBUP(100, D);                        // ≈ −50 $ (jen růst IV o 15 bodů)
 
   /* Krok 5: bear call 105/110 */
   var pFullBEC = 1 - above(105), pBeBEC = 1 - above(beBEC);                // ≈ 72 % / 75 %
@@ -251,10 +252,10 @@
             presets: [
               { name: 'Uplyne 15 dní', dS: 0, dDays: 15, dIV: 0 },
               { name: 'Hned pokles o 5 %', dS: -0.05, dDays: 0, dIV: 0 },
-              { name: 'Pokles o 8 % a IV +15 bodů', dS: -0.08, dDays: 0, dIV: 0.15 }
+              { name: 'Růst IV o 15 bodů', dS: 0, dDays: 0, dIV: 0.15 }
             ],
             showBreakdown: false },
-            caption: 'Takhle se spread chová ještě před expirací. Když XYZ 15 dní stojí na místě, vyděláš asi ' + usd(sc15) + '. Rychlý pokles o 5 % tě hned stojí asi ' + usd(-scDrop) + ' a škodí ti i růst IV. Zkus další předvolby a vlastní kombinace.' }
+            caption: 'Takhle se spread chová ještě před expirací. Když XYZ 15 dní stojí na místě, vyděláš asi ' + usd(sc15) + '. Rychlý pokles o 5 % tě hned stojí asi ' + usd(-scDrop) + ' a samotný růst IV o 15 bodů asi ' + usd(-scIV) + '. Pak si posuvníky nastav vlastní kombinaci.' }
         ]
       },
       /* ---------- 5 ---------- */

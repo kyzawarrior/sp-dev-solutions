@@ -13,9 +13,9 @@
 
   /* Pevné mezery, aby se na úzkém displeji nerozdělilo, co patří k sobě: čísla („9 320 $“, „15 %“),
      jednopísmenné předložky a spojky („v penězích“, „a ty“) a pomlčka, která nemá začínat řádek.
-     Jednopísmenné slovo se váže jen před slovem nebo číslem, ne ve vzorcích („S − K“, „K · e“).
+     Jednopísmenné slovo se váže jen před slovem, číslem nebo HTML značkou, ne ve vzorcích („S − K“, „K · e“).
      Druhý průchod zachytí dvě taková slova za sebou („a v penězích“); bez lookbehindu kvůli iOS 16. */
-  var ONE = /(^|[\s(„>])([ksvzouaiKSVZOUAI]) (?=[0-9A-Za-zÀ-ž„($])/g;
+  var ONE = /(^|[\s(„>])([ksvzouaiKSVZOUAI]) (?=[0-9A-Za-zÀ-ž„($]|<[a-z])/g;
   function nb(x) {
     if (typeof x === 'string') {
       return x.replace(/(\d) (?=\d{3}(?!\d))/g, '$1' + NB).replace(/(\d) (?=[$%])/g, '$1' + NB)
