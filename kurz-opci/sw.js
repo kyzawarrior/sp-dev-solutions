@@ -6,7 +6,7 @@
  * při dalším otevření. Písmo Figtree je vložené přímo v css/fonts.css.
  * Při větší změně stačí zvýšit VERSION.
  */
-var VERSION = '1.0.0-r2';
+var VERSION = '1.0.0-r3';
 var CACHE = 'kurz-opci-' + VERSION;
 var FONT_CACHE = 'kurz-opci-fonts-1';
 var CORE = [
