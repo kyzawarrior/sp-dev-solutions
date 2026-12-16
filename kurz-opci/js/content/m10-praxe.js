@@ -113,7 +113,7 @@
             '<li><strong><span class="term" data-term="open-interest">Otevřené pozice (open interest, OI)</span></strong> – kolik kontraktů je právě otevřených.</li>' +
             '<li><strong><span class="term" data-term="iv">IV</span></strong> – implikovaná volatilita daného striku. U nižších striků bývá vyšší, to je <span class="term" data-term="skew">sklon volatility (skew)</span> z lekce 6.</li></ul>' +
             '<p>Všechny ceny v řetězci jsou za akcii. Ask 3,70 tedy znamená 370 $ za kontrakt.</p>' },
-          { type: 'callout', variant: 'tip', title: 'Delta jako filtr', html: '<p>Delta ti pomůže najít strike bez počítání. Jak víš z lekce 5, delta bez znaménka zhruba odpovídá šanci, že opce skončí v penězích. Put s deltou −0,30 má tedy podle cen na trhu šanci kolem 30 %, že bude při expiraci v penězích. Je to jen hrubé vodítko, skutečná šance podle modelu se může o pár procentních bodů lišit. Přesto se striky často vybírají právě podle delty.</p>' },
+          { type: 'callout', variant: 'tip', title: 'Delta jako filtr', html: '<p>Delta ti pomůže najít strike bez počítání. Jak víš z lekce 5, delta bez znaménka zhruba odpovídá šanci, že opce skončí v penězích. Put s deltou −0,30 má tedy šanci kolem 30 %, že bude při expiraci v penězích. Je to jen hrubé vodítko: model dá číslo o pár procentních bodů jiné, u delších expirací i víc. Přesto se striky často vybírají právě podle delty.</p>' },
           { type: 'widget', name: 'chain', config: {
             symbol: 'XYZ', S: 100, days: 30, iv: IV, r: R, skew: 0.15, strikeStep: 5, count: 9, seed: 57,
             tasks: [
@@ -414,7 +414,7 @@
           answer: false,
           explain: 'Tržní příkaz se při nákupu vyplní za ask, nebo i hůř, takže zaplatíš celé rozpětí. Limitní příkaz kolem střední ceny bývá výrazně levnější.' },
         { id: 'q14', type: 'multi',
-          q: 'Které body patří do obchodního plánu, který si sepíšeš ještě před vstupem? Vyber všechny správné.',
+          q: 'Vyber všechny body, které si do obchodního plánu sepíšeš ještě před vstupem.',
           options: ['Max. ztráta a počet kontraktů', 'Cíl zisku, při kterém pozici zavřeš', 'Kdy pozici zavřeš se ztrátou', 'Do kdy nejpozději obchod ukončíš', 'Kolik kontraktů přikoupíš, když se obchod nedaří', 'Kolik obchodů musíš ještě udělat, abys ztrátu dohnal'],
           answers: [0, 1, 2, 3],
           explain: 'Plán určuje riziko, cíl zisku, výstup při ztrátě a časový stop. Přikupování ztrátové pozice a snaha ztrátu rychle dohnat jsou naopak typické chyby, kterým má plán zabránit.' }

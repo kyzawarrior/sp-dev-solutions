@@ -425,9 +425,9 @@
           explain: 'Prodaný straddle obsahuje nekrytý call, takže při růstu akcie roste ztráta bez omezení. Přijatá prémie je naopak maximální zisk – to je častá záměna.' },
         { id: 'q8', type: 'single',
           q: 'Na čem hlavně vydělává kalendářní spread (prodaná opce s bližší a koupená se vzdálenější expirací, stejný strike)?',
-          options: ['Na rychlejším rozpadu časové hodnoty bližší opce, pomáhá i růst IV', 'Na velkém pohybu akcie kterýmkoli směrem do první expirace', 'Na propadu implikované volatility po výsledcích hospodaření', 'Na tom, že prodaná opce je vždy dražší než ta koupená'],
+          options: ['Na rychlejším rozpadu časové hodnoty bližší opce, pomáhá i růst IV', 'Na velkém pohybu akcie kterýmkoli směrem do první expirace', 'Na poklesu IV, protože kratší opce má vyšší vegu', 'Na tom, že prodaná opce je vždy dražší než ta koupená'],
           answer: 0,
-          explain: 'Prodaná bližší opce ztrácí časovou hodnotu rychleji než koupená vzdálenější. Delší opce má navíc vyšší vegu, takže pozici pomáhá růst IV. Velký pohyb i propad IV kalendáři naopak škodí.' },
+          explain: 'Prodaná bližší opce ztrácí časovou hodnotu rychleji než koupená vzdálenější. Vyšší vegu má delší, koupená opce, takže pozici pomáhá růst IV a škodí její pokles. Velký pohyb akcie kalendáři také škodí.' },
         { id: 'q9', type: 'single',
           q: 'Při jaké ceně akcie má koupený motýlek z callů 95/100/105 při expiraci maximální zisk?',
           options: ['Přesně 100 $, na středním striku', 'Kdekoli mezi 95 a 105 $ stejně', 'Pod 95 $ nebo nad 105 $', 'Na obou bodech zvratu'],
@@ -442,10 +442,10 @@
           answer: true,
           explain: 'Strangle kupuje opce mimo peníze, a proto je levnější – v lekci ' + usd(tG * 100) + ' proti ' + usd(tS * 100) + '. Jeho body zvratu ale leží dál od ceny akcie: ' + f.num(beGLo) + ' a ' + px(beGHi) + ' proti ' + f.num(beSLo) + ' a ' + px(beSHi) + '.' },
         { id: 'q12', type: 'single',
-          q: 'Ze kterých dvou vertikálních spreadů se skládá iron condor?',
+          q: 'Ze kterých dvou vertikálních spreadů se skládá iron condor, za který dostaneš kredit?',
           options: ['Z bull put spreadu a bear call spreadu', 'Z bull call spreadu a bear put spreadu', 'Z bull call spreadu a bull put spreadu', 'Z bear call spreadu a bear put spreadu'],
           answer: 0,
-          explain: 'Iron condor = prodaný put spread pod cenou akcie (bull put) a prodaný call spread nad ní (bear call). Oba jsou kreditní, proto za condor peníze dostaneš.' },
+          explain: 'Iron condor = prodaný put spread pod cenou akcie (bull put) a prodaný call spread nad ní (bear call). Oba jsou kreditní, proto za condor peníze dostaneš. Bull call a bear put spread jsou naopak debetní – za ně bys platil.' },
         { id: 'q13', type: 'multi',
           q: 'Vyber všechny strategie, u kterých je maximální možná ztráta omezená a známá předem.',
           options: ['Koupený straddle', 'Iron condor', 'Koupený motýlek', 'Prodaný strangle', 'Prodaný straddle', 'Koupený strangle'],
@@ -455,7 +455,7 @@
           q: 'Den před výsledky hospodaření koupíš ATM straddle. Druhý den se akcie pohne o méně, než kolik straddle stál, a IV prudce klesne. Jak obchod nejspíš dopadne?',
           options: ['Ztrátou: pohyb nepokryl prémii a pokles IV opce zlevnil', 'Ziskem: straddle vydělává na pohybu kterýmkoli směrem', 'Přesně na nule: zisk callu vyrovná ztrátu putu', 'Ziskem: pokles IV koupené opce zdražuje'],
           answer: 0,
-          explain: 'Straddle vydělá, jen když pohyb překoná zaplacenou prémii. Po výsledcích navíc IV spadne (IV crush) a obě opce zlevní. Kupující proto potřebuje pohyb větší, než trh čekal.' }
+          explain: 'Po výsledcích IV spadne (IV crush) a obě opce ztratí většinu časové hodnoty. Zbude hlavně vnitřní hodnota, a ta je menší než zaplacená prémie, protože se akcie pohnula o méně, než straddle stál. Kupující proto potřebuje pohyb větší, než trh čekal.' }
       ]
     }
   }));

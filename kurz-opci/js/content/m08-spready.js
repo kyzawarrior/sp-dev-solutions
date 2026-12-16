@@ -307,7 +307,7 @@
           { type: 'table', caption: 'Bull put spready na XYZ (100 $, 30 dní), částky za kontrakt',
             head: ['Spread', 'Kredit', 'Max. ztráta', 'Plný zisk'], num: [1, 2, 3], rows: rowsW,
             note: 'Plný zisk = šance podle modelu, že XYZ při expiraci skončí nad prodaným strikem.' },
-          { type: 'text', html: '<ul><li><strong>Blíž k ceně = víc peněz, menší šance.</strong> Spread 100/95 vynese ' + usd(widths[0].credit) + ', ale plný zisk má jen asi v polovině případů. Spread 90/85 má plný zisk asi v ' + pc(w9085.p) + ' případů, jenže jedna ztráta ' + usd(w9085.loss) + ' smaže zisk z ' + wins + ' úspěšných obchodů.</li>' +
+          { type: 'text', html: '<ul><li><strong>Blíž k ceně = víc peněz, menší šance.</strong> Spread 100/95 vynese ' + usd(widths[0].credit) + ', ale plný zisk má jen asi v polovině případů. Spread 90/85 má plný zisk asi v ' + pc(w9085.p) + ' případů, jenže jedna ztráta ' + usd(w9085.loss) + ' smaže zisk z ' + (w9085.loss / w9085.credit > wins + 1e-9 ? 'víc než ' : '') + wins + ' úspěšných obchodů.</li>' +
             '<li><strong>Širší = víc kreditu i rizika.</strong> Spread 95/85 místo 95/90 přidá ' + usd(addCredit) + ' kreditu, ale ' + usd(addLoss) + ' možné ztráty. Šance na plný zisk zůstane stejná, protože prodaný put je pořád 95.</li>' +
             '<li><strong>Kredit jako podíl šířky.</strong> Častým orientačním pravidlem je brát kredit aspoň ve výši třetiny šířky. Splňuje ho jen spread 100/95 (' + f.pct(widths[0].ratio, 1) + ' šířky), spread 95/90 má ' + f.pct(widths[1].ratio, 1) + ' a 90/85 jen ' + f.pct(widths[2].ratio, 1) + '. Vysoký podíl tedy jde ruku v ruce s nižší šancí na úspěch – kredit je prostě cena za riziko.</li></ul>' +
             '<p>Šanci rychle odhadneš z <span class="term" data-term="delta">delty</span> prodané opce. Z lekce 5 víš, že delta zhruba odpovídá šanci, že opce skončí v penězích – u putu ji ber bez znaménka minus. Put 95 má deltu ' + f.num(dP95) + ', takže XYZ skončí pod 95 $ přibližně ve čtvrtině případů (model přesně: ' + pc(pBelow95) + ').</p>' },
@@ -432,7 +432,7 @@
           answer: 0,
           explain: 'Max. ztráta 95/90 = (5 − 0,93) × 100 = 407 $, u 95/85 = (10 − 1,25) × 100 = 875 $. Kredit přibude jen 32 $. Šance na plný zisk se nezmění, protože prodaný put 95 zůstal stejný.' },
         { id: 'q9', type: 'single', q: 'Prodaný put v kreditním spreadu má deltu −0,20. Co z toho zhruba vyčteš?',
-          options: ['Šance, že put skončí v penězích, je asi 20 %', 'Spread ti vynese asi 20 % z vázaných peněz', 'Šance, že put propadne bezcenný, je asi 20 %', 'Při poklesu akcie o 1 $ ztratíš 20 % kreditu'],
+          options: ['Šance, že put skončí v penězích, je asi 20 %', 'Spread ti vynese asi 20 % z vázaných peněz', 'Šance, že put propadne bezcenný, je asi 20 %', 'Akcie musí klesnout aspoň o 20 %, aby put skončil v penězích'],
           answer: 0,
           explain: 'Delta v absolutní hodnotě zhruba odpovídá šanci, že opce skončí v penězích. Put s deltou −0,20 tedy propadne bezcenný přibližně v 80 % případů. Je to jen hrubý odhad, ale pro výběr striku stačí.' },
         { id: 'q10', type: 'single', q: 'Proč se spread obvykle zadává jako jeden kombinovaný příkaz?',
