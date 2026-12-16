@@ -51,7 +51,7 @@
           { type: 'table', caption: 'Rezervace bytu a opce mají stejné součásti',
             head: ['Rezervace bytu', 'Opce na akcie'],
             rows: [
-              ['Byt', 'Podkladové aktivum, např. akcie XYZ'],
+              ['Byt', '<span class="term" data-term="podklad">Podkladové aktivum</span>, např. akcie XYZ'],
               ['Dohodnutá cena 5 000 000 Kč', 'Realizační cena (strike)'],
               ['Tři měsíce na rozmyšlenou', 'Doba do expirace'],
               ['Rezervační poplatek 50 000 Kč', 'Prémie'],
@@ -97,20 +97,20 @@
           { type: 'widget', name: 'anatomy', config: { symbol: 'XYZ', expiry: EXP, strike: 100, type: 'call', premium: 4.5 },
             caption: 'Klepni postupně na jednotlivé části lístku. Pak přepni na put a na prodávajícího a porovnej, kdo má práva a kdo povinnosti.' },
           { type: 'text', html: '<p>Jeden důležitý údaj na lístku nevidíš: <strong>styl opce</strong>. <span class="term" data-term="americka-opce">Americkou opci</span> můžeš uplatnit kdykoli až do expirace – takové jsou opce na americké akcie a ETF, kterým se kurz věnuje. <span class="term" data-term="evropska-opce">Evropskou opci</span> lze uplatnit jen při expiraci; tak fungují třeba opce na index S&amp;P 500 (SPX). Se zeměpisem to nesouvisí, jde jen o pravidla uplatnění.</p>' },
-          { type: 'callout', variant: 'info', html: '<p>Na jednu akcii se obchodují desítky až stovky opcí: několik expirací, u každé řada striků (třeba 90, 95, 100, 105…) a ke každému striku call i put. Přehledné tabulce všech těchto opcí se říká <span class="term" data-term="opcni-retezec">opční řetězec (option chain)</span> – naučíš se ho číst v lekci 10.</p>' }
+          { type: 'callout', variant: 'info', html: '<p>Na jednu akcii se obchodují desítky, u velkých firem i tisíce různých opcí: několik expirací, u každé řada striků (třeba 90, 95, 100, 105…) a ke každému striku call i put. Přehledné tabulce všech těchto opcí se říká <span class="term" data-term="opcni-retezec">opční řetězec (option chain)</span> – naučíš se ho číst v lekci 10.</p>' }
         ]
       },
       /* ---------- 4 ---------- */
       {
         title: 'Kontrakt = 100 akcií',
         blocks: [
-          { type: 'text', html: '<p>Prémie, kterou vidíš v aplikaci brokera, je vždy <strong>cena za jednu akcii</strong>. Opce se ale po jedné akcii nekupují. Obchoduje se v <span class="term" data-term="kontrakt">kontraktech (contracts)</span> a jeden standardní kontrakt na americkou akcii se vztahuje na <strong>100 akcií</strong>.</p>' },
+          { type: 'text', html: '<p>Prémie, kterou u opce vidíš v kotaci (třeba 4,50), je vždy <strong>cena za jednu akcii</strong>. Opce se ale po jedné akcii nekupují. Obchoduje se v <span class="term" data-term="kontrakt">kontraktech (contracts)</span> a jeden standardní kontrakt na americkou akcii se vztahuje na <strong>100 akcií</strong>.</p>' },
           { type: 'formula', html: 'Cena celkem = prémie za akcii × 100 × počet kontraktů', note: 'K tomu se připočítávají poplatky brokera.' },
           { type: 'callout', variant: 'example', html: '<p>Call XYZ 100 se kotuje za 4,50 $. Jeden kontrakt tě tedy stojí 4,50 × 100 = <strong>450 $</strong>. Za tuto částku máš právo koupit 100 akcií po 100 $, tedy akcie v hodnotě 10 000 $.</p>' },
           { type: 'text', html: '<p>Stejně se počítá i zisk a ztráta. Když opce zdraží ze 4,50 $ na 6,00 $, vyděláš 1,50 $ na akcii, tedy 150 $ na kontrakt. Když zlevní na 3,00 $, o 150 $ přijdeš.</p>' +
             '<p>Všimni si poměru: za 450 $ ovládáš akcie za 10 000 $. To je zárodek <span class="term" data-term="paka">páky (leverage)</span>, ke které se vrátíme na konci lekce a podrobně v té příští.</p>' },
           { type: 'callout', variant: 'warn', title: 'Za akcii, nebo za kontrakt?', html: '<p>Kotace 4,50 znamená 4,50 $ za akcii, tedy 450 $ za kontrakt. Záměna těchto dvou čísel patří k nejčastějším chybám začátečníků, a proto v kurzu vždy uvádíme, o kterou cenu jde.</p>' },
-          { type: 'callout', variant: 'info', html: '<p>Po neobvyklém splitu, fúzi nebo mimořádné dividendě může vzniknout <em>upravený</em> kontrakt, který se vztahuje na jiný počet akcií nebo i na hotovost. Poznáš ho podle změněného symbolu a jako začátečník se mu raději vyhni.</p>' },
+          { type: 'callout', variant: 'info', html: '<p>Po neobvyklém splitu, fúzi nebo mimořádné dividendě může vzniknout <em>upravený</em> kontrakt, který se vztahuje na jiný počet akcií nebo i na hotovost. Obvykle ho poznáš podle změněného symbolu (třeba XYZ1). Jako začátečník se mu raději vyhni.</p>' },
           { type: 'check', question: { type: 'num',
             q: 'Kolik zaplatíš za 3 kontrakty callu XYZ, když se kotuje za 4,50 $? (v $ celkem, bez poplatků)',
             answer: 1350, tol: 0.01, unit: '$',
@@ -123,7 +123,7 @@
         blocks: [
           { type: 'text', html: '<p>Každá opce má dvě strany. <strong>Kupující</strong> zaplatí prémii a získá právo. Říká se mu také držitel a jeho pozici <span class="term" data-term="long">long</span>. <strong>Prodávající</strong> prémii inkasuje a převezme povinnost. Jeho pozice je <span class="term" data-term="short">short</span>, a protože opci „vypsal“, říká se mu také <span class="term" data-term="vypisovatel">vypisovatel (writer)</span>.</p>' +
             '<p>Prodávající callu musí na požádání akcie <strong>prodat</strong> za strike, prodávající putu je musí za strike <strong>koupit</strong>. Co jedna strana vydělá, druhá ztratí – bez poplatků je to hra s nulovým součtem.</p>' },
-          { type: 'table', caption: 'Čtyři základní opční pozice',
+          { type: 'table', caption: 'Čtyři základní opční pozice', stack: true,
             head: ['Pozice', 'Sázka na', 'Max. zisk', 'Max. ztráta'],
             rows: [
               ['Koupený call', 'růst', 'neomezený', 'zaplacená prémie'],
@@ -150,7 +150,7 @@
             '<ol><li><strong>Uzavření před expirací.</strong> Kupující opci prodá na burze, prodávající ji zpět koupí. Zisk nebo ztráta je rozdíl mezi nákupní a prodejní cenou opce. Takhle končí většina opčních pozic.</li>' +
             '<li><strong>Uplatnění a přidělení.</strong> Opce, která má při expiraci hodnotu, se uplatní: držitel callu koupí 100 akcií za strike, držitel putu je za strike prodá. Prodávající dostane přidělení a obchod musí splnit.</li>' +
             '<li><strong>Bezcenný zánik.</strong> Opce, kterou nemá smysl uplatnit, propadne. Kupující přijde o celou prémii, prodávající si ji celou nechá.</li></ol>' },
-          { type: 'text', html: '<p>Kterou cestou se opce vydá, rozhoduje cena akcie vůči striku. Opce je <span class="term" data-term="itm">v penězích (ITM)</span>, když má smysl ji uplatnit: call, když akcie stojí nad strikem, put, když stojí pod ním. V opačném případě je <span class="term" data-term="otm">mimo peníze (OTM)</span>. Podrobně se na to podíváš v příští lekci.</p>' +
+          { type: 'text', html: '<p>Kterou cestou se opce vydá, rozhoduje cena akcie vůči striku. Opce je <span class="term" data-term="itm">v penězích (ITM)</span>, když má smysl ji uplatnit: call, když akcie stojí nad strikem, put, když stojí pod ním. Když akcie stojí na opačné straně striku, je opce <span class="term" data-term="otm">mimo peníze (OTM)</span> a uplatnit ji nemá smysl. Podrobně se na to podíváš v příští lekci.</p>' +
             '<p>O uplatnění při expiraci se nemusíš starat ručně. Opci, která je v penězích aspoň o 0,01 $, OCC automaticky uplatní, pokud nedáš jiný pokyn. U callu to ale znamená nákup 100 akcií, který musíš zaplatit. Když na něj nemáš na účtu dost peněz, broker může pozici před expirací sám uzavřít.</p>' },
           { type: 'widget', name: 'expiry', config: { type: 'call', side: 'long', strike: 100, premium: 4.5, price: 110, lock: ['side'] },
             caption: 'Posouvej cenu XYZ v den expirace. Sleduj, kdy se opce uplatní, kdy propadne a od jaké ceny jsi v zisku. Přepni si i na put.' },
@@ -164,7 +164,7 @@
           { type: 'text', html: '<p>Proč lidé opce vůbec používají? Důvodů je několik:</p>' +
             '<ul><li><strong>Páka.</strong> Za 450 $ ovládáš 100 akcií v hodnotě 10 000 $. Když XYZ do expirace vyroste o 10 % na 110 $, call 100 koupený za 4,50 $ bude mít hodnotu 10 $ – zisk 122 %, zatímco akcie vydělala 10 %.</li>' +
             '<li><strong><span class="term" data-term="zajisteni">Zajištění (hedging)</span>.</strong> Put chrání akcie, které už vlastníš, před propadem – jako pojistka.</li>' +
-            '<li><strong>Příjem.</strong> Prodávající opcí inkasují prémie. Majitel akcií na ně může prodávat cally a vybírat za to pravidelnou prémii (lekce 7).</li>' +
+            '<li><strong>Příjem.</strong> Prodávající opcí inkasují prémie. Majitel akcií na ně může prodávat cally – takzvané <span class="term" data-term="covered-call">kryté cally (covered call)</span> – a vybírat za to pravidelnou prémii (lekce 7).</li>' +
             '<li><strong>Omezené riziko kupujícího.</strong> Kdo opci koupí, předem ví, kolik nejvýš může ztratit: zaplacenou prémii.</li>' +
             '<li><strong>Pružnost.</strong> Kombinacemi opcí můžeš sázet i na to, že se cena téměř nepohne, nebo naopak že se pohne hodně, ať už kterýmkoli směrem (lekce 9).</li></ul>' },
           { type: 'text', html: '<p>Stejná páka ale funguje i opačně. Kdyby XYZ zůstala na 100 $, akcie by neztratila nic, kdežto call by propadl a ty bys přišel o celých 450 $ – o 100 % vložených peněz.</p>' },
@@ -172,9 +172,9 @@
             '<li>Kupující může přijít o <strong>celou prémii</strong> – a stává se to často.</li>' +
             '<li><strong>Čas hraje proti kupujícímu.</strong> S blížící se expirací opce ztrácí hodnotu, i když se cena akcie nehýbe.</li>' +
             '<li>Musíš trefit směr, velikost i načasování pohybu – nestačí mít pravdu „někdy“.</li>' +
-            '<li>Prodávající může ztratit mnohonásobek přijaté prémie, u nekrytého callu teoreticky neomezeně.</li>' +
+            '<li>Prodávající může ztratit mnohonásobek přijaté prémie, u <span class="term" data-term="nekryta-opce">nekrytého callu</span> (prodaného bez vlastněných akcií) teoreticky neomezeně.</li>' +
             '<li>Opce jsou složitější než akcie a každý obchod stojí poplatky i rozdíl mezi nákupní a prodejní cenou.</li></ul>' },
-          { type: 'text', html: '<p>A kde se s opcemi obchoduje? Opce na americké akcie, ETF a indexy jsou kotované na regulovaných burzách. Nejznámější je chicagská Cboe, kde v roce 1973 začal burzovní obchod se standardizovanými opcemi. Ty se k nim dostaneš přes brokera, který opce nabízí.</p>' +
+          { type: 'text', html: '<p>A kde se s opcemi obchoduje? Opce na americké akcie, ETF a indexy jsou kotované na regulovaných burzách. Nejznámější je chicagská burza Cboe, kde v roce 1973 začal burzovní obchod se standardizovanými opcemi. Ty se k nim dostaneš přes brokera, který opce nabízí.</p>' +
             '<p>Broker ti opce nezpřístupní automaticky. Nejdřív se zeptá na tvé zkušenosti a finanční situaci a podle toho ti přidělí <span class="term" data-term="urovne-opravneni">úroveň oprávnění</span>. Nejnižší úrovně obvykle zahrnují kryté cally a nákup opcí, rizikovější strategie jako nekrytý prodej přicházejí na řadu až později.</p>' }
         ]
       }
@@ -232,7 +232,7 @@
           else if (ans === 1) explain = 'Put je v penězích – XYZ (' + ss + ') je pod strikem ' + ks + '. Při expiraci se proto automaticky uplatní a prodáš 100 akcií za ' + ks + '; pokud je nevlastníš, vznikne ti krátká pozice v akciích.';
           else explain = 'Opce je mimo peníze – ' + (typ === 'call' ? 'XYZ (' + ss + ') je pod strikem ' + ks : 'XYZ (' + ss + ') je nad strikem ' + ks) + ', takže uplatnit ji nemá smysl. Propadne bezcenná a ty přijdeš o zaplacenou prémii, nic víc. Na další expiraci se opce sama nikdy nepřesouvá.';
           return { type: 'single',
-            q: 'Máš koupený ' + typ + ' XYZ se strikem ' + ks + '. V den expirace se XYZ zavře na ' + ss + ' a ty nic neuděláš. Co se s opcí stane?',
+            q: 'Máš koupený ' + typ + ' XYZ se strikem ' + ks + '. V den expirace skončí XYZ na ' + ss + ' a ty nic neuděláš. Co se s opcí stane?',
             options: ['Uplatní se a ty koupíš 100 akcií za strike', 'Uplatní se a ty prodáš 100 akcií za strike', 'Propadne bezcenná a ty přijdeš o prémii', 'Automaticky se přesune na další expiraci'],
             answer: ans, explain: explain };
         } },

@@ -25,11 +25,29 @@
     return { el: K.v.screen('scr-error', null, main), title: 'Chyba' };
   }
 
+  /**
+   * Smí stránka teď programově přesunout fokus? V sandboxovaném iframu (artefakt na claude.ai)
+   * prohlížeč fokus bez gesta uživatele zablokuje a do konzole zapíše chybu
+   * „focus-without-user-activation“. Po klepnutí nebo klávese (aktivní gesto) je fokus vždy v pořádku.
+   */
+  function canMoveFocus() {
+    try {
+      var ua = navigator.userActivation;
+      if (ua && ua.isActive) return true;
+      var fp = document.featurePolicy;
+      if (fp && typeof fp.allowsFeature === 'function') return fp.allowsFeature('focus-without-user-activation');
+    } catch (e) { /* neznámé API: zkus fokus */ }
+    return true;
+  }
+  function focusEl(el) {
+    if (!el || !canMoveFocus()) return;
+    try { el.focus({ preventScroll: true }); } catch (e) { /* ignoruj */ }
+  }
   function focusScreen(screen) {
     var el = screen.focus || K.v.focusHeading(screen.el);
     if (!el) return;
     if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
-    try { el.focus({ preventScroll: true }); } catch (e) { /* ignoruj */ }
+    focusEl(el);
   }
 
   /** Vykreslí obrazovku podle location.hash. opts: {keepScroll, noFocus} */
@@ -76,7 +94,7 @@
     if (!had) return;
     var el = null;
     if (sel) { try { el = root.querySelector(sel); } catch (e) { el = null; } }
-    if (el) { try { el.focus({ preventScroll: true }); } catch (e) { /* ignoruj */ } }
+    if (el) focusEl(el);
     else focusScreen(current.screen);
   }
 
@@ -124,7 +142,8 @@
       applyPrefs();
       if (evt && (evt.source === 'remote' || evt.source === 'tab')) refresh();
     });
-    render();
+    // první obraz po načtení: fokus nikam nepřesouváme (stránka začíná nahoře sama)
+    render({ noFocus: true });
     try { K.sync.start(); } catch (e) { console.warn('[Kurz] sync', e); }
     registerSW();
   }

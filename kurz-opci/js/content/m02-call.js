@@ -2,7 +2,8 @@
  * Lekce 2 — Kupní opce (call).
  * Hlavní příklad podle docs/CURRICULUM.md: XYZ 100 $, koupený call 105 za 2,00 $ (30 dní).
  * Modelové ceny v krocích 6 a 7 počítá Black–Scholes s volatilitou, při které call 105 stojí právě 2,00 $
- * (≈ 33,3 %), aby všechna čísla v lekci navzájem seděla. Lekce volatilitu nezmiňuje.
+ * (≈ 33,3 %), aby všechna čísla v lekci navzájem seděla. Od lekce 4 platí referenční IV 30 % (call 100 = 3,59 $),
+ * proto poznámka pod tabulkou v kroku 6 vysvětluje, proč tam tytéž cally vyjdou o něco levněji.
  */
 (function () {
   'use strict';
@@ -45,7 +46,7 @@
     title: 'Kupní opce (call)',
     subtitle: 'Jak vydělat na růstu s omezeným rizikem',
     minutes: 20,
-    intro: '<p>Call je pro většinu začátečníků první opcí, kterou si koupí: sází na růst a předem víš, kolik nejvýš ztratíš. Spočítáš zisk a ztrátu, najdeš bod zvratu a uvidíš, jak silná – a zrádná – je páka.</p>',
+    intro: '<p>Koupený call bývá první opcí, kterou si začátečník pořídí: sází na růst a předem víš, kolik nejvýš ztratíš. Spočítáš zisk a ztrátu, najdeš bod zvratu a uvidíš, jak silná – a zrádná – je páka.</p>',
     goals: [
       'Spočítáš zisk a ztrátu koupeného callu při expiraci',
       'Najdeš bod zvratu: <strong>strike + prémie</strong>',
@@ -64,7 +65,7 @@
           { type: 'callout', variant: 'example', title: 'Tvůj obchod', html: '<p>Koupě 1 kontraktu: call XYZ se strikem 105 $ a expirací za 30 dní.<br>Prémie 2,00 $ za akcii, tedy <strong>200 $ za kontrakt</strong>.</p>' },
           { type: 'text', html: '<p>Co sis koupil? Právo koupit 100 akcií XYZ po 105 $ kdykoli během příštích 30 dní. Zaplatil jsi 200 $ a víc ztratit nemůžeš, ani kdyby akcie spadla na nulu. Když XYZ hodně vyroste, zisk nemá horní hranici.</p>' +
             '<p>Na 100 akcií bys potřeboval 10 000 $, call tě stál 200 $. Cenou za to je, že může celý propadnout. Aby obchod při expiraci vydělal, nestačí, že XYZ vyroste – musí skončit <strong>nad 107 $</strong>: strike 105 $ plus zaplacená prémie 2 $.</p>' },
-          { type: 'callout', variant: 'key', title: 'Tři věci, které musíš trefit', html: '<p><strong>Směr</strong> (nahoru), <strong>velikost</strong> pohybu (nad 107 $) a <strong>čas</strong> (do 30 dní). Když jedna z nich nevyjde, call prodělá – i když jsi s růstem nakonec měl pravdu.</p>' },
+          { type: 'callout', variant: 'key', title: 'Tři věci, které musíš trefit', html: '<p><strong>Směr</strong> (nahoru), <strong>velikost</strong> pohybu (nad 107 $) a <strong>čas</strong> (do 30 dní). Když jedna z nich nevyjde, na callu proděláš – i když jsi s růstem nakonec měl pravdu.</p>' },
           { type: 'text', html: '<p>Kdy naopak call nedává smysl? Třeba když čekáš jen pomalý růst během několika let. Akcie žádnou expiraci nemají a počkají na tebe, call ne.</p>' }
         ]
       },
@@ -73,10 +74,10 @@
         title: 'Zisk a ztráta při expiraci',
         blocks: [
           { type: 'text', html: '<p>V den expirace je počítání jednoduché. Call má hodnotu jen tehdy, když akcie stojí nad strikem: můžeš ji koupit za strike a hned prodat za tržní cenu. Jinak je bezcenný. Od jeho hodnoty pak odečteš zaplacenou prémii.</p>' },
-          { type: 'formula', html: 'Zisk při expiraci = max(S − K; 0) − prémie', note: 'S = cena akcie při expiraci, K = strike. Výsledek je za akcii, za kontrakt ho vynásob 100.' },
-          { type: 'text', html: '<p>Zápis max(S − K; 0) znamená „větší z čísel S − K a 0“. Hodnota callu tedy nikdy neklesne pod nulu – když je akcie pod strikem, call prostě nevyužiješ.</p>' },
+          { type: 'formula', html: 'Zisk při expiraci = <span class="nowrap">max(S − K; 0)</span> − prémie', note: 'S = cena akcie při expiraci, K = strike. Výsledek je za akcii, za kontrakt ho vynásob 100.' },
+          { type: 'text', html: '<p>Zápis <span class="nowrap">max(S − K; 0)</span> znamená „větší z čísel S − K a 0“. Hodnota callu tedy nikdy neklesne pod nulu – když je akcie pod strikem, call prostě nevyužiješ.</p>' },
           { type: 'table', caption: 'Call 105 koupený za 2,00 $ v den expirace',
-            head: ['XYZ při expiraci', 'Hodnota callu', 'Zisk za akcii', 'Zisk za kontrakt'], num: [0, 1, 2, 3],
+            head: ['XYZ při<br>expiraci', 'Hodnota<br>callu', 'Zisk<br>za akcii', 'Zisk za<br>kontrakt'], num: [0, 1, 2, 3],
             rows: [
               ['95 $', '0,00 $', '−2,00 $', '<span class="loss">−200 $</span>'],
               ['100 $', '0,00 $', '−2,00 $', '<span class="loss">−200 $</span>'],
@@ -91,7 +92,7 @@
             '<li><span class="term" data-term="break-even">Bod zvratu (break-even)</span> leží na 107 $ (strike + prémie). Tam jsi přesně na nule.</li>' +
             '<li><strong>Maximální zisk</strong> je neomezený. Nad strikem ti každý další dolar růstu přidá 100 $ na kontrakt.</li></ul>' },
           { type: 'formula', html: 'Bod zvratu = strike + prémie = 105 + 2 = 107 $' },
-          { type: 'callout', variant: 'tip', html: '<p>Tabulka platí jen v den expirace. Před ní má call navíc <span class="term" data-term="casova-hodnota">časovou hodnotu</span>, takže se prodává za víc, než je max(S − K; 0).</p>' },
+          { type: 'callout', variant: 'tip', html: '<p>Tabulka platí jen v den expirace. Před ní má call navíc <span class="term" data-term="casova-hodnota">časovou hodnotu</span>, takže se prodává za víc, než je <span class="nowrap">max(S − K; 0)</span>.</p>' },
           { type: 'check', question: { type: 'num',
             q: 'XYZ je při expiraci na 115 $. Kolik vyděláš na jednom kontraktu callu 105 koupeného za 2,00 $? (v $ za kontrakt)',
             answer: 800, tol: 0.01, unit: '$',
@@ -103,13 +104,13 @@
         title: 'Výplatní diagram',
         blocks: [
           { type: 'text', html: '<p>Tabulku z předchozího kroku můžeš nakreslit jako graf, kterému se říká <span class="term" data-term="payoff">výplatní diagram (payoff diagram)</span>. Na vodorovné ose je cena akcie při expiraci, na svislé zisk nebo ztráta celé pozice.</p>' +
-            '<p>Koupený call má tvar hokejky. Vlevo od striku je čára vodorovná: ať akcie skončí na 105 $, nebo na 60 $, ztratíš stejných 200 $. Od striku čára stoupá – každý dolar navíc znamená 100 $ na kontrakt. Nulu protne v bodě zvratu na 107 $.</p>' },
+            '<p>Koupený call má tvar hokejky. Vlevo od striku je čára vodorovná: ať akcie skončí na 105 $, nebo na 80 $, ztratíš stejných 200 $. Od striku čára stoupá – každý dolar navíc znamená 100 $ na kontrakt. Nulu protne v bodě zvratu na 107 $.</p>' },
           { type: 'widget', name: 'payoff', config: { legs: [C1], editable: ['strike', 'premium'], spot: 100, range: [80, 130] },
             caption: 'Táhni prstem po grafu a čti zisk při různých cenách XYZ. Pak změň strike nebo prémii a sleduj, kam se posune bod zvratu.' },
           { type: 'text', html: '<p>Vyzkoušej si v grafu:</p>' +
             '<ol><li>Najdi cenu, při které je pozice přesně na nule. Sedí s výpočtem 105 + 2?</li>' +
             '<li>Zvyš prémii na 3,00 $. Kam se posune bod zvratu a jak se změní maximální ztráta?</li>' +
-            '<li>Sniž strike na 100 $ a prémii nech na 2,00 $. Proč by takový call ve skutečnosti stál víc?</li></ol>' },
+            '<li>Vrať prémii na 2,00 $ a sniž strike na 100 $. Proč by takový call ve skutečnosti stál víc?</li></ol>' },
           { type: 'reveal', label: 'Ukaž odpovědi', html: '<p>1. Na 107 $.</p><p>2. Bod zvratu se posune na 108 $ a maximální ztráta vzroste na 300 $.</p><p>3. Call 100 je k ceně akcie blíž a má větší šanci skončit v penězích, a proto je dražší. Srovnání najdeš v kroku 6.</p>' },
           { type: 'callout', variant: 'tip', title: 'Jak číst výplatní diagram', html: '<p>Vodorovná část = maximální ztráta. Průsečík s nulou = bod zvratu. Šikmá část ukazuje, jak rychle přibývá zisk – u jednoho callu 100 $ na každý dolar.</p>' }
         ]
@@ -122,7 +123,7 @@
             '<ul><li><span class="term" data-term="itm">V penězích (ITM, in the money)</span>: akcie stojí nad strikem, S &gt; K. Call má vnitřní hodnotu.</li>' +
             '<li><span class="term" data-term="atm">Na penězích (ATM, at the money)</span>: akcie stojí na striku, S ≈ K. V praxi se tak označuje strike nejbližší aktuální ceně.</li>' +
             '<li><span class="term" data-term="otm">Mimo peníze (OTM, out of the money)</span>: akcie stojí pod strikem, S &lt; K. Call nemá žádnou vnitřní hodnotu.</li></ul>' +
-            '<p><span class="term" data-term="vnitrni-hodnota">Vnitřní hodnota (intrinsic value)</span> je to, co by ti call vynesl, kdybys ho uplatnil hned: max(S − K; 0). Nikdy není záporná.</p>' },
+            '<p><span class="term" data-term="vnitrni-hodnota">Vnitřní hodnota (intrinsic value)</span> je to, co by ti call vynesl, kdybys ho uplatnil hned: <span class="nowrap">max(S − K; 0)</span>. Nikdy není záporná.</p>' },
           { type: 'table', caption: 'XYZ stojí 100 $: stav callů s různými striky',
             head: ['Strike callu', 'Stav', 'Vnitřní hodnota'], num: [0, 2],
             rows: [
@@ -133,14 +134,14 @@
               ['110 $', 'mimo peníze (OTM)', '0 $']
             ] },
           { type: 'text', html: '<p>Call prakticky vždy stojí aspoň tolik, kolik je jeho vnitřní hodnota – kdyby stál méně, stačilo by ho koupit, hned uplatnit a akcie se ziskem prodat. Call 95 proto stojí víc než 5 $ – zbytek je časová hodnota, kterou platíš za to, že se do expirace může ještě leccos stát (podrobně v lekci 4). Call 105 z našeho obchodu je mimo peníze, takže celá jeho prémie 2,00 $ je časová hodnota.</p>' +
-            '<p>Stav se mění s cenou akcie. Tvůj call 105 je dnes mimo peníze, ale když XYZ vystoupá na 108 $, bude v penězích s vnitřní hodnotou 3 $. A pamatuj: v penězích ještě neznamená v zisku – ten začíná až nad bodem zvratu 107 $.</p>' },
+            '<p>Stav se mění s cenou akcie. Tvůj call 105 je dnes mimo peníze. Když XYZ vystoupá na 106 $, bude v penězích s vnitřní hodnotou 1 $. Kdyby na 106 $ skončila i při expiraci, byl bys přesto ve ztrátě: 1 $ hodnoty minus 2 $ prémie je −1 $ na akcii, tedy −100 $ na kontrakt. V penězích ještě neznamená v zisku – ten začíná až nad bodem zvratu 107 $.</p>' },
           { type: 'widget', name: 'expiry', config: { type: 'call', side: 'long', strike: 105, premium: 2, price: 103, min: 85, max: 125, step: 0.5, lock: ['type', 'side'] },
             caption: 'Posouvej cenu XYZ při expiraci kolem striku 105 $. Sleduj, kdy je call mimo peníze, na penězích a v penězích – a kdy je opravdu v zisku.' },
           { type: 'check', question: { type: 'single',
             q: 'XYZ stojí 97 $. Jak označíš call se strikem 105 $ a jaká je jeho vnitřní hodnota?',
             options: ['Mimo peníze, vnitřní hodnota 0 $', 'V penězích, vnitřní hodnota 8 $', 'Mimo peníze, vnitřní hodnota −8 $', 'Na penězích, vnitřní hodnota 0 $'],
             answer: 0,
-            explain: 'Akcie je pod strikem, takže call je mimo peníze. Vnitřní hodnota je max(97 − 105; 0) = 0 – záporná být nemůže, protože call, který se nevyplatí, prostě neuplatníš.' } }
+            explain: 'Akcie je pod strikem, takže call je mimo peníze. Vnitřní hodnota je <span class="nowrap">max(97 − 105; 0)</span> = 0 – záporná být nemůže, protože call, který se nevyplatí, prostě neuplatníš.' } }
         ]
       },
       /* ---------- 5 ---------- */
@@ -151,15 +152,15 @@
             '<ul><li><strong>Adam</strong> koupí 100 akcií XYZ po 100 $.</li>' +
             '<li><strong>Bára</strong> koupí 50 kontraktů callu 105 po 2,00 $ (50 × 200 $ = 10 000 $).</li></ul>' },
           { type: 'table', caption: 'Výsledek v den expirace, vklad 10 000 $',
-            head: ['XYZ při expiraci', 'Adam: 100 akcií', 'Bára: 50 callů 105'], num: [0, 1, 2],
+            head: ['XYZ při<br>expiraci', 'Adam<br>100 akcií', 'Bára<br>50 callů 105'], num: [0, 1, 2],
             rows: [
-              ['90 $', '<span class="loss">−1 000 $ (−10 %)</span>', '<span class="loss">−10 000 $ (−100 %)</span>'],
-              ['95 $', '<span class="loss">−500 $ (−5 %)</span>', '<span class="loss">−10 000 $ (−100 %)</span>'],
-              ['100 $', '0 $ (0 %)', '<span class="loss">−10 000 $ (−100 %)</span>'],
-              ['105 $', '<span class="profit">+500 $ (+5 %)</span>', '<span class="loss">−10 000 $ (−100 %)</span>'],
-              ['107 $', '<span class="profit">+700 $ (+7 %)</span>', '0 $ (0 %)'],
-              ['110 $', '<span class="profit">+1 000 $ (+10 %)</span>', '<span class="profit">+15 000 $ (+150 %)</span>'],
-              ['120 $', '<span class="profit">+2 000 $ (+20 %)</span>', '<span class="profit">+65 000 $ (+650 %)</span>']
+              ['90 $', '<span class="loss">−1 000 $<br>(−10 %)</span>', '<span class="loss">−10 000 $<br>(−100 %)</span>'],
+              ['95 $', '<span class="loss">−500 $<br>(−5 %)</span>', '<span class="loss">−10 000 $<br>(−100 %)</span>'],
+              ['100 $', '0 $<br>(0 %)', '<span class="loss">−10 000 $<br>(−100 %)</span>'],
+              ['105 $', '<span class="profit">+500 $<br>(+5 %)</span>', '<span class="loss">−10 000 $<br>(−100 %)</span>'],
+              ['107 $', '<span class="profit">+700 $<br>(+7 %)</span>', '0 $<br>(0 %)'],
+              ['110 $', '<span class="profit">+1 000 $<br>(+10 %)</span>', '<span class="profit">+15 000 $<br>(+150 %)</span>'],
+              ['120 $', '<span class="profit">+2 000 $<br>(+20 %)</span>', '<span class="profit">+65 000 $<br>(+650 %)</span>']
             ] },
           { type: 'text', html: '<p>Při růstu na 120 $ Bára vydělá 650 %, Adam 20 %. Páka ale funguje oběma směry. Když XYZ klesne o 5 % na 95 $, Adam ztratí 500 $, Bára celých 10 000 $. A dokonce i když XYZ vyroste o 5 % na 105 $, Adam vydělá a Bára přijde o všechno – call skončil přesně na striku a propadl.</p>' },
           { type: 'callout', variant: 'warn', html: '<p>Celý účet do callů nikdo rozumný nevkládá – srovnání je schválně extrémní. Procenta ale platí stejně, ať do callů dáš 200 $, nebo 10 000 $: když XYZ skončí na 105 $ nebo níž, přijdeš o 100 % toho, co jsi do callů vložil.</p>' },
@@ -178,7 +179,7 @@
           { type: 'table', caption: 'Cally XYZ s expirací za 30 dní', stack: true, num: [1, 2, 3, 4],
             head: ['Call', 'Prémie', 'Bod zvratu', 'Šance na zisk', 'Výnos při 115 $'],
             rows: ROWS.map(function (x) { return x.row; }),
-            note: 'Prémie a šance jsou modelové odhady – jak trh opce oceňuje, uvidíš v lekci 4. Šance na zisk = pravděpodobnost, že XYZ při expiraci skončí nad bodem zvratu.' },
+            note: 'Prémie a šance jsou modelové odhady (jak trh opce oceňuje, uvidíš v lekci 4). Model je nastavený tak, aby call 105 stál 2,00 $ jako v tvém obchodu. Od lekce 4 počítáme s o něco klidnější akcií, a proto tam tytéž cally vyjdou o trochu levněji. Šance na zisk = pravděpodobnost, že XYZ při expiraci skončí nad bodem zvratu.' },
           { type: 'text', html: '<p><strong>ITM call</strong> (95) je drahý, ale k zisku mu stačí malý růst. Chová se víc jako akcie: když XYZ zdraží o 1 $, call 95 zdraží zhruba o ' + f.money(D95) + ', kdežto call 110 jen asi o ' + f.money(D110) + '. <strong>ATM call</strong> (100) je kompromis. <strong>OTM call</strong> (105, 110) je levný a při velkém růstu vydělá nejvíc procent, jenže akcie musí urazit dlouhou cestu.</p>' },
           { type: 'callout', variant: 'info', title: 'Loterijní los', html: '<p>Call 110 stojí jen ' + f.money(R110.p * 100, 0) + ' za kontrakt a při silném růstu může vynést několikanásobek. Šanci na zisk mu ale model dává jen asi ' + f.pct(R110.win, 0) + '. Levná opce není automaticky výhodná – je levná, protože většinou propadne.</p>' },
           { type: 'text', html: '<p>Podobné je to s časem. Call 105 s expirací za 30 dní stojí 2,00 $, za 60 dní ' + f.money(C105_60) + ' a za 90 dní ' + f.money(C105_90) + '. Delší expirace je dražší, ale dává tvé předpovědi víc času, aby se naplnila. Každý další měsíc přitom stojí méně než ten předchozí – proč, uvidíš v lekci o ceně opce.</p>' },
@@ -189,14 +190,14 @@
       {
         title: 'Prodat, nebo uplatnit?',
         blocks: [
-          { type: 'text', html: '<p>Call nemusíš držet do expirace. Kdykoli před ní ho můžeš prodat na burze – takovému obchodu se říká <span class="term" data-term="prikazy">prodej k uzavření (sell to close)</span>. Většina obchodníků to tak dělá: zisk nebo ztrátu si vybere prodejem a s akciemi vůbec nepřijde do styku. Prodat můžeš i se ztrátou, když růst nepřichází – zachráníš tak aspoň část prémie.</p>' +
+          { type: 'text', html: '<p>Call nemusíš držet do expirace. Kdykoli před ní ho můžeš prodat na burze – takovému obchodu se říká <span class="term" data-term="prikazy">prodej k uzavření (sell to close)</span>. Takhle končí většina opčních pozic: zisk nebo ztrátu si vybereš prodejem a s akciemi vůbec nepřijdeš do styku. Prodat můžeš i se ztrátou, když růst nepřichází – zachráníš tak aspoň část prémie.</p>' +
             '<p>Příklad: deset dní po nákupu XYZ vyskočí na 110 $. Tvůj call 105 má do expirace ještě 20 dní a na trhu se prodává za ' + f.money(SELL) + '. Z toho 5,00 $ je vnitřní hodnota a ' + f.money(TV) + ' časová hodnota – cena za to, co se může stát během zbývajících 20 dní.</p>' },
           { type: 'compare', items: [
             { title: 'Prodáš call', html: '<p>Dostaneš ' + f.num(SELL) + ' × 100 = <strong>' + f.money(SELL * 100, 0) + '</strong>.</p><p>Zisk po odečtení prémie: ' + f.num(SELL * 100, 0) + ' − 200 = <span class="profit">' + f.signedMoney(SELL * 100 - 200, 0) + '</span>.</p>' },
             { title: 'Uplatníš a akcie prodáš', html: '<p>Koupíš 100 akcií za 10 500 $ a prodáš je za 11 000 $: <strong>500 $</strong>.</p><p>Zisk po odečtení prémie: 500 − 200 = <span class="profit">+300 $</span>.</p>' }
           ] },
           { type: 'text', html: '<p>Prodej vynese o ' + f.money(TV * 100, 0) + ' víc – přesně časovou hodnotu (' + f.num(TV) + ' × 100). Uplatněním bys ji zahodil. Uplatnění navíc potřebuje hotovost: za 100 akcií po 105 $ musíš zaplatit 10 500 $. A když si akcie po uplatnění necháš, neseš od té chvíle celé riziko jejich poklesu, ne jen 200 $.</p>' },
-          { type: 'callout', variant: 'info', title: 'Kdy se předčasné uplatnění vyplatí', html: '<p>Výjimečně – typicky u callu hluboko v penězích těsně před <span class="term" data-term="ex-dividend">ex-dividendovým dnem</span>, od kterého akcie přestává nést nárok na dividendu. Pokud je dividenda vyšší než časová hodnota, která callu zbývá, může se vyplatit call uplatnit a dividendu získat. Víc v lekci 7.</p>' },
+          { type: 'callout', variant: 'info', title: 'Kdy se předčasné uplatnění vyplatí', html: '<p>Výjimečně – typicky u callu hluboko v penězích těsně před <span class="term" data-term="ex-dividend">ex-dividendovým dnem</span>, prvním dnem, kdy se akcie obchoduje už bez nároku na nejbližší dividendu. Pokud je dividenda vyšší než časová hodnota, která callu zbývá, může se vyplatit call den předtím uplatnit a dividendu tak získat. Víc v lekci 7.</p>' },
           { type: 'check', question: { type: 'num',
             q: 'XYZ stojí 112 $, tvůj call 105 má do expirace 20 dní a na trhu se prodává za ' + f.money(SELL2) + '. O kolik víc dostaneš, když call prodáš, než když ho uplatníš a akcie hned prodáš? (v $ za kontrakt)',
             answer: EXTRA2, tol: 0.01, unit: '$',
@@ -206,9 +207,9 @@
     ],
     summary: [
       'Koupený call je sázka na růst s <strong>omezenou ztrátou</strong>: víc než zaplacenou prémii ztratit nemůžeš.',
-      'Zisk při expiraci = max(S − K; 0) − prémie; za kontrakt výsledek vynásob 100.',
+      'Zisk při expiraci = <span class="nowrap">max(S − K; 0)</span> − prémie; za kontrakt výsledek vynásob 100.',
       '<strong>Bod zvratu = strike + prémie.</strong> V penězích ještě neznamená v zisku.',
-      'Call je v penězích, když akcie stojí nad strikem; vnitřní hodnota = max(S − K; 0).',
+      'Call je v penězích, když akcie stojí nad strikem; vnitřní hodnota = <span class="nowrap">max(S − K; 0)</span>.',
       'Páka zvětšuje zisky i ztráty: call může ztratit 100 %, i když akcie mírně vzroste.',
       'OTM cally jsou levné, ale mají nízkou šanci na zisk; delší expirace je dražší, ale dává víc času.',
       'Prodej callu před expirací obvykle vynese víc než uplatnění – uplatněním přijdeš o časovou hodnotu.'
@@ -234,13 +235,13 @@
           return { type: 'num',
             q: 'Koupil jsi ' + n + ' ' + kontrakty(n) + ' callu se strikem ' + K.fmt.short(k) + ' $ za ' + K.fmt.money(p) + '. Při expiraci stojí akcie ' + K.fmt.short(s) + ' $. Jaký je tvůj celkový zisk, nebo ztráta? (v $; ztrátu zadej se znaménkem minus)',
             answer: pl, tol: 0.01, unit: '$',
-            explain: 'Hodnota callu = max(' + K.fmt.short(s) + ' − ' + K.fmt.short(k) + '; 0) = ' + K.fmt.money(val) + '. Výsledek = (' + K.fmt.num(val) + ' − ' + K.fmt.num(p) + ') × 100 × ' + n + ' = ' + K.fmt.signedMoney(pl) + '.' + why };
+            explain: 'Hodnota callu = <span class="nowrap">max(' + K.fmt.short(s) + ' − ' + K.fmt.short(k) + '; 0)</span> = ' + K.fmt.money(val) + '. Výsledek = (' + K.fmt.num(val) + ' − ' + K.fmt.num(p) + ') × 100 × ' + n + ' = ' + K.fmt.signedMoney(pl) + '.' + why };
         } },
         { id: 'q3', type: 'gen', gen: function (rnd, K) {
           var k = rnd.step(50, 150, 5), d = rnd.pick([-20, -15, -10, -5, 0, 0, 5, 10, 15, 20]), s = k + d;
           var ans = d > 0 ? 0 : (d === 0 ? 1 : 2);
           var why;
-          if (ans === 0) why = 'Akcie je nad strikem, takže call je v penězích s vnitřní hodnotou max(' + K.fmt.short(s) + ' − ' + K.fmt.short(k) + '; 0) = ' + K.fmt.short(d) + ' $.';
+          if (ans === 0) why = 'Akcie je nad strikem, takže call je v penězích s vnitřní hodnotou <span class="nowrap">max(' + K.fmt.short(s) + ' − ' + K.fmt.short(k) + '; 0)</span> = ' + K.fmt.short(d) + ' $.';
           else if (ans === 1) why = 'Akcie stojí přesně na striku, takže call je na penězích a jeho vnitřní hodnota je nulová.';
           else why = 'Akcie je pod strikem, takže call je mimo peníze a jeho vnitřní hodnota je nulová (záporná být nemůže).';
           return { type: 'single',
@@ -266,7 +267,7 @@
           return { type: 'num',
             q: 'Koupil jsi call se strikem ' + K.fmt.short(k) + ' $ za ' + K.fmt.money(p) + '. Při expiraci stojí akcie ' + K.fmt.short(s) + ' $. Jaký je tvůj výnos v procentech ze zaplacené prémie? (v %; ztrátu zadej se znaménkem minus)',
             answer: ret, tol: 0.01, unit: '%',
-            explain: 'Hodnota callu = max(' + K.fmt.short(s) + ' − ' + K.fmt.short(k) + '; 0) = ' + K.fmt.money(val) + '. Výnos = (' + K.fmt.num(val) + ' − ' + K.fmt.num(p) + ') / ' + K.fmt.num(p) + ' × 100 = ' + K.fmt.signed(ret, 0) + ' %.' +
+            explain: 'Hodnota callu = <span class="nowrap">max(' + K.fmt.short(s) + ' − ' + K.fmt.short(k) + '; 0)</span> = ' + K.fmt.money(val) + '. Výnos = (' + K.fmt.num(val) + ' − ' + K.fmt.num(p) + ') / ' + K.fmt.num(p) + ' × 100 = ' + K.fmt.signed(ret, 0) + ' %.' +
               (val === 0 ? ' Call propadl, takže přicházíš o celou prémii – to je druhá strana páky.' : '') };
         } },
         { id: 'q6', type: 'gen', gen: function (rnd, K) {
