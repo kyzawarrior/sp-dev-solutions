@@ -249,7 +249,8 @@
 
   /* ---------------- Číselné pole s − / + ---------------- */
   /**
-   * stepper({label, value, step, min, max, decimals, format(v), onChange(v), unit})
+   * stepper({label, value, step, min, max, decimals, format(v), onChange(v), unit, inline})
+   * inline:true = popisek vlevo, ovládání vpravo na jednom řádku (úspornější na telefonu)
    * Psaní: platné číslo v mezích se hned propíše (onChange), při opuštění pole se omezí a přeformátuje.
    * → {el, input, get(), set(v, silent)}
    */
@@ -270,7 +271,7 @@
     var row = h('div', { class: 'w-st-row' }, minus, input);
     if (o.unit) row.appendChild(h('span', { class: 'w-st-unit', 'aria-hidden': 'true', text: o.unit }));
     row.appendChild(plus);
-    var el = h('div', { class: 'w-stepper' }, h('label', { class: 'w-st-l', for: id, text: label }), row);
+    var el = h('div', { class: 'w-stepper' + (o.inline ? ' is-inline' : '') }, h('label', { class: 'w-st-l', for: id, text: label }), row);
     var value = num(o.value, isFinite(min) ? min : 0);
 
     function fix(v) {

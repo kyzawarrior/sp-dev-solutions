@@ -66,6 +66,30 @@
     }
     return { ticks: out, step: step };
   }
+  /**
+   * Nejjemnější „pěkný“ krok (1, 2, 5 × 10^k), při kterém jsou dílky od sebe aspoň need(ticks, step) px
+   * (a nejvýš 12 dílků). pxSpan = délka osy v px.
+   */
+  function fitTicks(lo, hi, pxSpan, need) {
+    var span = hi - lo;
+    if (!(span > 0) || !finite(span)) return { ticks: [lo], step: 1 };
+    var e0 = Math.floor(Math.log(span / 60) / Math.LN10), e1 = Math.ceil(Math.log(span) / Math.LN10) + 1;
+    var last = null;
+    for (var e = e0; e <= e1; e++) {
+      var p = Math.pow(10, e);
+      for (var m = 0; m < 3; m++) {
+        var step = [1, 2, 5][m] * p;
+        var ticks = [];
+        var start = Math.ceil(lo / step - 1e-9);
+        for (var i = start; i * step <= hi + step * 1e-9 && ticks.length < 40; i++) ticks.push(K.round(i * step, 10));
+        last = { ticks: ticks, step: step };
+        if (ticks.length > 12) continue;
+        var gap = step / span * pxSpan;
+        if (gap >= need(ticks, step)) return last;
+      }
+    }
+    return last || { ticks: [lo], step: 1 };
+  }
   function decimalsFor(step) {
     for (var d = 0; d < 6; d++) {
       var s = step * Math.pow(10, d);
@@ -136,7 +160,9 @@
     });
     root.appendChild(read);
     root.appendChild(svg);
-    if (opts.caption) root.appendChild(K.h('p', { class: 'w-chart-cap', text: opts.caption }));
+    var capEl = K.h('p', { class: 'w-chart-cap', text: opts.caption || '' });
+    capEl.hidden = !opts.caption;
+    root.appendChild(capEl);
     host.appendChild(root);
 
     var data = null;      // poslední data (set)
@@ -242,7 +268,7 @@
       var padB = 24;
       var plotH = Math.max(40, H - padT - padB);
 
-      var yt = niceTicks(ymin, ymax, clamp(Math.round(plotH / 42), 2, 6));
+      var yt = fitTicks(ymin, ymax, plotH, function () { return 26; });
       var yDec = decimalsFor(yt.step);
       var yLab = yt.ticks.map(function (v) { return fmtY(v, yDec); });
       var padL = 10;
@@ -278,17 +304,13 @@
           if (t && finite(t.x) && t.x >= x0 - 1e-9 && t.x <= x1 + 1e-9) xTicks.push({ x: t.x, l: t.label != null ? String(t.label) : fmtX(t.x, 2) });
         });
       } else {
-        var target = Math.max(2, Math.floor(plotW / 62));
-        for (var guard = 0; guard < 6; guard++) {
-          var xt = niceTicks(x0, x1, target);
-          var xd = decimalsFor(xt.step);
-          xTicks = xt.ticks.map(function (v) { return { x: v, l: fmtX(v, xd) }; });
-          var maxw = 0;
-          xTicks.forEach(function (t) { maxw = Math.max(maxw, textW(t.l, 500, family)); });
-          var gap = xTicks.length > 1 ? Math.abs(X(xTicks[1].x) - X(xTicks[0].x)) : Infinity;
-          if (gap >= maxw + 10 || target <= 2) break;
-          target--;
-        }
+        var xt = fitTicks(x0, x1, plotW, function (ticks, step) {
+          var xd = decimalsFor(step), maxw = 0;
+          ticks.forEach(function (v) { maxw = Math.max(maxw, textW(fmtX(v, xd), 500, family)); });
+          return maxw + 14;
+        });
+        var xd = decimalsFor(xt.step);
+        xTicks = xt.ticks.map(function (v) { return { x: v, l: fmtX(v, xd) }; });
       }
       /* popisky osy x bez překryvů (hladově zleva) */
       var xs = xTicks.map(function (t) {
@@ -618,6 +640,10 @@
       /** Okamžité překreslení (např. v testech). */
       draw: function () { if (frameId) { caf(frameId); frameId = 0; } needFull = needCross = false; draw(); },
       setCross: function (x) { setCross(x == null ? null : snapX(x)); },
+      /** Změní popisek pod grafem (prázdný = skrýt). */
+      setCaption: function (t) { t = t || ''; if (capEl.textContent !== t) capEl.textContent = t; capEl.hidden = !t; },
+      /** Změní přístupný název grafu. */
+      setLabel: function (t) { svg.setAttribute('aria-label', t || 'Graf'); },
       getCross: function () { return crossX; },
       destroy: function () {
         destroyed = true;
@@ -640,6 +666,7 @@
     sample: sample,
     niceTicks: niceTicks,
     niceStep: niceStep,
+    fitTicks: fitTicks,
     decimalsFor: decimalsFor,
     textWidth: textW,
     yAt: yAtPts

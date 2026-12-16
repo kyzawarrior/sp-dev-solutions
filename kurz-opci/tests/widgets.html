@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kurz opcí — test widgetů</title>
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/widgets.css">
+<script>
+  /* ?theme=dark|light nastaví data-theme jako hostitel (claude.ai) */
+  (function () {
+    var m = /[?&]theme=(dark|light)/.exec(location.search);
+    if (m) document.documentElement.setAttribute('data-theme', m[1]);
+  })();
+</script>
+<style>
+  /* Jen testovací stránka: rozvržení podobné lekci (sloupec max 680 px, karty widgetů). */
+  .t-main { max-width: 680px; margin: 0 auto; padding: 24px var(--gutter-r) 80px var(--gutter); }
+  .t-wide .t-main { max-width: 1100px; }
+  .t-head { margin-bottom: 28px; }
+  .t-case { margin: 0 0 32px; }
+  .t-case > h2 { font-size: 15px; font-weight: 700; color: var(--muted); margin: 0 0 8px; letter-spacing: 0; line-height: 1.3; }
+  .t-card { margin: 0; }
+  .t-cap { margin: 12px 0 0; font-size: 14px; color: var(--muted); }
+  .t-err { color: var(--loss); font-weight: 700; }
+</style>
+</head>
+<body>
+<main class="t-main">
+  <header class="t-head">
+    <h1>Widgety</h1>
+    <p class="muted">Testovací stránka: každý widget v několika konfiguracích (včetně všech z <code>tests/fixtures/m00-ukazka.js</code> a okrajových případů).</p>
+  </header>
+  <div id="t-list"></div>
+</main>
+
+<script src="../js/core/base.js"></script>
+<script src="../js/shared/bs.js"></script>
+<script src="../js/shared/pnl.js"></script>
+<script src="../js/shared/chart.js"></script>
+<script src="../js/shared/controls.js"></script>
+<script src="../js/widgets/anatomy.js"></script>
+<script src="../js/widgets/expiry.js"></script>
+<script src="../js/widgets/payoff.js"></script>
+<script src="../js/widgets/pricelab.js"></script>
+<script src="../js/widgets/scenario.js"></script>
+<script src="../js/widgets/expmove.js"></script>
+<script src="../js/widgets/income.js"></script>
+<script src="../js/widgets/chain.js"></script>
+<script src="../js/widgets/sizing.js"></script>
+<script src="fixtures/m00-ukazka.js"></script>
+<script>
+(function () {
+  'use strict';
+  var K = window.Kurz;
+  var P = K.payoff;
+  var o = { S: 100, iv: 0.3, days: 30, r: 0.04 };
+  function leg(kind, side, strike, extra) { return P.bsLeg(kind, side, strike, Object.assign({}, o, extra || {})); }
+
+  /* --- případy: nejdřív všechny widgety z ukázkového modulu (fixture) --- */
+  var cases = [];
+  var mod = K.getModule('ukazka');
+  (mod ? mod.steps : []).forEach(function (st) {
+    st.blocks.forEach(function (b) {
+      if (b.type === 'widget') cases.push({ name: b.name, config: b.config, caption: b.caption, title: 'fixture m00: ' + b.name });
+    });
+  });
+
+  function add(name, title, config, caption) { cases.push({ name: name, title: title, config: config, caption: caption }); }
+
+  /* anatomy */
+  add('anatomy', 'anatomy: put 52,5, prošlá expirace', { symbol: 'ABC', expiry: '2025-01-17', strike: 52.5, type: 'put', premium: 1.2, multiplier: 100 });
+  add('anatomy', 'anatomy: nesmyslná konfigurace (výchozí hodnoty)', { strike: 'abc', type: 'weird', premium: -1, expiry: 'nonsense', multiplier: 0 });
+
+  /* expiry */
+  add('expiry', 'expiry: prodaný put, zamčený typ a strana', { type: 'put', side: 'short', strike: 100, premium: 3.26, price: 92, lock: ['type', 'side'] });
+  add('expiry', 'expiry: prémie 0, daleko mimo peníze, 3 kontrakty, vlastní rozsah, nic zamčeno', { type: 'call', side: 'long', strike: 150, premium: 0, price: 100, min: 80, max: 200, step: 1, qty: 3, lock: [] });
+  add('expiry', 'expiry: prázdná konfigurace', {});
+
+  /* payoff */
+  var ic = [leg('put', 'long', 90), leg('put', 'short', 95), leg('call', 'short', 105), leg('call', 'long', 110)];
+  add('payoff', 'payoff: iron condor, dnes, tabulka, vše upravitelné, přidat/odebrat', { legs: ic, editable: true, addRemove: true, showT0: true, showTable: true, title: 'Iron condor 90/95/105/110' });
+  add('payoff', 'payoff: nekrytý call (neomezená ztráta), tabulka cen', { legs: [{ kind: 'call', side: 'short', strike: 100, premium: 3.59 }], editable: ['side', 'qty'], showTable: [80, 90, 100, 110, 120] });
+  add('payoff', 'payoff: prázdné nohy + předvolby čtyř základních pozic', { legs: [], addRemove: true, presets: [
+    { name: 'Long call', legs: [{ kind: 'call', side: 'long', strike: 100, premium: 4.5 }] },
+    { name: 'Short call', legs: [{ kind: 'call', side: 'short', strike: 100, premium: 4.5 }] },
+    { name: 'Long put', legs: [{ kind: 'put', side: 'long', strike: 100, premium: 4 }] },
+    { name: 'Short put', legs: [{ kind: 'put', side: 'short', strike: 100, premium: 4 }] }] });
+  add('payoff', 'payoff: kalendářní spread (nohy s různými dny), dnes', { legs: [leg('call', 'short', 100, { days: 30, legDays: 30 }), leg('call', 'long', 100, { days: 60, legDays: 60 })], showT0: true, range: [80, 120] });
+  add('payoff', 'payoff: krytý call (akcie + prodaný call) se srovnáním s akciemi', { legs: [{ kind: 'stock', side: 'long', price: 100, qty: 100 }, leg('call', 'short', 105)], compareStock: true, editable: ['strike', 'premium'] });
+
+  /* pricelab */
+  add('pricelab', 'pricelab: put hluboko v penězích, všechna řecká písmena, graf podle ceny', { type: 'put', S: 100, K: 120, days: 60, iv: 0.3, controls: ['type', 'S', 'K', 'days', 'iv', 'r'], show: { greeks: true, chart: 'price' } });
+  add('pricelab', 'pricelab: 0 dní, graf podle IV', { S: 100, K: 100, days: 0, show: { chart: 'iv', greeks: ['delta', 'gamma', 'vega'] } });
+  add('pricelab', 'pricelab: bez grafu, divné rozsahy', { show: { chart: 'none', split: false }, ranges: { S: [200, 100] }, controls: ['S'] });
+
+  /* scenario */
+  add('scenario', 'scenario: lekce 5 (tři předvolby)', { legs: [{ kind: 'call', side: 'long', strike: 100, qty: 1 }], S: 100, days: 30, iv: 0.3,
+    presets: [{ name: '+5 % za týden', dS: 0.05, dDays: 7, dIV: 0 }, { name: 'IV −10 bodů', dS: 0, dDays: 0, dIV: -0.10 }, { name: 'Nic se nestane 10 dní', dS: 0, dDays: 10, dIV: 0 }] });
+  add('scenario', 'scenario: prodaný strangle 2×, IV 35 %', { legs: [{ kind: 'put', side: 'short', strike: 95, qty: 2 }, { kind: 'call', side: 'short', strike: 105, qty: 2 }], S: 100, days: 45, iv: 0.35, presets: [{ name: 'Propad −8 %', dS: -0.08, dDays: 2, dIV: 0.15 }] });
+  add('scenario', 'scenario: kalendář + akcie, bez rozkladu', { legs: [{ kind: 'call', side: 'short', strike: 100, days: 30 }, { kind: 'call', side: 'long', strike: 100, days: 60 }, { kind: 'stock', side: 'long', qty: 100 }], showBreakdown: false });
+
+  /* expmove */
+  add('expmove', 'expmove: volatilní akcie, 7 dní', { S: 250, iv: 0.8, days: 7, controls: ['iv', 'days'] });
+  add('expmove', 'expmove: nesmyslné hodnoty, bez ovládání', { S: -5, iv: 0, days: 0, controls: [] });
+
+  /* income */
+  add('income', 'income: krytý call, 2 kontrakty, nákup za 45 $', { mode: 'cc', S: 50, K: 52.5, premium: 1.2, days: 30, qty: 2, costBasis: 45 });
+  add('income', 'income: bez přepínače, prémie 0, 0 dní', { mode: 'cc', allowSwitch: false, premium: 0, days: 0 });
+
+  /* chain */
+  add('chain', 'chain: lekce 10 (sedm úkolů)', { S: 100, days: 30, iv: 0.3, seed: 7, tasks: [
+    { text: 'Klepni na call, který je na penězích (ATM).', side: 'call', pick: 'atm' },
+    { text: 'Najdi put s deltou nejblíže −0,30.', side: 'put', pick: 'delta', value: -0.30 },
+    { text: 'Který call má nejvíc otevřených pozic (OI)?', side: 'call', pick: 'maxOI' },
+    { text: 'Najdi put s největším rozpětím bid–ask vzhledem ke střední ceně.', side: 'put', pick: 'widestSpread' },
+    { text: 'Klepni na call se strikem 105 $.', side: 'call', pick: 'strike', value: 105 },
+    { text: 'Najdi první put v penězích (ITM) nejblíž ceně akcie.', side: 'put', pick: 'firstITM' },
+    { text: 'Najdi první call mimo peníze (OTM).', side: 'call', pick: 'firstOTM' }] });
+  add('chain', 'chain: levná akcie, krok 2,5, 11 striků, bez úkolů', { symbol: 'ABC', S: 47.3, strikeStep: 2.5, count: 11, seed: 3, iv: 0.55, days: 7 });
+
+  /* sizing */
+  add('sizing', 'sizing: malý účet, 0 kontraktů, vlastní řádek 3 %', { account: 5000, riskPct: 3, maxLoss: 400 });
+  add('sizing', 'sizing: jen posuvník rizika', { account: 25000, riskPct: 1, maxLoss: 180, controls: ['riskPct'] });
+
+  /* --- filtr ?only=name a ?wide=1 --- */
+  var only = (/[?&]only=([a-z,]+)/.exec(location.search) || [])[1];
+  if (only) { var set = only.split(','); cases = cases.filter(function (c) { return set.indexOf(c.name) >= 0; }); }
+  if (/[?&]wide=1/.test(location.search)) document.documentElement.classList.add('t-wide');
+
+  /* --- mount (jako engine: karta, prázdný div.widget, try/catch) --- */
+  var list = document.getElementById('t-list');
+  window.__W = [];
+  cases.forEach(function (c, i) {
+    var sec = K.h('section', { class: 't-case', 'data-case': String(i), 'data-name': c.name });
+    sec.appendChild(K.h('h2', { text: (i + 1) + '. ' + c.title }));
+    var card = K.h('div', { class: 'card t-card' });
+    var host = K.h('div', { class: 'widget' });
+    card.appendChild(host);
+    if (c.caption) card.appendChild(K.h('p', { class: 't-cap', html: c.caption }));
+    sec.appendChild(card);
+    list.appendChild(sec);
+    var rec = { i: i, name: c.name, title: c.title, el: host, done: 0, error: null, inst: null };
+    window.__W.push(rec);
+    var def = K.widgetTypes[c.name];
+    if (!def) { rec.error = 'widget není zaregistrován'; host.appendChild(K.h('p', { class: 't-err', text: 'Widget „' + c.name + '“ není zaregistrován.' })); return; }
+    try {
+      var cfg = JSON.parse(JSON.stringify(c.config || {}));
+      rec.inst = def.mount(host, cfg, { id: 'w' + i, moduleId: 'test', compact: false, done: function () { rec.done++; } });
+    } catch (e) {
+      rec.error = String(e && e.stack || e);
+      console.error('[test] mount ' + c.name, e);
+      host.appendChild(K.h('p', { class: 't-err', text: 'Chyba widgetu: ' + e }));
+    }
+  });
+  window.__ready = true;
+})();
+</script>
+</body>
+</html>

@@ -58,7 +58,7 @@
 
 .w-ctl { display: grid; gap: 6px; justify-items: start; }
 .w-ctl-l { font-weight: 600; font-size: calc(15px * var(--fs)); line-height: 1.3; }
-.w-seg { max-width: 100%; }
+.w-seg { max-width: 100%; background: var(--surface-2); }
 .w-seg button { min-height: 44px; }
 
 .w-chips { gap: 8px; }
@@ -79,7 +79,12 @@
 }
 .w-st-row input.w-st-in[aria-invalid=true] { border-color: var(--loss); }
 .w-st-unit { align-self: center; color: var(--muted); font-weight: 600; font-size: calc(15px * var(--fs)); }
-.w-steppers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(138px, 100%), 1fr)); gap: 12px; }
+.w-stepper.is-inline { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; }
+.w-stepper.is-inline .w-st-row { width: 168px; }
+.w-stepper.is-inline .w-st-l { line-height: 1.25; }
+.w-steppers.is-inline { grid-template-columns: 1fr; gap: 10px; }
+@container w (min-width: 600px) { .w-steppers.is-inline { grid-template-columns: 1fr 1fr; column-gap: 24px; } }
+.w-steppers { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(176px, 100%), 1fr)); gap: 12px 16px; }
 
 /* Statistiky uvnitř karty: dlaždice na barvě pozadí stránky */
 .w-stats { gap: 8px; }
