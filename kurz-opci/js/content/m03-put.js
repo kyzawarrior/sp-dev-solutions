@@ -11,10 +11,15 @@
   var f = K.fmt;
   var NB = ' ';
 
-  /* Pevné mezery v číslech („9 320 $“, „15 %“), aby se na úzkém displeji nerozdělila na dva řádky. */
+  /* Pevné mezery, aby se na úzkém displeji nerozdělilo, co patří k sobě: čísla („9 320 $“, „15 %“),
+     jednopísmenné předložky a spojky („v penězích“, „a ty“) a pomlčka, která nemá začínat řádek.
+     Jednopísmenné slovo se váže jen před slovem nebo číslem, ne ve vzorcích („S − K“, „K · e“).
+     Druhý průchod zachytí dvě taková slova za sebou („a v penězích“); bez lookbehindu kvůli iOS 16. */
+  var ONE = /(^|[\s(„>])([ksvzouaiKSVZOUAI]) (?=[0-9A-Za-zÀ-ž„($])/g;
   function nb(x) {
     if (typeof x === 'string') {
-      return x.replace(/(\d) (?=\d{3}(?!\d))/g, '$1' + NB).replace(/(\d) (?=[$%])/g, '$1' + NB);
+      return x.replace(/(\d) (?=\d{3}(?!\d))/g, '$1' + NB).replace(/(\d) (?=[$%])/g, '$1' + NB)
+        .replace(ONE, '$1$2' + NB).replace(ONE, '$1$2' + NB).replace(/ – /g, NB + '– ');
     }
     if (Array.isArray(x)) return x.map(nb);
     if (x && typeof x === 'object') {
@@ -94,7 +99,7 @@
             '<li>Získáš právo prodat 100 akcií XYZ za 95 $, i kdyby spadly třeba na 80 $.</li>' +
             '<li>Když XYZ zůstane nad 95 $, put při expiraci propadne a přijdeš o celých 180 $.</li></ul>' },
           { type: 'text', html: '<p>Akcie XYZ přitom vlastnit nemusíš. Put je samostatný kontrakt a většina kupujících ho před expirací prostě prodá na burze za aktuální cenu. Zisk nebo ztráta je pak rozdíl mezi prodejní a nákupní cenou opce.</p>' +
-            '<p>Kdybys put bez akcií uplatnil, prodal bys akcie, které nemáš. Vznikla by ti krátká pozice v akciích (short) a ta vyžaduje <span class="term" data-term="margin">maržový účet (margin)</span>. Pozor: put v penězích se při expiraci uplatní automaticky. Pokud to nechceš, prodej ho ještě před expirací, nebo dej brokerovi včas pokyn ho neuplatnit (podrobnosti v lekci 10).</p>' },
+            '<p>Kdybys put bez akcií uplatnil, prodal bys akcie, které nemáš. Vznikla by ti krátká pozice v akciích (short), která vyžaduje <span class="term" data-term="margin">maržový účet (margin)</span> a jejíž ztráta už omezená není (víc v šestém kroku). Pozor: put v penězích se při expiraci uplatní automaticky. Pokud to nechceš, prodej ho ještě před expirací, nebo dej brokerovi včas pokyn ho neuplatnit (podrobnosti v lekci 10).</p>' },
           { type: 'callout', variant: 'key', html: '<p>Koupený put je sázka na pokles s předem známým rizikem. Nejvíc ztratíš zaplacenou prémii.</p>' }
         ]
       },
@@ -141,7 +146,7 @@
         title: 'Put jako pojištění (protective put)',
         blocks: [
           { type: 'text', html: '<p>Teď druhé využití putu. Vlastníš 100 akcií XYZ koupených za 100 $ a bojíš se propadu, ale prodávat je nechceš. Koupíš k nim put 95 za 1,80 $. Této kombinaci se říká <span class="term" data-term="protective-put">ochranný put (protective put)</span>.</p>' +
-            '<p>Ať XYZ spadne kamkoli, do expirace můžeš akcie prodat za 95 $. Tvých 100 akcií tak pro tebe nikdy nebude mít menší hodnotu než 9 500 $ – to je tvoje <strong>podlaha</strong>. Nejvyšší možná ztráta je pokles ke striku plus zaplacená prémie: (100 − 95 + 1,80) × 100 = <strong>680 $</strong>. Bez putu by tě pád na 70 $ stál 3 000 $, s putem jen 680 $.</p>' +
+            '<p>Ať XYZ spadne kamkoli, do expirace můžeš akcie prodat za 95 $. Dokud put platí, mají pro tebe tvých 100 akcií hodnotu aspoň 9 500 $ – to je tvoje <strong>podlaha</strong>. Nejvyšší možná ztráta je pokles ke striku plus zaplacená prémie: (100 − 95 + 1,80) × 100 = <strong>680 $</strong>. Bez putu by tě pád na 70 $ stál 3 000 $, s putem jen 680 $.</p>' +
             '<p>Nahoru zůstává cesta otevřená. Když XYZ vyroste na 120 $, vyděláš na akciích 2 000 $, odečteš 180 $ za pojistku a zbude ti 1 820 $. Bod zvratu celé pozice je 100 + 1,80 = 101,80 $.</p>' },
           { type: 'callout', variant: 'example', title: 'Jako pojištění auta', html: '<p>Prémie je pojistné. Vzdálenost od nákupní ceny ke striku (100 − 95 = 5 $ na akcii) je spoluúčast – tu neseš sám. Vyšší strike znamená menší spoluúčast, ale dražší pojistné.</p>' },
           { type: 'table', caption: 'Tři pojistky pro 100 akcií XYZ koupených za 100 $ (expirace za 6 týdnů)', head: ['Ochranný put', 'Pojistné za kontrakt', 'Spoluúčast na akcii', 'Max. ztráta pozice', 'Bod zvratu'], num: [1, 2, 3, 4], stack: true, rows: rowsProtect },
@@ -155,7 +160,7 @@
             ],
             spot: 100, range: [70, 130], compareStock: { shares: 100, price: 100 }, showStats: true },
             caption: 'Porovnej křivku pozice (akcie + put) s křivkou samotných akcií. Přepínej mezi puty 90, 95 a 100 a sleduj, jak se mění maximální ztráta a bod zvratu.' },
-          { type: 'callout', variant: 'warn', title: 'Pojištění není zadarmo', html: '<p>Put po expiraci zanikne a ochrana s ním. Kdybys takový put (strike 5 % pod cenou akcie) kupoval znovu každých šest týdnů, za rok bys ho koupil zhruba 8–9krát a zaplatil kolem 15 $ na akcii, tedy asi 15 % hodnoty akcie. Trvalé pojištění tak může spolknout většinu výnosu, který od akcie čekáš. Proto se ochranné puty kupují spíš cíleně, na dobu zvýšeného rizika.</p>' },
+          { type: 'callout', variant: 'warn', title: 'Pojištění není zadarmo', html: '<p>Put po expiraci zanikne a ochrana s ním. Kdybys takový put (strike 5 % pod cenou akcie) kupoval znovu každých šest týdnů, za rok bys ho koupil zhruba 8–9krát a na pojistném zaplatil přes 15 $ na akcii, tedy přes 15 % hodnoty akcie. Část peněz se ti vrátí, když akcie opravdu spadne, většina pojistek ale propadne bez užitku. Trvalé pojištění tak může výrazně snížit výnos, který od akcie čekáš. Proto se ochranné puty kupují spíš cíleně, na dobu zvýšeného rizika.</p>' },
           { type: 'callout', variant: 'info', html: '<p>Všimni si tvaru křivky: omezená ztráta vlevo, neomezený zisk vpravo. Vypadá jako koupený call – a není to náhoda. Proč, uvidíš v příští lekci u <span class="nowrap">parity put–call</span>.</p>' }
         ]
       },
@@ -165,7 +170,7 @@
           { type: 'text', html: '<p>Na pokles se dá vsadit i bez opcí – prodejem akcií nakrátko (short selling). Akcie si půjčíš od brokera, prodáš je za 100 $ a později je koupíš zpět, nejlépe levněji, a vrátíš. Rozdíl mezi prodejní a nákupní cenou je tvůj zisk nebo ztráta.</p>' +
             '<p>Háček je v riziku. Akcie může klesnout nejvýš na nulu, ale růst může bez omezení. Když XYZ místo poklesu vyroste na 150 $, short 100 akcií tě stojí 5 000 $. Koupený put 95 by tě ve stejné situaci stál jen zaplacenou prémii 180 $.</p>' },
           { type: 'compare', items: [
-            { title: 'Short 100 akcií XYZ', html: '<ul><li>Vydělává na každém dolaru poklesu.</li><li>Ztráta je teoreticky neomezená.</li><li>Potřebuješ <span class="term" data-term="margin">maržový účet</span> a za vypůjčení akcií platíš poplatek – u běžných akcií obvykle malý, u těžko dostupných i velmi vysoký.</li><li>Při růstu ti hrozí výzva k doplnění marže (margin call).</li><li>Vyplacené dividendy musíš uhradit tomu, od koho sis akcie půjčil.</li><li>Nemá pevnou expiraci – pozici držíš, dokud máš akcie půjčené. Broker si je ale může vyžádat zpět a pozici ti uzavřít.</li></ul>' },
+            { title: 'Short 100 akcií XYZ', html: '<ul><li>Vydělává na každém dolaru poklesu.</li><li>Ztráta je teoreticky neomezená.</li><li>Potřebuješ maržový účet a za vypůjčení akcií platíš poplatek – u běžných akcií obvykle malý, u těžko dostupných i velmi vysoký.</li><li>Při růstu ti hrozí výzva k doplnění marže (margin call).</li><li>Vyplacené dividendy musíš uhradit tomu, od koho sis akcie půjčil.</li><li>Nemá pevnou expiraci – pozici držíš, dokud máš akcie půjčené. Broker si je ale může vyžádat zpět a pozici ti uzavřít.</li></ul>' },
             { title: 'Koupený put 95 za 1,80 $', html: '<ul><li>Při expiraci vydělává až pod bodem zvratu 93,20 $.</li><li>Ztráta je omezená na prémii 180 $.</li><li>Prémii zaplatíš celou předem, žádná půjčka akcií ani výzva k doplnění marže.</li><li>Dividendy neplatíš.</li><li>Má expiraci: pokles musí přijít včas a put mezitím ztrácí časovou hodnotu.</li></ul>' }
           ] },
           { type: 'callout', variant: 'key', html: '<p>Short akcií: riziko bez horní hranice, ale bez časového limitu. Koupený put: riziko omezené prémií, ale pokles musí přijít do expirace a musí být dost velký.</p>' },
@@ -178,7 +183,7 @@
         blocks: [
           { type: 'text', html: '<p>Obě opce teď znáš z pohledu kupujícího. Každý obchod má ale i druhou stranu – prodávajícího (<span class="term" data-term="short">short</span>), který prémii inkasuje a přebírá povinnost. Dohromady tak vznikají čtyři základní pozice. Z nich se skládá každá opční strategie, i ta nejsložitější.</p>' +
             '<p>V tabulce mají všechny pozice strike 100 a expiraci za 30 dní. Prémie jsou spočítané modelem, se kterým se seznámíš v příští lekci.</p>' },
-          { type: 'table', caption: 'Strike 100, expirace za 30 dní: call za ' + f.money(lc.premium) + ', put za ' + f.money(lp.premium) + ' (částky za kontrakt)', head: ['Pozice', 'V zisku, když XYZ skončí', 'Max. zisk', 'Max. ztráta'], num: [2, 3], stack: true, rows: rowsBasic },
+          { type: 'table', caption: 'Strike 100, expirace za 30 dní: call za ' + f.money(lc.premium) + ', put za ' + f.money(lp.premium) + ' za akcii (max. zisk a ztráta za kontrakt)', head: ['Pozice', 'V zisku, když XYZ skončí', 'Max. zisk', 'Max. ztráta'], num: [2, 3], stack: true, rows: rowsBasic },
           { type: 'text', html: '<p>Všimni si zrcadla: co kupující vydělá, prodávající ztratí, a naopak (bez poplatků). Kupující mají ztrátu omezenou prémií a velký potenciál zisku. Prodávající mají zisk omezený prémií a velké, u callu dokonce neomezené riziko. Za to vydělávají častěji – podle modelu skončí koupený call i koupený put v zisku zhruba jen ve třetině případů.</p>' },
           { type: 'widget', name: 'payoff', config: {
             title: 'Čtyři základní pozice (strike 100, 30 dní)',
@@ -262,14 +267,14 @@
           explain: 'Put je samostatný kontrakt. Můžeš ho koupit jako sázku na pokles a před expirací ho prodat. Akcie potřebuješ, jen když chceš put uplatnit a nechceš tím otevřít short.' },
         { id: 'q8', type: 'single', q: 'Proč si investor, který drží 100 akcií XYZ, kupuje ochranný put?', options: ['Aby omezil ztrátu při propadu a zachoval si zisk z růstu', 'Aby z akcií dostával pravidelný příjem z prémií', 'Aby mohl akcie levněji dokoupit, až klesnou', 'Aby vydělal na růstu akcií s menším vkladem'], answer: 0,
           explain: 'Put zaručí, že akcie do expirace prodáš aspoň za strike – vznikne podlaha. Zisk z růstu zůstane, jen se zmenší o zaplacenou prémii. Pravidelný příjem z prémií by přinesl naopak prodej opcí.' },
-        { id: 'q9', type: 'single', q: 'Máš 100 akcií XYZ za 100 $. Místo putu 95 zvažuješ put 90 se stejnou expirací. Co se změní?', options: ['Zaplatíš méně, ale tvoje maximální ztráta bude vyšší', 'Zaplatíš méně a tvoje maximální ztráta bude nižší', 'Zaplatíš víc, ale tvoje maximální ztráta bude nižší', 'Zaplatíš víc a tvoje maximální ztráta bude vyšší'], answer: 0,
+        { id: 'q9', type: 'single', q: 'Máš 100 akcií XYZ koupených za 100 $. Místo putu 95 zvažuješ put 90 se stejnou expirací. Co se změní?', options: ['Zaplatíš méně, ale tvoje maximální ztráta bude vyšší', 'Zaplatíš méně a tvoje maximální ztráta bude nižší', 'Zaplatíš víc, ale tvoje maximální ztráta bude nižší', 'Zaplatíš víc a tvoje maximální ztráta bude vyšší'], answer: 0,
           explain: 'Nižší strike znamená levnější pojistné, ale větší spoluúčast: ochrana začíná až pod 90 $. V příkladu z lekce vzroste max. ztráta z 680 $ na 1 070 $.' },
         { id: 'q10', type: 'multi', q: 'Vyber všechna rizika a náklady, které nese short akcií, ale koupený put ne.', options: ['Teoreticky neomezená ztráta', 'Poplatek za vypůjčení akcií', 'Výzva k doplnění marže (margin call)', 'Postupná ztráta časové hodnoty', 'Placení dividend tomu, kdo akcie půjčil'], answers: [0, 1, 2, 4],
           explain: 'Short akcií nese neomezené riziko, poplatek za půjčku, margin cally a povinnost platit dividendy. Ztráta časové hodnoty je naopak nevýhoda koupeného putu – short akcií expiraci nemá.' },
         { id: 'q11', type: 'single', q: 'XYZ místo očekávaného poklesu vyroste ze 100 na 130 $. Kolik při expiraci ztratí short 100 akcií a kolik koupený put 95 za 1,80 $?', options: ['Short 3 000 $, put 180 $', 'Short 3 000 $, put 3 180 $', 'Short 180 $, put 3 000 $', 'Short 1 300 $, put 180 $'], answer: 0,
           explain: 'Short: (130 − 100) × 100 = 3 000 $. Put propadne bez hodnoty a ztratíš jen prémii 1,80 × 100 = 180 $. Riziko koupeného putu je omezené, riziko shortu ne.' },
         { id: 'q12', type: 'single', q: 'Která ze čtyř základních pozic má teoreticky neomezenou ztrátu?', options: ['Prodaný call', 'Prodaný put', 'Koupený put', 'Koupený call'], answer: 0,
-          explain: 'Prodávající callu musí na požádání dodat akcie za strike, a ty mohou zdražit bez omezení. Prodaný put má ztrátu velkou, ale omezenou – akcie nemůže klesnout pod nulu.' },
+          explain: 'Prodávající callu musí při přidělení dodat akcie za strike, i kdyby mezitím zdražily na jakoukoli cenu. Prodaný put má ztrátu velkou, ale omezenou – akcie nemůže klesnout pod nulu.' },
         { id: 'q13', type: 'single', q: 'Která pozice vydělává tím víc, čím víc akcie klesá (až k nule)?', options: ['Koupený put', 'Prodaný call', 'Prodaný put', 'Koupený call'], answer: 0,
           explain: 'Koupený put získává s každým dolarem poklesu pod strike. Prodaný call na poklesu také vydělá, ale nejvýš přijatou prémii.' }
       ]

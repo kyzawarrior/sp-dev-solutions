@@ -74,9 +74,9 @@
   var divS = S0 - 1 * Math.exp(-R * 15 / 365);   // dividenda 1 $ vyplacená za 15 dní (stejně jako v lekci 4)
   function arrow(a, b) { return f.num(a) + ' → ' + f.money(b); }
   var rowsRho = [
-    ['Sazba 4 % → 5 %, expirace 30 dní', arrow(px('call', 100, 30), px('call', 100, 30, { r: 0.05 })), arrow(px('put', 100, 30), px('put', 100, 30, { r: 0.05 }))],
-    ['Sazba 4 % → 5 %, expirace 1 rok', arrow(px('call', 100, 365), px('call', 100, 365, { r: 0.05 })), arrow(px('put', 100, 365), px('put', 100, 365, { r: 0.05 }))],
-    ['Dividenda 1 $ před expirací, 30 dní', arrow(px('call', 100, 30), px('call', 100, 30, { S: divS })), arrow(px('put', 100, 30), px('put', 100, 30, { S: divS }))]
+    ['Sazba 4 → 5 %, 30 dní', arrow(px('call', 100, 30), px('call', 100, 30, { r: 0.05 })), arrow(px('put', 100, 30), px('put', 100, 30, { r: 0.05 }))],
+    ['Sazba 4 → 5 %, 1 rok', arrow(px('call', 100, 365), px('call', 100, 365, { r: 0.05 })), arrow(px('put', 100, 365), px('put', 100, 365, { r: 0.05 }))],
+    ['Dividenda 1 $, 30 dní', arrow(px('call', 100, 30), px('call', 100, 30, { S: divS })), arrow(px('put', 100, 30), px('put', 100, 30, { S: divS }))]
   ];
 
   /* Krok 8: příklad pozice (2 koupené cally 100 + 1 prodaný put 100) — hodnoty za kontrakt */
@@ -116,7 +116,7 @@
             note: 'Bod = procentní bod: IV z 30 % na 31 %, sazba ze 4 % na 5 %. Théta je za kalendářní den.' },
           { type: 'text', html: '<p>Jak tabulku číst? Delta callu 0,53 znamená, že když XYZ zdraží ze 100 na 101 $, call zdraží zhruba o 0,53 $. Théta −0,062 $ zase říká, že za jeden den, kdy se nic jiného nezmění, call zlevní asi o 6 centů. Všechna písmena platí jen pro <strong>malé změny</strong> – proč na tom záleží, uvidíš v posledním kroku.</p>' },
           { type: 'callout', variant: 'key', html: '<p>Řecká písmena se uvádějí <strong>za akcii</strong>. Za kontrakt je vynásob 100: théta −0,062 $ znamená, že kontrakt callu ztrácí asi 6,20 $ denně.</p>' },
-          { type: 'callout', variant: 'info', html: '<p>Vega ve skutečnosti v řecké abecedě není. Název se mezi obchodníky prostě ujal, a proto se k ní nepíše žádný řecký symbol. Zbylá čtyři písmena řecká jsou.</p>' }
+          { type: 'callout', variant: 'info', html: '<p>Vega ve skutečnosti není písmeno řecké abecedy, název se mezi obchodníky prostě ujal. Proto u ní v tabulce chybí řecký symbol. Zbylá čtyři písmena řecká jsou.</p>' }
         ]
       },
       /* ---------- 2 ---------- */
@@ -128,8 +128,8 @@
             '<ul><li>Opce <span class="term" data-term="atm">na penězích</span> mají deltu kolem ±0,5.</li>' +
             '<li>Opce hluboko <span class="term" data-term="itm">v penězích</span> se blíží ±1 – chovají se skoro jako akcie.</li>' +
             '<li>Opce hluboko <span class="term" data-term="otm">mimo peníze</span> mají deltu blízko 0 – na malé pohyby akcie skoro nereagují.</li></ul>' },
-          { type: 'table', caption: 'Delta opcí na XYZ (100 $) s expirací za 30 dní', head: ['Strike', 'Delta callu', 'Šance callu skončit v penězích', 'Delta putu'], num: [0, 1, 2, 3], rows: rowsDelta,
-            note: 'Šanci počítá model z dnešních cen opcí. Je to odhad trhu, ne předpověď.' },
+          { type: 'table', caption: 'Delta opcí na XYZ (100 $) s expirací za 30 dní', head: ['Strike', 'Delta<br>callu', 'Šance, že call<br>skončí v penězích', 'Delta<br>putu'], num: [0, 1, 2, 3], rows: rowsDelta,
+            note: 'Šanci počítá model z IV, tedy z dnešních cen opcí. Je to jen odhad, žádná jistota.' },
           { type: 'text', html: '<p>Delta má ještě dva praktické významy. Za prvé, vynásobená stem říká, kolika akciím se kontrakt právě podobá. Call s deltou 0,53 se chová jako 53 akcií XYZ: když XYZ zdraží o 1 $, kontrakt vydělá zhruba 53 $. Put s deltou −0,47 se chová jako 47 prodaných akcií (short).</p>' +
             '<p>Za druhé, delta callu zhruba odpovídá šanci, že opce skončí v penězích. Call 110 má deltu 0,15 a model mu dává šanci asi 13 %. Ber to jen jako hrubé vodítko – a pamatuj, že v penězích ještě neznamená v zisku.</p>' },
           { type: 'callout', variant: 'info', html: '<p>Delta callu 100 a putu 100 dávají v absolutní hodnotě dohromady 1: 0,53 + 0,47 = 1. Není to náhoda. Z parity put–call víš, že koupený call a prodaný put se stejným strikem tvoří syntetickou akcii – a ta má deltu přesně 1.</p>' },
@@ -182,8 +182,8 @@
             note: 'Opce daleko od striku ztrácejí pomaleji, protože mají méně časové hodnoty. Call 110 má týden před expirací už jen pár centů, takže skoro nemá co ztratit.' },
           { type: 'text', html: '<p>Koupené opce mají thétu zápornou – čas pracuje proti tobě. Prodané opce mají thétu kladnou: prodávající každý den „inkasuje“ kousek časové hodnoty, který kupující ztrácí.</p>' +
             '<p>Théta a gama jsou dvě strany jedné mince. Kdo opci koupí, má kladnou gamu (velký pohyb mu pomůže) a platí za ni thétou. Kdo opci prodá, inkasuje thétu, ale nese zápornou gamu. Nejvíc platí obojí u opcí na penězích těsně před expirací.</p>' },
-          { type: 'callout', variant: 'warn', title: 'Théta se zrychluje', html: '<p>Thétu nemůžeš jen vynásobit počtem dní. Call 100 má 30 dní před expirací thétu −0,062 $, takže by za 30 dní ztratil 30 × 0,062 = 1,86 $. Ve skutečnosti ztratí celých 3,59 $, protože théta se každým dnem zvyšuje. Odhad théta × dny proto funguje jen na pár dní dopředu.</p>' },
-          { type: 'check', question: { type: 'num', q: 'Koupíš 3 kontrakty callu s thétou −0,05 $. Kolik zhruba ztratíš za 4 dny, když se cena XYZ ani IV nezmění? (v $ za celou pozici, ztrátu zadej se znaménkem minus)', answer: -60, tol: 0.01, unit: '$',
+          { type: 'callout', variant: 'warn', title: 'Théta se zrychluje', html: '<p>Thétu nemůžeš jen vynásobit počtem dní. Call 100 má 30 dní před expirací thétu −0,062 $, takže by za 30 dní ztratil 30 × 0,062 = 1,86 $. Ve skutečnosti ztratí celých 3,59 $, protože opce na penězích ztrácí den ode dne rychleji. Odhad théta × dny proto funguje jen na pár dní dopředu.</p>' },
+          { type: 'check', question: { type: 'num', q: 'Koupíš 3 kontrakty callu s thétou −0,05 $. Kolik pozice zhruba vydělá, nebo ztratí za 4 dny, když se cena XYZ ani IV nezmění? (v $ za celou pozici, ztrátu zadej se znaménkem minus)', answer: -60, tol: 0.01, unit: '$',
             explain: 'Théta pozice = −0,05 × 100 × 3 = −15 $ za den. Za 4 dny je to zhruba −15 × 4 = −60 $. Kdybys stejné opce prodal, bylo by to +60 $ – u prodané opce se znaménko théty otočí.' } }
         ]
       },
@@ -194,11 +194,11 @@
           { type: 'text', html: '<p><span class="term" data-term="vega">Vega</span> říká, o kolik se změní cena opce, když <span class="term" data-term="iv">implikovaná volatilita (IV)</span> vzroste o 1 procentní bod – třeba z 30 na 31 %. Koupené opce (call i put) mají vegu kladnou, protože vyšší IV je zdražuje. Prodané opce mají vegu zápornou.</p>' +
             '<p>Call 100 má vegu 0,114 $ (zaokrouhleně 0,11). Když IV vzroste o 5 bodů z 30 na 35 %, call zdraží zhruba o 5 × 0,114 = 0,57 $ na 4,16 $, tedy o 57 $ na kontrakt. Platí to i obráceně: když IV klesne o 10 bodů, call zlevní o 1,14 $ – i když se akcie vůbec nepohne.</p>' },
           { type: 'table', caption: 'Vega callu 100 podle času do expirace (XYZ 100 $, IV 30 %)', head: ['Do expirace', 'Cena callu', 'Vega'], num: [1, 2], rows: rowsVega,
-            note: 'Vega za akcii a 1 bod IV. Roční opce má víc než trojnásobnou vegu než měsíční.' },
-          { type: 'text', html: '<p>Čím delší expirace, tím vyšší vega. U roční opce se změna IV promítne do celého roku, kdežto u týdenní jen do pár dní. Krátké opce proto reagují hlavně na pohyb akcie a na čas (gama a théta), dlouhé hlavně na změny volatility (vega).</p>' +
+            note: 'Vega za akcii a 1 bod IV. Roční opce má víc než třikrát vyšší vegu než měsíční.' },
+          { type: 'text', html: '<p>Čím delší expirace, tím vyšší vega. U roční opce se změna IV promítne do celého roku, kdežto u týdenní jen do pár dní. U krátkých opcí proto rozhoduje hlavně pohyb akcie a čas (gama a théta), u dlouhých roste význam změn volatility (vega).</p>' +
             '<p>V laboratoři vidíš gamu, thétu a vegu najednou. Graf ukazuje cenu callu podle IV a vega je sklon této čáry.</p>' },
           { type: 'widget', name: 'pricelab', config: { type: 'call', S: 100, K: 100, days: 60, iv: 0.30, r: 0.04, controls: ['S', 'days'], show: { split: false, greeks: ['gamma', 'theta', 'vega'], chart: 'iv' }, ranges: { S: [80, 120], days: [1, 120] } },
-            caption: 'Stahuj dny do expirace k nule: gama a théta rostou, vega klesá a čára v grafu se zplošťuje. Pak nech 7 dní a posuň XYZ na 110 $.' },
+            caption: 'Stahuj dny do expirace až na 1 den: gama roste, théta je čím dál zápornější a vega klesá. Graf přitom mění měřítko, takže sleduj čísla na svislé ose: při 60 dnech vystoupá cena callu s rostoucí IV až ke 24 $, den před expirací jen ke 3 $. Pak nastav 7 dní a posuň XYZ na 110 $.' },
           { type: 'reveal', label: 'Ukaž, co jsi měl vidět', html: '<p>Při 60 dnech má call gamu 0,033, thétu −0,046 $ a vegu 0,16 $. Týden před expirací je gama 0,096 a théta −0,124 $, zatímco vega klesne na 0,06 $. Den před expirací: gama 0,254, théta −0,319 $, vega 0,02 $.</p>' +
             '<p>Při XYZ 110 $ a 7 dnech je call hluboko v penězích: gama 0,006, théta −0,019 $ a vega skoro nulová. Chová se téměř jako akcie, takže s ním čas ani volatilita moc nehýbou.</p>' }
         ]
@@ -209,9 +209,9 @@
         blocks: [
           { type: 'text', html: '<p><span class="term" data-term="rho">Rhó</span> říká, o kolik se změní cena opce, když úroková sazba vzroste o 1 procentní bod. Cally mají rhó kladné, puty záporné. Důvod znáš z minulé lekce: s callem zaplatíš strike až později a peníze ti mezitím vydělávají úrok.</p>' +
             '<p>U krátkých opcí je rhó zanedbatelné. Call 100 s expirací za 30 dní má rhó 0,04 $: kdyby sazba vzrostla ze 4 na 5 %, zdražil by z 3,59 na 3,63 $. Jediný den théty s ním pohne víc. U opcí s expirací za rok už rhó znát je.</p>' },
-          { type: 'table', caption: 'Call a put 100 na XYZ (100 $, IV 30 %): cena za akcii před změnou a po ní', head: ['Co se změní', 'Call 100', 'Put 100'], num: [1, 2], rows: rowsRho,
+          { type: 'table', caption: 'Call a put 100 na XYZ (100 $, IV 30 %): cena za akcii před změnou a po ní', head: ['Co se změní (expirace)', 'Call 100', 'Put 100'], num: [1, 2], rows: rowsRho,
             note: 'Dividenda: XYZ vyplatí 1 $ na akcii zhruba v polovině doby do expirace (stejný příklad jako v lekci 4).' },
-          { type: 'text', html: '<p>Dividendy působí podobně jednoduše. V <span class="term" data-term="ex-dividend">ex-dividendový den</span> akcie zlevní zhruba o dividendu, kterou držitel opce nedostane. Očekávaná dividenda proto call zlevňuje a put zdražuje. Trh ji do cen započítává dopředu, takže opce se výrazněji pohnou hlavně tehdy, když firma dividendu nečekaně zvýší, sníží nebo zruší.</p>' },
+          { type: 'text', html: '<p>U dividend je to podobně jednoduché. V <span class="term" data-term="ex-dividend">ex-dividendový den</span> akcie zlevní zhruba o dividendu, kterou držitel opce nedostane. Očekávaná dividenda proto call zlevňuje a put zdražuje. Trh ji do cen započítává dopředu, takže opce se výrazněji pohnou hlavně tehdy, když firma dividendu nečekaně zvýší, sníží nebo zruší.</p>' },
           { type: 'callout', variant: 'key', html: '<p>U opcí do pár měsíců rozhodují delta, gama, théta a vega. Rhó sleduj u opcí s expirací za rok a víc, a hlavně když se sazby výrazně mění – jako v roce 2022, kdy americká centrální banka zvedla sazby z blízkosti nuly na víc než 4 %.</p>' }
         ]
       },
@@ -258,7 +258,7 @@
             '<ul><li><strong>+5 % za týden:</strong> delta přidá asi 266 $, gama 58 $ a théta ubere 44 $. Odhad +280 $ sedí s modelem téměř na dolar.</li>' +
             '<li><strong>IV −10 bodů:</strong> vega pozice 11,40 $ × (−10) = −114 $. Model ukáže totéž – akcie se ani nepohnula, a přesto ztrácíš.</li>' +
             '<li><strong>Nic se nestane 10 dní:</strong> théta odhadne −62 $, skutečnost je −68 $. Théta se během těch 10 dní zrychlila.</li>' +
-            '<li><strong>Skok +15 %:</strong> odhad +1 319 $, model +1 192 $. Rozdíl 127 $ je velký, protože se během tak velkého pohybu změnila sama delta i gama.</li></ul>' },
+            '<li><strong>Skok +15 %:</strong> odhad +1 319 $, model +1 192 $. Rozdíl 127 $ je velký, protože odhad počítá s gamou při 100 $. Jak call zabíhá hluboko do peněz, gama klesá (při 115 $ je skoro jen 0,01) a delta už roste pomaleji, než odhad předpokládá.</li></ul>' },
           { type: 'callout', variant: 'key', html: '<p>Řecká písmena jsou <strong>místní odhad</strong>: přesná pro malé změny a krátký čas. Při velkém skoku ceny nebo těsně před expirací se sama rychle mění a odhad z nich ujíždí. Pak je lepší pozici přecenit modelem – přesně to dělá řádek „Skutečnost“.</p>' }
         ]
       }
@@ -372,15 +372,15 @@
           options: ['Když XYZ zdraží o 1 $, kontrakt zdraží zhruba o 25 $', 'Když XYZ zdraží o 1 %, opce zdraží zhruba o 25 %', 'Když XYZ zdraží o 1 $, opce zdraží o 25 $ za akcii', 'Opce skončí v zisku s pravděpodobností 25 %'], answer: 0,
           explain: 'Delta 0,25 znamená změnu asi o 0,25 $ za akcii, tedy o 25 $ za kontrakt (× 100). Šanci, že opce skončí v penězích (ne v zisku), odhaduje delta jen přibližně.' },
         { id: 'q9', type: 'single', q: 'Řecká písmena odhadla zisk callu při skoku XYZ o 15 % na 1 319 $, přesný výpočet modelem dal 1 192 $. Proč se liší?',
-          options: ['Při velkém pohybu se mění samotná delta i gama', 'Model Black–Scholes velké pohyby počítá chybně', 'Při velkém pohybu automaticky vzroste IV', 'Odhad zapomněl odečíst zaplacenou prémii'], answer: 0,
-          explain: 'Řecká písmena jsou místní odhad pro malé změny. Při skoku o 15 % se delta i gama během pohybu změní, takže odhad ujíždí. Pro velké změny je lepší pozici přecenit modelem.' },
+          options: ['Řecká písmena se během velkého pohybu sama mění', 'Model Black–Scholes velké pohyby počítá chybně', 'Při velkém pohybu automaticky vzroste IV', 'Odhad zapomněl odečíst zaplacenou prémii'], answer: 0,
+          explain: 'Řecká písmena jsou místní odhad pro malé změny. Odhad počítá s deltou a gamou při výchozí ceně, jenže jak call zabíhá do peněz, gama klesá a delta roste pomaleji. Pro velké změny je lepší pozici přecenit modelem.' },
         { id: 'q10', type: 'single', q: 'Jak se mění théta opce na penězích, když se blíží expirace?',
           options: ['Roste – opce ztrácí každý den víc', 'Klesá – opce už nemá co ztratit', 'Zůstává až do expirace stejná', 'Mění se, jen když se pohne akcie'], answer: 0,
           explain: 'U opce na penězích se rozpad časové hodnoty ke konci zrychluje: call 100 ztrácí 30 dní před expirací asi 0,06 $ denně, týden před ní 0,12 $ a den před ní 0,32 $. Pomalu ztrácejí opce daleko od striku, které už skoro žádnou časovou hodnotu nemají.' },
         { id: 'q11', type: 'tf', q: 'Delta koupeného putu je vždy mezi −1 a 0.', answer: true,
           explain: 'Put zlevňuje, když akcie roste, takže má zápornou deltu. Hluboko v penězích se blíží −1 (chová se jako 100 prodaných akcií), hluboko mimo peníze se blíží 0.' },
-        { id: 'q12', type: 'tf', q: 'U opce s expirací za 14 dní má změna úrokové sazby o 1 procentní bod větší vliv na cenu než změna IV o 1 bod.', answer: false,
-          explain: 'Call 100 s expirací za 14 dní má rhó asi 0,02 $, ale vegu asi 0,08 $. U krátkých opcí je rhó ze všech řeckých písmen nejméně důležité.' },
+        { id: 'q12', type: 'tf', q: 'U opce na penězích s expirací za 14 dní má změna úrokové sazby o 1 procentní bod větší vliv na cenu než změna IV o 1 bod.', answer: false,
+          explain: 'Call 100 na XYZ (100 $) s expirací za 14 dní má rhó asi 0,02 $, ale vegu asi 0,08 $. U krátkých opcí je rhó obvykle ze všech řeckých písmen nejméně důležité.' },
         { id: 'q13', type: 'multi', q: 'Vyber všechny pozice, kterým plynutí času (při jinak stejných podmínkách) přináší zisk.',
           options: ['Prodaný call', 'Prodaný put', 'Koupený call', 'Koupený put', '100 akcií XYZ'], answers: [0, 1],
           explain: 'Kladnou thétu mají prodané opce: prodávající inkasuje časovou hodnotu, kterou kupující ztrácí. Koupené opce mají thétu zápornou a akcie žádnou thétu nemají.' },
