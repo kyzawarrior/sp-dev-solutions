@@ -135,7 +135,7 @@
     title: 'Neutrální a volatilitní strategie',
     subtitle: 'Když nesázíš na směr, ale na velikost pohybu',
     minutes: 25,
-    intro: '<p>Dosud jsi sázel hlavně na směr. Opce ale umí vydělat, i když směr netušíš – stačí mít názor na to, jak velký pohyb přijde. Ceny opcí v této lekci spočítal model pro XYZ za 100 $, IV 30 %, sazbu 4 % a expiraci za 30 dní.</p>',
+    intro: '<p>Dosud jsi sázel hlavně na směr. S opcemi ale můžeš vydělat, i když směr netušíš – stačí mít názor na to, jak velký pohyb přijde. Ceny opcí v této lekci spočítal model pro XYZ za 100 $, IV 30 %, sazbu 4 % a expiraci za 30 dní.</p>',
     goals: [
       'Zorientuješ se v mapě strategií podle názoru na cenu a na volatilitu',
       'Spočítáš body zvratu straddlu a stranglu a zjistíš, jak velký pohyb potřebují',
@@ -151,7 +151,7 @@
         blocks: [
           { type: 'text', html: '<p>Každá opční strategie odpovídá na dvě otázky. První: <strong>kam se podle tebe cena pohne?</strong> Nahoru, dolů, nikam – nebo hodně, ale nevíš kterým směrem. Druhá: <strong>jsou opce teď levné, nebo drahé?</strong> To ti napoví <span class="term" data-term="iv">implikovaná volatilita (IV)</span> a její IV rank z lekce o volatilitě.</p>' +
             '<p>Když jsou opce levné a čekáš, že IV poroste, dává smysl spíš je kupovat. Když jsou drahé a čekáš, že IV klesne, spíš je prodávat. Tabulka ukazuje, které strategie se ke kterému názoru hodí.</p>' },
-          { type: 'table', caption: 'Mapa strategií: názor na cenu a na volatilitu',
+          { type: 'table', caption: 'Mapa strategií: názor na cenu a na volatilitu', stack: true,
             head: ['Cena podle tebe…', 'Opce levné, IV nízká', 'Opce drahé, IV vysoká'],
             rows: [
               ['poroste', 'koupený call, bull call spread', 'prodaný put, bull put spread'],
@@ -175,7 +175,8 @@
             note: 'Dolní bod zvratu ' + f.money(beSLo) + ', horní ' + f.money(beSHi) + '. Celková prémie = call + put, za akcii.' },
           { type: 'text', html: '<ul><li><strong>Max. ztráta</strong> je ' + usd(tS * 100) + ', když XYZ skončí přesně na 100 $ a obě opce propadnou.</li>' +
             '<li><strong>Zisk</strong> roste s každým dolarem za <span class="term" data-term="break-even">bodem zvratu</span> – nahoru bez omezení, dolů až do (100 − ' + f.num(tS) + ') × 100 = ' + usd(downS) + ', kdyby XYZ spadla na nulu.</li></ul>' },
-          { type: 'table', caption: 'Koupený straddle 100 za ' + f.money(tS) + ' při expiraci', head: ['XYZ při expiraci', 'Call 100', 'Put 100', 'Zisk za pozici'], num: [0, 1, 2, 3], rows: rowsS },
+          { type: 'table', caption: 'Koupený straddle 100 za ' + f.money(tS) + ' při expiraci', head: ['XYZ', 'Call 100', 'Put 100', 'Zisk'], num: [0, 1, 2, 3], rows: rowsS,
+            note: 'Hodnota opcí je za akcii, zisk za celou pozici (1 kontrakt callu a 1 kontrakt putu).' },
           { type: 'text', html: '<p>Kolik pohybu je „hodně“? Z lekce o volatilitě víš, že <span class="term" data-term="ocekavany-pohyb">očekávaný pohyb</span> XYZ na 30 dní je ±' + f.money(EM) + ' a že straddle stojí zhruba 0,8 × očekávaný pohyb. Kupující tedy platí právě za pohyb, se kterým trh počítá.</p>' +
             '<p>Když se XYZ pohne přesně o očekávaný pohyb, vydělá straddle jen ' + f.num(EM) + ' − ' + f.num(tS) + ' = ' + f.money(emGain) + ' na akcii, tedy ' + usd(emGain * 100) + '. Za body zvratu skončí XYZ podle modelu jen asi ve ' + f.pct(pOutS, 0) + ' případů.</p>' +
             '<p>Záleží i na tom, kdy pohyb přijde. Každý den bez pohybu stojí straddle podle modelu asi ' + usd(thetaS) + ', protože obě opce ztrácejí časovou hodnotu. Když ale XYZ vyskočí na 110 $ hned druhý den, opce ještě časovou hodnotu mají a pozice vydělává asi ' + usd(jump110) + ' – víc než ' + usd(atExp(straddle, 110)) + ', které by stejná cena vynesla při expiraci.</p>' },
@@ -199,7 +200,7 @@
         blocks: [
           { type: 'text', html: '<p>Straddle je drahý, protože obě opce jsou na penězích. Levnější variantou je <span class="term" data-term="strangle">koupený strangle (long strangle)</span>: koupíš call i put mimo peníze, se stejnou expirací. Například put 95 za ' + f.money(lp95.premium) + ' a call 105 za ' + f.money(lc105.premium) + ', oba na 30 dní. Zaplatíš ' + f.money(tG) + ' za akcii, tedy <strong>' + usd(tG * 100) + '</strong> – méně než polovinu ceny straddlu.</p>' },
           { type: 'formula', html: 'Dolní bod zvratu = strike putu − celková prémie = 95 − ' + f.num(tG) + ' = ' + f.money(beGLo) + '<br>Horní bod zvratu = strike callu + celková prémie = 105 + ' + f.num(tG) + ' = ' + f.money(beGHi) },
-          { type: 'text', html: '<p>Za nižší cenu platíš tím, že potřebuješ větší pohyb. Body zvratu leží dál od ceny akcie než u straddlu a mezi 95 a 105 $ propadnou obě opce, takže tam ztratíš všech ' + usd(tG * 100) + '. Podle modelu skončí XYZ v tomto pásmu asi ve ' + f.pct(pInG, 0) + ' případů a za body zvratu jen asi v ' + f.pct(pOutG, 0) + '.</p>' },
+          { type: 'text', html: '<p>Za nižší cenu platíš tím, že potřebuješ větší pohyb. Body zvratu leží dál od ceny akcie než u straddlu a mezi 95 a 105 $ propadnou obě opce, takže tam ztratíš všech ' + usd(tG * 100) + '. Podle modelu skončí XYZ v tomto pásmu asi ve ' + f.pct(pInG, 0) + ' případů a za body zvratu jen asi ve ' + f.pct(pOutG, 0) + '.</p>' },
           { type: 'compare', items: [
             { title: 'Straddle 100', html: cmpCell(straddle, tS, [beSLo, beSHi]) },
             { title: 'Strangle 95/105', html: cmpCell(strangle, tG, [beGLo, beGHi]) }
@@ -215,17 +216,17 @@
           { type: 'text', html: '<p>Každá strategie má zrcadlovou verzi. Když straddle nebo strangle <strong>prodáš</strong>, prémii dostaneš ty a vyděláš, když XYZ zůstane v klidu. Body zvratu se nemění, jen zisk a ztráta si vymění místa.</p>' +
             '<ul><li><strong>Prodaný straddle 100:</strong> dostaneš ' + usd(tS * 100) + '. Celou prémii si necháš jen při ceně přesně 100 $, v zisku jsi mezi ' + f.num(beSLo) + ' a ' + px(beSHi) + '.</li>' +
             '<li><strong>Prodaný strangle 95/105:</strong> dostaneš ' + usd(tG * 100) + ' a necháš si je kdekoli mezi 95 a 105 $. V zisku jsi mezi ' + f.num(beGLo) + ' a ' + px(beGHi) + '.</li></ul>' },
-          { type: 'table', caption: 'Prodaný straddle 100 (+' + f.money(tS) + ') a prodaný strangle 95/105 (+' + f.money(tG) + ') při expiraci', head: ['XYZ při expiraci', 'Prodaný straddle', 'Prodaný strangle'], num: [0, 1, 2], rows: rowsShort },
+          { type: 'table', caption: 'Prodaný straddle 100 (+' + f.money(tS) + ') a prodaný strangle 95/105 (+' + f.money(tG) + ') při expiraci', head: ['XYZ při expiraci', 'Straddle', 'Strangle'], num: [0, 1, 2], rows: rowsShort },
           { type: 'text', html: '<p>Prodávající vyhrává často – podle modelu skončí prodaný strangle v zisku asi v ' + f.pct(pWinG, 0) + ' případů. Zisk je ale omezený prémií, kdežto ztráta ne. Když XYZ po nečekané zprávě otevře o 25 % výš, na ' + gap + ' $, ztratíš na stranglu (' + gap + ' − 105 − ' + f.num(tG) + ') × 100 = <strong>' + usd(lossGapG) + '</strong>, skoro šestkrát víc, než jsi za něj dostal.</p>' +
-            '<p>Prodané straddly a strangly používají hlavně profesionálové a tvůrci trhu, kteří mají dost kapitálu a riziko zajišťují dalšími obchody. Vydělávají na tom, co znáš z lekce o volatilitě: IV bývá v průměru o něco vyšší než volatilita, která pak skutečně nastane. Broker ti takové obchody povolí jen na nejvyšší <span class="term" data-term="urovne-opravneni">úrovni oprávnění</span> a s maržovým účtem.</p>' },
-          { type: 'callout', variant: 'warn', title: 'Neomezené riziko', html: '<p>Prodaný straddle i strangle obsahují <span class="term" data-term="nekryta-opce">nekrytý call</span>, a jejich ztráta je proto teoreticky neomezená. Výsledky hospodaření, převzetí firmy nebo propad trhu umí během jediné noci smazat zisky z mnoha měsíců. Pokud chceš sázet na klid s omezeným rizikem, přikup k prodaným opcím křídla. Vznikne iron condor.</p>' }
+            '<p>Prodané straddly a strangly patří do rukou zkušených obchodníků s dostatkem kapitálu, kteří umějí riziko řídit a zajišťovat dalšími obchody. Spoléhají na to, co znáš z lekce o volatilitě: IV bývá v průměru o něco vyšší než volatilita, která pak skutečně nastane. Broker ti takové obchody obvykle povolí až na nejvyšší <span class="term" data-term="urovne-opravneni">úrovni oprávnění</span> a s maržovým účtem.</p>' },
+          { type: 'callout', variant: 'warn', title: 'Neomezené riziko', html: '<p>Prodaný straddle i strangle obsahují <span class="term" data-term="nekryta-opce">nekrytý call</span>, a jejich ztráta je proto teoreticky neomezená. Výsledky hospodaření, převzetí firmy nebo propad trhu umí během jediné noci smazat zisky z mnoha měsíců. Pokud chceš sázet na klid s omezeným rizikem, přikup k prodanému stranglu jako pojistku levnější put a call ještě dál od ceny akcie. Vznikne iron condor z dalšího kroku.</p>' }
         ]
       },
       /* ---------- 5 ---------- */
       {
         title: 'Iron condor',
         blocks: [
-          { type: 'text', html: '<p><span class="term" data-term="iron-condor">Iron condor</span> je prodaný strangle s pojistkou na obou stranách. K prodanému putu 95 a callu 105 přikoupíš levnější put 90 a call 110 se stejnou expirací. Ve skutečnosti tak skládáš dva <span class="term" data-term="kreditni-spread">kreditní spready</span> z lekce 8: bull put spread 95/90 a bear call spread 105/110.</p>' },
+          { type: 'text', html: '<p><span class="term" data-term="iron-condor">Iron condor</span> je prodaný strangle s pojistkou na obou stranách. K prodanému putu 95 a callu 105 přikoupíš levnější put 90 a call 110 se stejnou expirací. Těmto koupeným opcím se říká křídla. Ve skutečnosti tak skládáš dva <span class="term" data-term="kreditni-spread">kreditní spready</span> z lekce 8: bull put spread 95/90 a bear call spread 105/110.</p>' },
           { type: 'table', caption: 'Iron condor 90/95/105/110 (30 dní)', head: ['Noha', 'Za akcii'], num: [1], rows: [
             ['Koupený put 90', prem(lp90)],
             ['Prodaný put 95', prem(sp95)],
@@ -234,8 +235,8 @@
             ['<strong>Čistý kredit</strong>', '<strong>+' + f.money(crIC) + '</strong>']
           ] },
           { type: 'formula', html: 'Max. zisk = kredit = ' + f.money(crIC) + ' → ' + usd(crIC * 100) + '<br>Max. ztráta = šířka křídla − kredit = 5 − ' + f.num(crIC) + ' = ' + f.money(5 - crIC) + ' → ' + usd(maxLossIC) + '<br>Body zvratu = 95 − ' + f.num(crIC) + ' = ' + f.money(beICLo) + ' a 105 + ' + f.num(crIC) + ' = ' + f.money(beICHi),
-            note: '<span class="term" data-term="sirka-spreadu">Šířka</span> křídla = rozdíl jeho striků: 95 − 90 = 110 − 105 = 5 $. Částka za pozici = částka za akcii × 100.' },
-          { type: 'text', html: '<p>Proč se ztráta počítá jen z jednoho křídla? XYZ nemůže při expiraci skončit zároveň pod 95 a nad 105 $, takže prodělat můžeš vždy jen na jednom ze spreadů. Broker ti proto obvykle zablokuje jen tuto jednu maximální ztrátu, ne součet za obě křídla.</p>' +
+            note: '<span class="term" data-term="sirka-spreadu">Šířka</span> křídla = vzdálenost koupeného striku od prodaného: 95 − 90 = 110 − 105 = 5 $. Částka za pozici = částka za akcii × 100.' },
+          { type: 'text', html: '<p>Proč se ztráta počítá jen z jedné strany? XYZ nemůže při expiraci skončit zároveň pod 95 a nad 105 $, takže prodělat můžeš vždy jen na jednom ze spreadů. Broker ti proto obvykle zablokuje jen tuto jednu maximální ztrátu, ne součet za obě strany.</p>' +
             '<p>Křídla stojí ' + f.num(lp90.premium) + ' + ' + f.num(lc110.premium) + ' = ' + f.money(wings) + ', a condor proto vynese ' + usd(crIC * 100) + ' místo ' + usd(tG * 100) + ' za prodaný strangle. Zato je ztráta omezená: při skoku XYZ na ' + gap + ' $ přijdeš o ' + usd(maxLossIC) + ', ne o ' + usd(lossGapG) + '.</p>' },
           { type: 'table', caption: 'Iron condor za ' + f.money(crIC) + ' při expiraci', head: ['XYZ při expiraci', 'Zisk za pozici'], num: [0, 1], rows: [
             ['90 $ a méně', pl(atExp(ic, 90))],
@@ -269,7 +270,7 @@
             '<li><strong>Body zvratu:</strong> 95 + ' + f.num(dF) + ' = ' + f.money(beFLo) + ' a 105 − ' + f.num(dF) + ' = ' + f.money(beFHi) + '.</li></ul>' },
           { type: 'formula', html: 'Max. zisk = šířka křídla − debet = (100 − 95) − ' + f.num(dF) + ' = ' + f.money(5 - dF) + ' → ' + usd(maxF),
             note: 'Max. ztráta = zaplacený debet = ' + usd(dF * 100) + '. Body zvratu = dolní strike + debet a horní strike − debet.' },
-          { type: 'text', html: '<p>Háček je v pravděpodobnosti. Maximální zisk nastane jen při jediné ceně a do pásma mezi body zvratu se XYZ podle modelu trefí asi v ' + f.pct(pWinF, 0) + ' případů. Motýlek je navíc trpělivá strategie: i když XYZ zůstane na 100 $, po 20 dnech vydělává jen asi ' + usd(fly20) + ' a zbytek přijde až v posledních dnech před expirací.</p>' +
+          { type: 'text', html: '<p>Háček je v pravděpodobnosti. Maximální zisk nastane jen při jediné ceně a do pásma mezi body zvratu se XYZ podle modelu trefí asi ve ' + f.pct(pWinF, 0) + ' případů. Motýlek je navíc trpělivá strategie: i když XYZ zůstane na 100 $, po 20 dnech vydělává jen asi ' + usd(fly20) + ' a zbytek přijde až v posledních dnech před expirací.</p>' +
             '<p>Stejného motýlka můžeš složit i z putů se stejnými striky a výplatní diagram vyjde stejně.</p>' },
           { type: 'widget', name: 'payoff', config: {
             title: 'Motýlek a iron condor',
@@ -311,9 +312,9 @@
             '<strong>Volatilita.</strong> Je IV vysoká, nebo nízká oproti poslednímu roku (<span class="term" data-term="iv-rank">IV rank</span>)? Nečeká akcii zpráva, po které IV spadne?',
             '<strong>Čas.</strong> Do kdy se má tvůj názor naplnit? Expirace mu musí dát dost času. Kupujícímu ale každý den ukrojí kus časové hodnoty, prodávajícímu ho naopak přidá.',
             '<strong>Maximální ztráta.</strong> Kolik můžeš ztratit, když se spleteš? Dej přednost strategiím s omezeným rizikem.',
-            '<strong>Likvidita.</strong> Mají opce úzké <span class="term" data-term="spread-bid-ask">rozpětí bid–ask</span> a dost otevřených pozic? Iron condor má čtyři nohy, a platíš tedy čtyři rozpětí.'
+            '<strong>Likvidita.</strong> Obchoduje se s opcemi čile? Je rozdíl mezi cenou, za kterou opci koupíš, a cenou, za kterou ji prodáš, malý? Tomu rozdílu se říká <span class="term" data-term="spread-bid-ask">rozpětí bid–ask</span> a platíš ho u každé nohy – u iron condoru tedy čtyřikrát. Podrobně ho probereš v lekci 10.'
           ] },
-          { type: 'table', caption: 'Strategie této lekce (XYZ 100 $, 30 dní, částky za pozici)',
+          { type: 'table', caption: 'Strategie této lekce (XYZ 100 $, 30 dní, částky za pozici)', stack: true,
             head: ['Strategie', 'Vydělá, když cena…', 'Max. zisk', 'Max. ztráta'],
             rows: [
               ['Koupený straddle 100', 'se hodně pohne', 'neomezený', usd(tS * 100)],
@@ -342,7 +343,7 @@
       'Iron condor = bull put spread + bear call spread. <strong>Max. zisk = kredit, max. ztráta = šířka křídla − kredit</strong>; prodělat můžeš jen na jedné straně.',
       'Motýlek je levný a nejvíc vydělá při ceně přesně na středním striku: max. zisk = šířka křídla − debet, max. ztráta = debet.',
       'Kalendářní spread vydělává na rychlejším rozpadu bližší opce a na růstu IV; nejlépe dopadne, když cena zůstane u striku.',
-      'Žádná strategie není zadarmo: vyšší pravděpodobnost zisku vždy vyvažuje menší zisk nebo potřeba většího pohybu.'
+      'Žádná strategie není zadarmo: vyšší pravděpodobnost zisku zaplatíš menším ziskem nebo větším rizikem a nižší cenu potřebou většího pohybu.'
     ],
     quiz: {
       pool: [
@@ -413,7 +414,7 @@
             answer: res, tol: 0.01, unit: '$', explain: ex };
         } },
         { id: 'q6', type: 'single',
-          q: 'Čekáš, že akcie XYZ se brzy výrazně pohne, ale netušíš kterým směrem. Opce jsou podle IV spíš levné. Která strategie tomu odpovídá?',
+          q: 'Čekáš, že se akcie XYZ brzy výrazně pohne, ale netušíš kterým směrem. Opce jsou podle IV spíš levné. Která strategie tomu odpovídá?',
           options: ['Koupený straddle: call i put se stejným strikem', 'Prodaný straddle: prodaný call i put se stejným strikem', 'Iron condor s prodanými striky kolem současné ceny', 'Bull call spread se striky nad současnou cenou'],
           answer: 0,
           explain: 'Koupený straddle vydělá na velkém pohybu kterýmkoli směrem a nízká IV znamená, že ho koupíš levněji. Prodaný straddle a iron condor naopak sázejí na klid, bull call spread na růst.' },
@@ -435,7 +436,7 @@
         { id: 'q10', type: 'tf',
           q: 'Iron condor může při expiraci prodělat na obou stranách zároveň – na putech i na callech.',
           answer: false,
-          explain: 'Akcie nemůže skončit zároveň pod prodaným putem a nad prodaným callem. Prodělat tak můžeš jen na jednom křídle, a proto je max. ztráta šířka jednoho křídla minus kredit.' },
+          explain: 'Akcie nemůže skončit zároveň pod prodaným putem a nad prodaným callem. Prodělat tak můžeš jen na jedné straně, a proto je max. ztráta šířka křídla minus kredit.' },
         { id: 'q11', type: 'tf',
           q: 'Strangle je levnější než straddle se stejnou expirací, ale k zisku potřebuje větší pohyb.',
           answer: true,

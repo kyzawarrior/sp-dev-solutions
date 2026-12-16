@@ -89,7 +89,7 @@
           { type: 'reveal', label: 'Ukaž výpočet pro 110 $', html: '<p>Hodnota callu: max(110 − 105; 0) = 5,00 $.</p><p>Zisk za akcii: 5,00 − 2,00 = 3,00 $.</p><p>Zisk za kontrakt: 3,00 × 100 = 300 $.</p>' },
           { type: 'text', html: '<p>Z tabulky vyčteš tři klíčová čísla koupeného callu:</p>' +
             '<ul><li><strong>Maximální ztráta</strong> je zaplacená prémie, 200 $. Je stejná při 105 $ i při 50 $.</li>' +
-            '<li><span class="term" data-term="break-even">Bod zvratu (break-even)</span> leží na 107 $ (strike + prémie). Tam jsi přesně na nule.</li>' +
+            '<li><span class="term" data-term="break-even">Bod zvratu (<span class="nowrap">break-even</span>)</span> leží na 107 $ (strike + prémie). Tam jsi přesně na nule.</li>' +
             '<li><strong>Maximální zisk</strong> je neomezený. Nad strikem ti každý další dolar růstu přidá 100 $ na kontrakt.</li></ul>' },
           { type: 'formula', html: 'Bod zvratu = strike + prémie = 105 + 2 = 107 $' },
           { type: 'callout', variant: 'tip', html: '<p>Tabulka platí jen v den expirace. Před ní má call navíc <span class="term" data-term="casova-hodnota">časovou hodnotu</span>, takže se prodává za víc, než je <span class="nowrap">max(S − K; 0)</span>.</p>' },
@@ -197,7 +197,7 @@
             { title: 'Uplatníš a akcie prodáš', html: '<p>Koupíš 100 akcií za 10 500 $ a prodáš je za 11 000 $: <strong>500 $</strong>.</p><p>Zisk po odečtení prémie: 500 − 200 = <span class="profit">+300 $</span>.</p>' }
           ] },
           { type: 'text', html: '<p>Prodej vynese o ' + f.money(TV * 100, 0) + ' víc – přesně časovou hodnotu (' + f.num(TV) + ' × 100). Uplatněním bys ji zahodil. Uplatnění navíc potřebuje hotovost: za 100 akcií po 105 $ musíš zaplatit 10 500 $. A když si akcie po uplatnění necháš, neseš od té chvíle celé riziko jejich poklesu, ne jen 200 $.</p>' },
-          { type: 'callout', variant: 'info', title: 'Kdy se předčasné uplatnění vyplatí', html: '<p>Výjimečně – typicky u callu hluboko v penězích těsně před <span class="term" data-term="ex-dividend">ex-dividendovým dnem</span>, prvním dnem, kdy se akcie obchoduje už bez nároku na nejbližší dividendu. Pokud je dividenda vyšší než časová hodnota, která callu zbývá, může se vyplatit call den předtím uplatnit a dividendu tak získat. Víc v lekci 7.</p>' },
+          { type: 'callout', variant: 'info', title: 'Kdy se předčasné uplatnění vyplatí', html: '<p>Výjimečně – typicky u callu hluboko v penězích těsně před <span class="term" data-term="ex-dividend"><span class="nowrap">ex-dividendovým</span> dnem</span>, prvním dnem, kdy se akcie obchoduje už bez nároku na nejbližší dividendu. Pokud je dividenda vyšší než časová hodnota, která callu zbývá, může se vyplatit call den předtím uplatnit a dividendu tak získat. Víc v lekci 7.</p>' },
           { type: 'check', question: { type: 'num',
             q: 'XYZ stojí 112 $, tvůj call 105 má do expirace 20 dní a na trhu se prodává za ' + f.money(SELL2) + '. O kolik víc dostaneš, když call prodáš, než když ho uplatníš a akcie hned prodáš? (v $ za kontrakt)',
             answer: EXTRA2, tol: 0.01, unit: '$',
@@ -235,7 +235,7 @@
           return { type: 'num',
             q: 'Koupil jsi ' + n + ' ' + kontrakty(n) + ' callu se strikem ' + K.fmt.short(k) + ' $ za ' + K.fmt.money(p) + '. Při expiraci stojí akcie ' + K.fmt.short(s) + ' $. Jaký je tvůj celkový zisk, nebo ztráta? (v $; ztrátu zadej se znaménkem minus)',
             answer: pl, tol: 0.01, unit: '$',
-            explain: 'Hodnota callu = <span class="nowrap">max(' + K.fmt.short(s) + ' − ' + K.fmt.short(k) + '; 0)</span> = ' + K.fmt.money(val) + '. Výsledek = (' + K.fmt.num(val) + ' − ' + K.fmt.num(p) + ') × 100 × ' + n + ' = ' + K.fmt.signedMoney(pl) + '.' + why };
+            explain: 'Hodnota callu = <span class="nowrap">max(' + K.fmt.short(s) + ' − ' + K.fmt.short(k) + '; 0)</span> = ' + K.fmt.money(val) + '. Výsledek = (' + K.fmt.num(val) + ' − ' + K.fmt.num(p) + ') × 100 × ' + n + ' = ' + K.fmt.signedMoney(pl, 0) + '.' + why };
         } },
         { id: 'q3', type: 'gen', gen: function (rnd, K) {
           var k = rnd.step(50, 150, 5), d = rnd.pick([-20, -15, -10, -5, 0, 0, 5, 10, 15, 20]), s = k + d;

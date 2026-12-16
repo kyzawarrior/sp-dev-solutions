@@ -54,6 +54,32 @@
     return (d.textContent || '').replace(/\s+/g, ' ').trim();
   }
 
+  /* ================= Dvojité klepnutí ================= */
+  /*
+   * Druhé klepnutí rychlého dvojkliku nesmí „propadnout“ na obsah, který otevřelo to první
+   * (přeskočený krok lekce, předvybraná odpověď v další otázce, hned zavřený list s pojmem).
+   * Zahodí se jen klepnutí, které přijde do 500 ms po předchozím, když se mezitím vyměnil obsah
+   * (K.ui.swapped), a jde o druhé kliknutí dvojkliku (detail > 1) nebo o dotyk skoro na stejném místě.
+   * Klávesnice (detail 0), jednotlivá kliknutí myší a dvojklik bez výměny obsahu (např. „+“) projdou.
+   */
+  var swapAt = -1, lastClick = null, lastPointer = '';
+  function now() { return window.performance && performance.now ? performance.now() : Date.now(); }
+  function swapped() { swapAt = now(); }
+  document.addEventListener('pointerdown', function (e) { lastPointer = e.pointerType || ''; }, true);
+  document.addEventListener('click', function (e) {
+    if (!e.isTrusted) return;
+    var t = now(), prev = lastClick;
+    if (prev && e.detail && swapAt >= prev.t && t - prev.t < 500) {
+      var near = Math.abs(e.clientX - prev.x) <= 40 && Math.abs(e.clientY - prev.y) <= 40;
+      if (e.detail > 1 || (near && lastPointer !== 'mouse')) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+    }
+    lastClick = { x: e.clientX, y: e.clientY, t: t };
+  }, true);
+
   /* ================= Dialogy (modální, s pastí na fokus) ================= */
   var open = [];
   function appRoot() { return document.getElementById('app'); }
@@ -106,6 +132,7 @@
           if (app) { app.inert = false; app.removeAttribute('aria-hidden'); }
           document.documentElement.classList.remove('has-dialog');
         }
+        swapped();
         if (o.returnFocus !== false && opener && opener.focus && document.contains(opener)) {
           try { opener.focus({ preventScroll: true }); } catch (e) { /* ignoruj */ }
         }
@@ -120,6 +147,7 @@
     if (app) { app.inert = true; app.setAttribute('aria-hidden', 'true'); }
     document.documentElement.classList.add('has-dialog');
     document.body.appendChild(overlay);
+    swapped();
     // výchozí fokus: první akce (u potvrzení bezpečné „Zrušit“); 'box' = celý dialog (čtečka přečte obsah)
     var target = o.initial === 'box' ? box : o.initial === 'last' ? acts[acts.length - 1] : (o.initial && o.initial.nodeType ? o.initial : (acts[0] || closeBtn));
     try { (target || box).focus({ preventScroll: true }); } catch (e) { box.focus(); }
@@ -313,7 +341,7 @@
         });
         slot.replaceChildren(api.el);
         enhanceTerms(api.el);
-        if (focus) api.focusFirst();
+        if (focus) { swapped(); api.focusFirst(); }
       }
       build(false);
       return card;
@@ -401,6 +429,7 @@
     icon: icon,
     plural: plural,
     textOf: textOf,
+    swapped: swapped,
     dialog: dialog,
     confirm: confirmDlg,
     closeAll: closeAll,

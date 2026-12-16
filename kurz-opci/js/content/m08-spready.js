@@ -163,20 +163,20 @@
     title: 'Vertikální spready',
     subtitle: 'Dvě opce, omezené riziko i zisk',
     minutes: 25,
-    intro: '<p>Koupená opce omezuje riziko, prodaná přináší prémii. Když je spojíš, vznikne spread – pozice, u které už při otevření víš, kolik nejvýš vyděláš a kolik nejvýš ztratíš. Projdeš čtyři základní vertikální spready, jejich vzorce i to, jak volba striků mění poměr rizika a šance. Ceny opcí počítá model pro XYZ za 100 $, IV 30 %, sazbu 4 % a 30 dní do expirace.</p>',
+    intro: '<p>Koupená opce omezuje riziko, prodaná přináší prémii – a když je spojíš, vznikne spread: pozice, u které už při otevření víš, kolik nejvýš vyděláš a kolik nejvýš ztratíš. Projdeš čtyři základní vertikální spready, jejich vzorce i to, jak volba striků mění poměr rizika a šance. Ceny opcí počítá model pro XYZ za 100 $, IV 30 %, sazbu 4 % a 30 dní do expirace.</p>',
     goals: [
       'Pochopíš, co je vertikální spread a proč omezuje riziko i zisk',
       'Rozlišíš debetní a kreditní spread a poznáš čtyři základní varianty',
       'Spočítáš max. zisk, max. ztrátu a bod zvratu každé z nich',
       'Posoudíš, jak šířka a vzdálenost striků mění riziko a šanci na zisk',
-      'Naučíš se spread zadat jedním příkazem a zvládnout přidělení krátké nohy'
+      'Naučíš se spread zadat jedním příkazem a zvládnout přidělení prodané nohy'
     ],
     steps: [
       /* ---------- 1 ---------- */
       {
         title: 'Co je vertikální spread',
         blocks: [
-          { type: 'text', html: '<p>Zatím jsi opce kupoval nebo prodával jednotlivě. Teď je začneš spojovat. <span class="term" data-term="vertikalni-spread">Vertikální spread (vertical spread)</span> vznikne, když jednu opci koupíš a druhou prodáš. Obě musí být <strong>stejného typu a se stejnou expirací</strong>, liší se jen strikem: buď dva cally, nebo dva puty.</p>' +
+          { type: 'text', html: '<p>Zatím jsi opce kupoval nebo prodával jednotlivě, teď je začneš spojovat. <span class="term" data-term="vertikalni-spread">Vertikální spread (vertical spread)</span> vznikne, když jednu opci koupíš a druhou prodáš. Obě musí být <strong>stejného typu a se stejnou expirací</strong>, liší se jen strikem: buď dva cally, nebo dva puty. Opcím ve spreadu se říká <strong>nohy</strong> (legs) – koupená a prodaná noha.</p>' +
             '<p>Proč „vertikální“? V <span class="term" data-term="opcni-retezec">opčním řetězci (option chain)</span> jsou striky seřazené pod sebou, takže obě opce leží ve stejném sloupci nad sebou. Jedna opce tu hlídá druhou: prodaná zlevní tu koupenou a koupená omezí riziko té prodané.</p>' },
           { type: 'text', html: '<p>Vezmi call 100 za ' + f.money(c100) + ' (30 dní). Když k němu prodáš call 110 za ' + f.money(c110) + ', zaplatíš jen ' + f.num(c100) + ' − ' + f.num(c110) + ' = <strong>' + f.money(dBC) + '</strong> za akcii. Takový spread zapíšeme 100/110. Porovnej ho se samotným callem:</p>' },
           { type: 'table', caption: 'Call 100 a spread 100/110 na XYZ za 100 $, 30 dní do expirace; peníze za kontrakt',
@@ -209,7 +209,7 @@
               { name: 'Jen call 100', legs: [lc100] }
             ],
             editable: ['strike', 'premium'], spot: 100, range: [85, 125], showStats: true },
-            caption: 'Přepínej mezi spreadem a samotným callem a porovnej max. zisk, max. ztrátu a bod zvratu. Pak zkus jiný prodaný strike: podle modelu stojí call 105 ' + f.money(c105) + ' a call 115 ' + f.money(c115) + '. Při změně striku přepiš i prémii.' }
+            caption: 'Přepínej mezi spreadem a samotným callem a porovnej max. zisk, max. ztrátu a bod zvratu. Pak zkus jiný prodaný strike: podle modelu má call 105 cenu ' + f.money(c105) + ' a call 115 cenu ' + f.money(c115) + ' za akcii. Při změně striku přepiš i prémii.' }
         ]
       },
       /* ---------- 3 ---------- */
@@ -237,7 +237,7 @@
           { type: 'text', html: '<p>Teď přijdou na řadu kreditní spready. <strong>Bull put spread</strong> vznikne, když prodáš put s vyšším strikem a koupíš put s nižším strikem. Prodaný put je dražší, takže při otevření dostaneš <strong>kredit</strong>. Je to vlastně prodaný put z lekce 7, ke kterému sis koupil pojistku.</p>' +
             '<p>Příklad: prodáš put 95 za ' + f.money(p95) + ' a koupíš put 90 za ' + f.money(p90) + '. Dostaneš ' + f.num(p95) + ' − ' + f.num(p90) + ' = <strong>' + f.money(cBUP) + '</strong>, tedy ' + usd(cBUP * 100) + ' za kontrakt.</p>' },
           { type: 'formula', html: 'Max. zisk = kredit × 100<br>Max. ztráta = (šířka − kredit) × 100<br>Bod zvratu = vyšší strike − kredit',
-            note: 'Kredit = prémie prodaného putu − prémie koupeného putu (za akcii). Pro 95/90: ' + usd(mpBUP) + ', (5 − ' + f.num(cBUP) + ') × 100 = ' + usd(mlBUP) + ', 95 − ' + f.num(cBUP) + ' = ' + px(beBUP) + '.' },
+            note: 'Kredit = prémie prodaného putu − prémie koupeného putu (za akcii). Pro 95/90: ' + f.num(cBUP) + ' × 100 = ' + usd(mpBUP) + ', (5 − ' + f.num(cBUP) + ') × 100 = ' + usd(mlBUP) + ', 95 − ' + f.num(cBUP) + ' = ' + px(beBUP) + '.' },
           { type: 'table', caption: 'Bull put 95/90 za kredit ' + f.money(cBUP) + ' a samotný prodaný put 95 za ' + f.money(p95) + ' při expiraci (zisk za kontrakt)',
             head: ['Cena XYZ', 'Spread 95/90', 'Put 95'], num: [0, 1, 2], rows: rowsBUP },
           { type: 'text', html: '<p>Pojistka tě stojí ' + usd(p90 * 100) + ' z prémie, ale max. ztráta klesne z ' + usd(nakedLoss95) + ' na ' + usd(mlBUP) + '. Broker ti na spread obvykle zablokuje právě tuto max. ztrátu jako <span class="term" data-term="margin">marži</span> – a ta tentokrát odpovídá skutečnému riziku, ne jen vzorci jako u nekrytého putu.</p>' +
@@ -251,7 +251,7 @@
             presets: [
               { name: 'Uplyne 15 dní', dS: 0, dDays: 15, dIV: 0 },
               { name: 'Hned pokles o 5 %', dS: -0.05, dDays: 0, dIV: 0 },
-              { name: 'Pokles o 8 % a IV +15 bodů', dS: -0.08, dDays: 1, dIV: 0.15 }
+              { name: 'Pokles o 8 % a IV +15 bodů', dS: -0.08, dDays: 0, dIV: 0.15 }
             ],
             showBreakdown: false },
             caption: 'Takhle se spread chová ještě před expirací. Když XYZ 15 dní stojí na místě, vyděláš asi ' + usd(sc15) + '. Rychlý pokles o 5 % tě hned stojí asi ' + usd(-scDrop) + ' a škodí ti i růst IV. Zkus další předvolby a vlastní kombinace.' }
@@ -268,7 +268,7 @@
             '<li>Bod zvratu = nižší strike + kredit = 105 + ' + f.num(cBEC) + ' = <strong>' + px(beBEC) + '</strong>.</li></ul>' +
             '<p>Podle modelu skončí XYZ pod 105 $ asi v ' + pc(pFullBEC) + ' případů a pod bodem zvratu asi v ' + pc(pBeBEC) + '.</p>' },
           { type: 'callout', variant: 'example', title: 'Skok přes noc podruhé', html: '<p>Vzpomeň si na převzetí za 130 $ z lekce 7. Nekrytý call 105 by tě stál ' + usd(gapNaked) + '. Bear call spread 105/110 ztratí jen ' + usd(gapSpread) + ' – a stejně tolik i při skoku na 200 $. Všechno nad 110 $ za tebe pokryje koupený call 110.</p>' },
-          { type: 'callout', variant: 'info', title: 'Typ opce neurčuje směr', html: '<p>Nenech se splést názvem: bull put spread sází na růst, i když se skládá z putů, a bear call spread na pokles, i když je z callů. Směr určuje, kterou opci prodáváš a kterou kupuješ.</p>' }
+          { type: 'callout', variant: 'info', title: 'Typ opce neurčuje směr', html: '<p>Nenech se splést názvem: bull put spread sází na růst nebo stagnaci, i když se skládá z putů, a bear call spread na pokles nebo stagnaci, i když je z callů. Směr určuje, kterou opci prodáváš a kterou kupuješ.</p>' }
         ]
       },
       /* ---------- 6 ---------- */
@@ -306,10 +306,10 @@
           { type: 'table', caption: 'Bull put spready na XYZ (100 $, 30 dní), částky za kontrakt',
             head: ['Spread', 'Kredit', 'Max. ztráta', 'Plný zisk'], num: [1, 2, 3], rows: rowsW,
             note: 'Plný zisk = šance podle modelu, že XYZ při expiraci skončí nad prodaným strikem.' },
-          { type: 'text', html: '<ul><li><strong>Blíž k ceně = víc peněz, menší šance.</strong> Spread 100/95 vynese ' + usd(widths[0].credit) + ', ale plný zisk má jen asi v polovině případů. Spread 90/85 vyhrává skoro vždy, jenže jedna ztráta ' + usd(w9085.loss) + ' smaže zisk z ' + wins + ' úspěšných obchodů.</li>' +
+          { type: 'text', html: '<ul><li><strong>Blíž k ceně = víc peněz, menší šance.</strong> Spread 100/95 vynese ' + usd(widths[0].credit) + ', ale plný zisk má jen asi v polovině případů. Spread 90/85 má plný zisk asi v ' + pc(w9085.p) + ' případů, jenže jedna ztráta ' + usd(w9085.loss) + ' smaže zisk z ' + wins + ' úspěšných obchodů.</li>' +
             '<li><strong>Širší = víc kreditu i rizika.</strong> Spread 95/85 místo 95/90 přidá ' + usd(addCredit) + ' kreditu, ale ' + usd(addLoss) + ' možné ztráty. Šance na plný zisk zůstane stejná, protože prodaný put je pořád 95.</li>' +
             '<li><strong>Kredit jako podíl šířky.</strong> Častým orientačním pravidlem je brát kredit aspoň ve výši třetiny šířky. Splňuje ho jen spread 100/95 (' + f.pct(widths[0].ratio, 1) + ' šířky), spread 95/90 má ' + f.pct(widths[1].ratio, 1) + ' a 90/85 jen ' + f.pct(widths[2].ratio, 1) + '. Vysoký podíl tedy jde ruku v ruce s nižší šancí na úspěch – kredit je prostě cena za riziko.</li></ul>' +
-            '<p>Šanci rychle odhadneš z <span class="term" data-term="delta">delty</span> prodané opce. Z lekce 5 víš, že delta zhruba odpovídá šanci, že opce skončí v penězích. Put 95 má deltu ' + f.num(dP95) + ', takže XYZ skončí pod 95 $ přibližně ve čtvrtině případů (model přesně: ' + pc(pBelow95) + ').</p>' },
+            '<p>Šanci rychle odhadneš z <span class="term" data-term="delta">delty</span> prodané opce. Z lekce 5 víš, že delta zhruba odpovídá šanci, že opce skončí v penězích – u putu ji ber bez znaménka minus. Put 95 má deltu ' + f.num(dP95) + ', takže XYZ skončí pod 95 $ přibližně ve čtvrtině případů (model přesně: ' + pc(pBelow95) + ').</p>' },
           { type: 'callout', variant: 'key', html: '<p>Podle modelu mají všechny tyto spready očekávaný výsledek zhruba nulový. Vysoká úspěšnost je vždy vykoupená velkou ztrátou v neúspěšných případech, a naopak. Rozhoduje, jestli uneseš nejhorší výsledek, ne jak často vyhráváš.</p>' }
         ]
       },
@@ -318,9 +318,9 @@
         title: 'Spready v praxi',
         blocks: [
           { type: 'text', html: '<p><strong>Zadávej spread jako jeden příkaz.</strong> Brokeři umožňují kombinovaný příkaz (combo), který obě nohy vyplní najednou, nebo vůbec. Zadáváš jen čistou cenu: <span class="term" data-term="limitni-prikaz">limitní příkaz</span> na debet, který jsi ochoten zaplatit, nebo na kredit, který chceš dostat. Rozumný začátek bývá kolem <span class="term" data-term="mid">střední ceny (mid)</span> spreadu.</p>' +
-            '<p>Proč ne po jedné noze? Chceš bull call 100/110. Koupíš call 100 za ' + f.money(c100) + ' a call 110 plánuješ prodat za chvíli, až bude dráž. Jenže XYZ mezitím klesne na 98 $ a call 110 stojí už jen ' + f.money(c110at98) + '. Spread tě vyjde na ' + f.money(dLeg) + ' místo ' + f.money(dBC) + ' a max. zisk klesne z ' + f.num(mpBC, 0) + ' na ' + usd(mpLeg) + '. Tomu se říká riziko skládání po nohách (legging risk).</p>' +
-            '<p><strong>Krátkou nohu ti mohou přidělit předčasně.</strong> Prodaná opce ve spreadu je pořád americká, takže platí totéž co v lekci 7: <span class="term" data-term="prideleni">přidělení</span> hrozí hlavně hluboko v penězích a u callů před <span class="term" data-term="ex-dividend">ex-dividendovým dnem</span>. Spread se tím ale nerozpadne – koupená noha dál chrání.</p>' },
-          { type: 'callout', variant: 'example', title: 'Přidělení u bear call spreadu', html: '<p>Máš bear call 105/110 za kredit ' + f.money(cBEC) + '. XYZ vyskočí na 116 $, zítra je ex-dividendový den a prodaný call 105 ti přidělí. Na účtu teď máš krátkou pozici ve 100 akciích za 105 $ a pořád koupený call 110. Ten ti dovolí akcie kdykoli koupit za 110 $, takže horší než max. ztráta ' + usd(mlBEC) + ' to nebude – jen k ní připočti dividendu, kterou jako krátký akcionář zaplatíš. Nejjednodušší je obojí uzavřít: akcie koupit zpět a call 110 prodat. Prodat ho je lepší než uplatnit, protože na trhu má ještě časovou hodnotu.</p>' },
+            '<p>Proč ne po jedné noze? Chceš bull call 100/110. Koupíš call 100 za ' + f.money(c100) + ' a call 110 plánuješ prodat za chvíli, až bude dráž.</p><p>Jenže XYZ mezitím klesne na 98 $ a call 110 stojí už jen ' + f.money(c110at98) + '. Spread tě vyjde na ' + f.money(dLeg) + ' místo ' + f.money(dBC) + ' a max. zisk klesne z ' + f.num(mpBC, 0) + ' na ' + usd(mpLeg) + '. Tomu se říká riziko skládání po nohách (legging risk).</p>' +
+            '<p><strong>Prodanou nohu ti mohou přidělit předčasně.</strong> Prodaná opce ve spreadu je pořád americká, takže platí totéž co v lekci 7: <span class="term" data-term="prideleni">přidělení</span> hrozí hlavně hluboko v penězích a u callů před <span class="term" data-term="ex-dividend">ex-dividendovým dnem</span>. Spread se tím ale nerozpadne – koupená noha dál chrání.</p>' },
+          { type: 'callout', variant: 'example', title: 'Přidělení u bear call spreadu', html: '<p>Máš bear call 105/110 za kredit ' + f.money(cBEC) + '. XYZ vyskočí na 116 $, zítra je ex-dividendový den a prodaný call 105 ti přidělí. Na účtu teď máš krátkou pozici ve 100 akciích za 105 $ a pořád koupený call 110.</p><p>Ten ti dovolí akcie kdykoli koupit za 110 $, takže horší než max. ztráta ' + usd(mlBEC) + ' to nebude – jen k ní připočti dividendu, kterou jako krátký akcionář zaplatíš. Nejjednodušší je obojí uzavřít: akcie koupit zpět a call 110 prodat. Prodat ho je lepší než uplatnit, protože na trhu má ještě časovou hodnotu.</p>' },
           { type: 'text', html: '<p>Když máš víc kontraktů, mohou ti přidělit jen část – třeba 2 z 5 prodaných opcí – a na účtu pak máš směs akcií a opcí, kterou je potřeba srovnat. A nezapomeň na poplatky: spread má dvě nohy, takže platíš za dvě opce při otevření a za další dvě při uzavření.</p>' +
             '<p><strong>Před expirací spread uzavři</strong>, hlavně když je cena mezi striky nebo blízko nich. Zkus si nejdřív odhadnout proč:</p>' },
           { type: 'check', question: { type: 'single', q: 'Máš bull put 95/90 a XYZ v den expirace skončí na 93 $. Co se stane, když spread neuzavřeš?',
@@ -328,7 +328,7 @@
             answer: 0,
             explain: 'Put 95 je v penězích, takže ho držitel uplatní a tobě ho přidělí. Put 90 je mimo peníze a propadne. Akciové opce se vypořádávají dodáním akcií, v hotovosti jen indexové.' } },
           { type: 'callout', variant: 'warn', title: 'Přes víkend bez pojistky', html: '<p>Po expiraci tak držíš 100 akcií koupených za 9 500 $ a pojistka v podobě putu 90 zmizela. Když XYZ v pondělí otevře na 88 $, ztráta je (88 − 95) × 100 + ' + f.num(cBUP * 100, 0) + ' = <strong>' + f.signedMoney(weekend, 0) + '</strong> – víc než max. ztráta spreadu ' + usd(mlBUP) + '. Kdybys spread před expirací uzavřel, ztratil bys asi ' + usd(close93) + '. A když cena skončí těsně u striku, přidá se <span class="term" data-term="pin-risk">riziko přišpendlení (pin risk)</span>: nevíš, jestli ti opci přidělí.</p>' },
-          { type: 'callout', variant: 'info', title: 'Indexové opce', html: '<p>Opce na indexy jako SPX jsou <span class="term" data-term="evropska-opce">evropské</span> a <span class="term" data-term="vyporadani">vypořádávají se</span> v hotovosti. Předčasné přidělení u nich nehrozí a při expiraci se jen vyrovná rozdíl v penězích, žádné akcie. Proto jsou u spreadů oblíbené. Víc v lekci 10.</p>' }
+          { type: 'callout', variant: 'info', title: 'Indexové opce', html: '<p>Opce na index S&amp;P 500 (SPX) jsou <span class="term" data-term="evropska-opce">evropské</span> a <span class="term" data-term="vyporadani">vypořádávají se</span> v hotovosti. Předčasné přidělení u nich nehrozí a při expiraci se jen vyrovná rozdíl v penězích, žádné akcie. I proto je řada obchodníků používá právě na spready. Víc v lekci 10.</p>' }
         ]
       }
     ],
@@ -450,7 +450,7 @@
           answer: 0,
           explain: 'Bull put spread je kreditní (prémii dostaneš hned) a vydělá, když XYZ zůstane nad 95 $. Bull call také sází na růst, ale je debetní; bear call je kreditní, ale sází na pokles nebo stagnaci.' },
         { id: 'q14', type: 'multi', q: 'Vyber všechna tvrzení, která platí pro kreditní vertikální spread.',
-          options: ['Při otevření peníze dostaneš', 'Max. zisk je přijatý kredit', 'Když se cena nehýbe a obě opce jsou mimo peníze, čas pracuje pro tebe', 'Max. ztráta je neomezená jako u nekrytého callu', 'Broker po tobě nechce žádné zajištění'],
+          options: ['Při otevření dostaneš peníze (čistý kredit)', 'Max. zisk je přijatý kredit (× 100 za kontrakt)', 'Když cena stojí a opce jsou mimo peníze, čas pracuje pro tebe', 'Max. ztráta je neomezená stejně jako u nekrytého callu', 'Broker po tobě kvůli omezenému riziku nechce žádné zajištění'],
           answers: [0, 1, 2],
           explain: 'Kreditní spread inkasuje prémii a vydělává, když opce ztrácejí hodnotu – proto mu pomáhá čas. Ztráta je ale omezená šířkou: max. ztráta = (šířka − kredit) × 100, a právě tuto částku ti broker obvykle zablokuje.' }
       ]

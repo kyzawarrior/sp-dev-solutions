@@ -154,7 +154,7 @@
             '<p>O uplatnění při expiraci se nemusíš starat ručně. Opci, která je v penězích aspoň o 0,01 $, OCC automaticky uplatní, pokud nedáš jiný pokyn. U callu to ale znamená nákup 100 akcií, který musíš zaplatit. Když na něj nemáš na účtu dost peněz, broker může pozici před expirací sám uzavřít.</p>' },
           { type: 'widget', name: 'expiry', config: { type: 'call', side: 'long', strike: 100, premium: 4.5, price: 110, lock: ['side'] },
             caption: 'Posouvej cenu XYZ v den expirace. Sleduj, kdy se opce uplatní, kdy propadne a od jaké ceny jsi v zisku. Přepni si i na put.' },
-          { type: 'callout', variant: 'key', html: '<p><strong>V penězích ještě neznamená v zisku.</strong> Call 100 koupený za 4,50 $ se při ceně 102 $ uplatní, ale vrátí jen 2 $ na akcii. Po odečtení prémie jsi ve ztrátě 2,50 $ na akcii, tedy 250 $ na kontrakt. Zisk začíná až nad 104,50 $ – této ceně se říká <span class="term" data-term="break-even">bod zvratu (break-even)</span>.</p>' }
+          { type: 'callout', variant: 'key', html: '<p><strong>V penězích ještě neznamená v zisku.</strong> Call 100 koupený za 4,50 $ se při ceně 102 $ uplatní, ale vrátí jen 2 $ na akcii. Po odečtení prémie jsi ve ztrátě 2,50 $ na akcii, tedy 250 $ na kontrakt. Zisk začíná až nad 104,50 $ – této ceně se říká <span class="term" data-term="break-even">bod zvratu (<span class="nowrap">break-even</span>)</span>.</p>' }
         ]
       },
       /* ---------- 7 ---------- */

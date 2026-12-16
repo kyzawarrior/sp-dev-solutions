@@ -137,6 +137,7 @@
     }
     function showEmpty() {
       main.replaceChildren(V.empty('Otázky se nepodařilo připravit', 'Zkus to prosím později.', [V.btn(cfg.backHref, 'Zpět', 'btn-primary')]));
+      K.ui.swapped();
     }
 
     function showIntro() {
@@ -178,6 +179,7 @@
         }
       });
       main.replaceChildren(h('div', { class: 'quiz' }, head, api.el));
+      K.ui.swapped();
       K.blocks.enhanceTerms(main);
       if (already) { api.check(); }
       if (focus) { toTop(); focusEl(api.heading); }
@@ -200,6 +202,7 @@
       var node = cfg.results(s, info, function again() { start(); });
       var review = reviewList(s);
       main.replaceChildren(h('div', { class: 'results' }, node, review));
+      K.ui.swapped();
       K.blocks.enhanceTerms(main);
       if (focus) { toTop(); focusEl(main.querySelector('[data-focus]') || main.querySelector('h1')); }
     }

@@ -66,6 +66,7 @@
     current = { name: name, r: r, screen: screen };
     var y = window.scrollY;
     root.replaceChildren(screen.el);
+    K.ui.swapped();
     K.blocks.enhanceTerms(screen.el);
     if (screen.mount) {
       try { screen.mount(); } catch (e) { console.error('[Kurz] připojení obrazovky selhalo', e); }

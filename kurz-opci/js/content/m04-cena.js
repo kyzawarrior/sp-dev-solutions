@@ -39,7 +39,7 @@
   /* Krok 1: cena = vnitřní + časová hodnota pro striky 90–110 (30 dní) */
   function split(type, strike) {
     var price = bs(type, strike, 30), intr = K.bs.intrinsic(type, S0, strike);
-    return f.num(price) + ' = ' + f.num(intr) + ' + ' + f.num(K.round(price - intr, 2));
+    return f.num(price) + ' = ' + f.short(intr) + ' + ' + f.num(K.round(price - intr, 2));
   }
   var rowsSplit = [90, 95, 100, 105, 110].map(function (k) {
     var row = [String(k), split('call', k), split('put', k)];
@@ -50,11 +50,11 @@
   var base = { c: bs('call', 100, 30), p: bs('put', 100, 30) };
   var divS = S0 - 1 * Math.exp(-R * 15 / 365);   // dividenda 1 $ vyplacená za 15 dní (cena akcie bez současné hodnoty dividendy)
   function factor(label, c, p) {
-    function cell(x, b) { return f.money(x) + (x > b ? ' (dražší)' : (x < b ? ' (levnější)' : '')); }
+    function cell(x, b) { return f.num(x) + (x > b ? ' (dražší)' : (x < b ? ' (levnější)' : '')); }
     return [label, cell(c, base.c), cell(p, base.p)];
   }
   var rowsFactors = [
-    ['Výchozí stav', f.money(base.c), f.money(base.p)],
+    ['Výchozí stav', f.num(base.c), f.num(base.p)],
     factor('XYZ vzroste na 105 $', bs('call', 100, 30, { S: 105 }), bs('put', 100, 30, { S: 105 })),
     factor('Strike 105 místo 100', bs('call', 105, 30), bs('put', 105, 30)),
     factor('60 dní místo 30', bs('call', 100, 60), bs('put', 100, 60)),
@@ -69,8 +69,8 @@
   var rowsDecay = [
     decay('z 90 na 60 dní', K.round(c90 - c60, 2), 30),
     decay('z 60 na 30 dní', K.round(c60 - c30, 2), 30),
-    decay('posledních 30 dní', c30, 30),
-    decay('z toho posledních 7 dní', c7, 7)
+    decay('posledních 30' + NB + 'dní', c30, 30),
+    decay('z toho posledních 7' + NB + 'dní', c7, 7)
   ];
 
   /* Krok 5: cena podle IV */
@@ -84,7 +84,7 @@
   var call110 = P.bsLeg('call', 'long', 110, o30);   // 0,66 $
   function outcome(leg, S) {
     var x = P.pnlAtExpiry([leg], S), cost = leg.premium * 100;
-    return pl(x) + ' (' + f.signed(x / cost * 100, 0) + NB + '%)';
+    return pl(x) + '<br><small>' + f.signed(x / cost * 100, 0) + NB + '%</small>';
   }
   var rowsCheap = [100, 105, 110, 115, 120].map(function (S) {
     return [S + ' $', outcome(call100, S), outcome(call110, S)];
@@ -97,7 +97,7 @@
     title: 'Z čeho se skládá cena opce',
     subtitle: 'Vnitřní a časová hodnota, čas, volatilita a model',
     minutes: 25,
-    intro: '<p>Proč stojí jeden call 3,59 $ a jiný jen 0,66 $? Rozložíš cenu opce na části, uvidíš, co s ní hýbe, a pochopíš, jak ji počítá model. Čísla platí pro XYZ za 100 $, IV 30 % a sazbu 4 %; ceny jsou za akcii, pokud není uvedeno jinak.</p>',
+    intro: '<p>Proč stojí jeden call 3,59 $ a jiný jen 0,66 $? Rozložíš cenu opce na části, uvidíš, co s ní hýbe, a pochopíš, jak ji počítá model. Čísla platí pro XYZ za 100 $, volatilitu (IV) 30 % a sazbu 4 %; ceny jsou za akcii, pokud není uvedeno jinak.</p>',
     goals: [
       'Rozložíš cenu opce na vnitřní a časovou hodnotu',
       'Poznáš šest faktorů, které hýbou cenou callu a putu',
@@ -110,12 +110,12 @@
       {
         title: 'Vnitřní a časová hodnota',
         blocks: [
-          { type: 'text', html: '<p>Cenu každé opce můžeš rozložit na dvě části. <span class="term" data-term="vnitrni-hodnota">Vnitřní hodnota</span> je to, co by opce vynesla, kdybys ji uplatnil hned: u callu max(S − K; 0), u putu max(K − S; 0). Všechno, co platíš navíc, je <span class="term" data-term="casova-hodnota">časová hodnota</span> – cena za šanci, že se do expirace ještě něco stane.</p>' },
+          { type: 'text', html: '<p>Cenu každé opce můžeš rozložit na dvě části. <span class="term" data-term="vnitrni-hodnota">Vnitřní hodnota</span> je to, co by opce vynesla, kdybys ji uplatnil hned: u callu <span class="nowrap">max(S − K; 0)</span>, u putu <span class="nowrap">max(K − S; 0)</span>. Všechno, co platíš navíc, je <span class="term" data-term="casova-hodnota">časová hodnota</span> – cena za šanci, že se do expirace ještě něco stane.</p>' },
           { type: 'formula', html: 'Prémie = vnitřní hodnota + časová hodnota' },
           { type: 'callout', variant: 'example', html: '<p>XYZ stojí 100 $. Call se strikem 95 $ a expirací za 30 dní stojí 6,65 $. Vnitřní hodnota je 100 − 95 = 5,00 $, časová hodnota je zbytek: 6,65 − 5,00 = <strong>1,65 $</strong>. Za kontrakt tedy platíš 665 $, z toho 165 $ za čas.</p>' },
           { type: 'text', html: '<p>Opce <span class="term" data-term="atm">na penězích</span> a <span class="term" data-term="otm">mimo peníze</span> žádnou vnitřní hodnotu nemají, takže celá jejich cena je časová hodnota. Call 110 za 0,66 $ je čistá sázka na to, že XYZ do 30 dní vyroste nad 110 $. V okamžiku expirace časová hodnota zmizí úplně a cena opce se rovná přesně její vnitřní hodnotě – u opce mimo peníze tedy nule.</p>' },
           { type: 'table', caption: 'XYZ za 100 $, 30 dní do expirace: cena = vnitřní + časová hodnota (v $ za akcii)', head: ['Strike', 'Call', 'Put'], num: [0, 1, 2], rows: rowsSplit,
-            note: 'Časová hodnota je největší u strike 100, tedy na penězích. Směrem do peněz i mimo peníze klesá.' },
+            note: 'Časová hodnota je největší u striku 100, tedy na penězích. Směrem do peněz i mimo peníze klesá.' },
           { type: 'check', question: { type: 'num', q: 'XYZ klesla na 96 $. Put 100 s expirací za 30 dní teď stojí 5,51 $. Kolik z jeho ceny tvoří časová hodnota? (v $ za akcii)', answer: 1.51, tol: 0.01, unit: '$',
             explain: 'Vnitřní hodnota putu = 100 − 96 = 4,00 $. Časová hodnota = 5,51 − 4,00 = 1,51 $. Pozor na směr: u putu se počítá strike minus cena akcie.' } }
         ]
@@ -132,7 +132,7 @@
             '<p>Posuň cenu na 80 $. Opce je hluboko mimo peníze. Kolik teď stojí?</p>',
             '<p>Najdi cenu akcie, při které je časová hodnota největší.</p>'
           ] },
-          { type: 'reveal', label: 'Ukaž, co jsi měl vidět', html: '<p>Při 120 $ stojí call 25,32 $: 25,00 $ je vnitřní hodnota a jen 0,32 $ časová. Hluboko v penězích se opce chová skoro jako akcie. Zbylých pár centů je mimochodem hlavně úrok – kupující callu platí za akcie až při uplatnění.</p>' +
+          { type: 'reveal', label: 'Ukaž, co jsi měl vidět', html: '<p>Při 120 $ stojí call 25,32 $: 25,00 $ je vnitřní hodnota a jen 0,32 $ časová. Hluboko v penězích se opce chová skoro jako akcie. Těch 32 centů je mimochodem hlavně úrok (0,31 $) – kupující callu platí za akcie až při uplatnění.</p>' +
             '<p>Při 80 $ stojí call jen 0,07 $. Celá cena je časová hodnota, ale je malá, protože šance, že se XYZ do měsíce vrátí nad 95 $, je mizivá.</p>' +
             '<p>Nejvíc časové hodnoty má opce na penězích: při ceně XYZ 95 $ je to 3,41 $.</p>' },
           { type: 'text', html: '<p>Proč právě na penězích? Tam je výsledek nejistější: i malý pohyb rozhoduje, jestli opce skončí v penězích, nebo propadne. Hluboko v penězích je skoro jisté, že opce hodnotu mít bude, hluboko mimo peníze zase, že ji mít nebude. A za téměř jistý výsledek se nic navíc neplatí.</p>' }
@@ -142,13 +142,13 @@
         title: 'Šest faktorů ceny',
         blocks: [
           { type: 'text', html: '<p>Cenu opce určuje šest vstupů. Strike a expiraci dává kontrakt, zbylé čtyři přináší trh: cenu akcie, volatilitu, úrokovou sazbu a dividendy. Tabulka ukazuje, co se stane s callem a putem 100, když změníš vždy jen jeden z nich.</p>' },
-          { type: 'table', caption: 'XYZ za 100 $, strike 100, 30 dní, IV 30 %, sazba 4 % (cena za akcii)', head: ['Co se změní', 'Call 100', 'Put 100'], num: [1, 2], rows: rowsFactors,
+          { type: 'table', caption: 'XYZ za 100 $, strike 100, 30 dní, IV 30 %, sazba 4 % (cena v $ za akcii)', head: ['Co se změní', 'Call 100', 'Put 100'], num: [1, 2], rows: rowsFactors,
             note: 'Dividenda: XYZ vyplatí 1 $ na akcii zhruba v polovině doby do expirace.' },
           { type: 'text', html: '<ul>' +
             '<li><strong>Cena akcie:</strong> call je právo koupit, takže s dražší akcií roste. Put je právo prodat a s dražší akcií ztrácí.</li>' +
             '<li><strong>Strike:</strong> právo koupit levněji má větší hodnotu, proto je call s nižším strikem dražší. U putu je cennější právo prodat dráž, tedy vyšší strike.</li>' +
             '<li><strong>Čas:</strong> víc času znamená víc příležitostí k velkému pohybu. Opce s delší expirací je dražší – u callu i putu.</li>' +
-            '<li><strong>Volatilita:</strong> čím víc akcie kolísá, tím větší je šance na velký pohyb. Ztráta kupujícího je přitom omezená prémií, takže rozkmit zdražuje obě opce.</li>' +
+            '<li><strong>Volatilita (IV):</strong> čím víc akcie kolísá, tím větší je šance na velký pohyb. Ztráta kupujícího je přitom omezená prémií, takže rozkmit zdražuje obě opce.</li>' +
             '<li><strong>Úroková sazba:</strong> s callem platíš strike až později a peníze ti mezitím vydělávají úrok, call proto mírně zdraží. U putu dostaneš peníze za prodej až později, takže mírně zlevní.</li>' +
             '<li><strong>Dividendy:</strong> v <span class="term" data-term="ex-dividend">ex-dividendový den</span> akcie zlevní zhruba o dividendu, kterou držitel opce nedostane. Call proto zlevní, put zdraží.</li>' +
             '</ul>' },
@@ -174,7 +174,7 @@
       {
         title: 'Volatilita zdražuje opce',
         blocks: [
-          { type: 'text', html: '<p><span class="term" data-term="volatilita">Volatilita</span> říká, jak divoce cena akcie kolísá. Pro cenu opce je důležitá ta, kterou trh čeká do budoucna – <span class="term" data-term="iv">implikovaná volatilita (IV)</span>. IV 30 % zhruba znamená, že trh počítá s ročním kolísáním ceny kolem ±30 %. Podrobně ji rozebereme v lekci 6, teď nás zajímá jen její vliv na cenu opce.</p>' },
+          { type: 'text', html: '<p><span class="term" data-term="volatilita">Volatilita</span> říká, jak divoce cena akcie kolísá. Pro cenu opce je důležitá ta, kterou trh čeká do budoucna – <span class="term" data-term="iv">implikovaná volatilita (IV)</span>. IV 30 % zjednodušeně znamená, že trh čeká typický pohyb ceny akcie za rok zhruba o ±30 %. Podrobně ji rozebereme v lekci 6, teď nás zajímá jen její vliv na cenu opce.</p>' },
           { type: 'callout', variant: 'example', title: 'Myšlenkový pokus', html: '<p>Dvě akcie stojí 100 $. Klidná za měsíc skončí buď na 90 $, nebo na 110 $, divoká buď na 80 $, nebo na 120 $ – obě možnosti mají pravděpodobnost 50 %. Průměrná cena je u obou stejná, 100 $.</p>' +
             '<p>Call 100 na klidnou akcii vyplatí v průměru 0,5 × 10 = 5 $, na divokou 0,5 × 20 = 10 $. U putu 100 vyjde totéž. Opce z velkého pohybu ve svůj prospěch vydělá hodně, a když se akcie pohne opačně, ztratí jen to, co stála.</p>' },
           { type: 'table', caption: 'Call a put 100, XYZ za 100 $, 30 dní: cena za akcii podle IV', head: ['IV', 'Call 100', 'Put 100'], num: [0, 1, 2], rows: rowsIV },
@@ -205,15 +205,15 @@
         title: 'Parita put–call',
         blocks: [
           { type: 'text', html: '<p>Ceny callu a putu se stejným strikem a expirací na sobě nejsou nezávislé. Svazuje je jednoduchý vztah – <span class="term" data-term="parita">parita put–call</span>. V přesné podobě platí pro evropské opce na akcie bez dividend.</p>' },
-          { type: 'formula', html: 'C − P = S − K · e<sup>−r·T</sup>', note: 'C = cena callu, P = cena putu (stejný strike K i expirace), S = cena akcie, K · e<sup>−r·T</sup> = dnešní hodnota strike, který zaplatíš až při expiraci' },
-          { type: 'callout', variant: 'example', title: 'Ověř si to na číslech', html: '<p>Call 100 (30 dní) stojí 3,59 $, put 100 stojí 3,26 $. Levá strana: 3,59 − 3,26 = 0,33 $. Pravá strana: 100 − 100 · e<sup>−0,04 · 30/365</sup> = 100 − 99,67 = 0,33 $. Sedí to.</p>' },
-          { type: 'text', html: '<p>Odkud parita pochází? Kup call 100 a prodej put 100 se stejnou expirací. Při expiraci akcie za 100 $ koupíš tak jako tak: nad 100 $ uplatníš call, pod 100 $ ti přidělí put. Dvojice se tedy chová jako akcie, kterou zaplatíš až při expiraci – říká se jí <strong>syntetická akcie</strong>. Rozdíl C − P proto musí odpovídat ceně akcie minus dnešní hodnota strike.</p>' +
+          { type: 'formula', html: 'C − P = S − K · e<sup>−r·T</sup>', note: 'C = cena callu, P = cena putu (stejný strike K i expirace), S = cena akcie, K · e<sup>−r·T</sup> = dnešní hodnota striku, který zaplatíš až při expiraci' },
+          { type: 'callout', variant: 'example', title: 'Ověř si to na číslech', html: '<p>Call 100 (30 dní) stojí 3,59 $, put 100 stojí 3,26 $. Levá strana: 3,59 − 3,26 = 0,33 $. Pravá strana: 100 − <span class="nowrap">100 · e<sup>−0,04 · 30/365</sup></span> = 100 − 99,67 = 0,33 $. Sedí to.</p>' },
+          { type: 'text', html: '<p>Odkud parita pochází? Kup call 100 a prodej put 100 se stejnou expirací. Při expiraci akcie za 100 $ koupíš tak jako tak: nad 100 $ uplatníš call, pod 100 $ ti přidělí put. Dvojice se tedy chová jako akcie, kterou zaplatíš až při expiraci – říká se jí <strong>syntetická akcie</strong>. Rozdíl C − P proto musí odpovídat ceně akcie minus dnešní hodnota striku.</p>' +
             '<p>Kdyby se ceny od parity odchýlily, obchodníci by levnější stranu koupili, dražší prodali a inkasovali zisk bez rizika. Tomu se říká <strong>arbitráž</strong>. Tvůrci trhu to dělají automaticky a ve velkém, takže odchylky zmizí dřív, než si jich všimneš.</p>' },
           { type: 'reveal', label: 'Ukaž příklad arbitráže', html: '<p>Představ si, že by put 100 stál jen 3,00 $ místo 3,26 $. Koupíš akcii za 100 $, koupíš put za 3,00 $ a prodáš call za 3,59 $. Zaplatíš 99,41 $.</p>' +
             '<p>Při expiraci akcii prodáš přesně za 100 $: pod 100 $ uplatníš put, nad 100 $ ti přidělí call. Kdyby sis 99,41 $ na 30 dní půjčil za 4 %, vrátíš 99,74 $. Bez jakéhokoli rizika ti zbude 0,26 $ na akcii, tedy 26 $ na kontrakt.</p>' },
           { type: 'text', html: '<p>Parita má i praktické důsledky:</p><ul>' +
-            '<li>Call na penězích stojí o něco víc než put na penězích (u akcie bez dividend). Rozdíl je úrok ze strike – u XYZ 0,33 $ na 30 dní.</li>' +
-            '<li>Akcie + koupený put mají stejný výplatní diagram jako koupený call + hotovost ve výši strike. Proto ochranný put z minulé lekce vypadal jako call.</li>' +
+            '<li>Call na penězích stojí o něco víc než put na penězích (u akcie bez dividend). Rozdíl je úrok ze striku – u XYZ 0,33 $ na 30 dní.</li>' +
+            '<li>Akcie + koupený put mají stejný výplatní diagram jako koupený call + hotovost ve výši striku. Proto ochranný put z minulé lekce vypadal jako call.</li>' +
             '<li>Když znáš cenu callu, umíš dopočítat cenu putu se stejným strikem a expirací, a naopak.</li>' +
             '</ul><p>U akcií s dividendou se od S odečte ještě dnešní hodnota dividend a u amerických opcí platí parita jen přibližně. Myšlenka zůstává stejná.</p>' }
         ]
@@ -221,9 +221,9 @@
       {
         title: 'Levná ≠ výhodná',
         blocks: [
-          { type: 'text', html: '<p>Začátečníky často lákají opce za pár centů. Call 110 na XYZ stojí 0,66 $, tedy 66 $ za kontrakt, zatímco call 100 stojí 3,59 $. Za cenu jednoho callu 100 koupíš víc než pět callů 110. Vypadá to výhodně, jenže cena odráží, jak pravděpodobné je, že se opce vyplatí.</p>' +
+          { type: 'text', html: '<p>Začátečníky často lákají levné opce. Call 110 na XYZ stojí 0,66 $, tedy 66 $ za kontrakt, zatímco call 100 stojí 3,59 $. Za cenu jednoho callu 100 koupíš víc než pět callů 110. Vypadá to výhodně, jenže cena odráží, jak pravděpodobné je, že se opce vyplatí.</p>' +
             '<p>Aby call 110 při expiraci vydělal, musí XYZ do 30 dní vyrůst nad 110,66 $, tedy o víc než 10 %. <span class="term" data-term="ocekavany-pohyb">Očekávaný pohyb</span> XYZ za 30 dní je přitom při IV 30 % zhruba ±8,60 $ (jak se počítá, uvidíš v lekci 6). Callu 100 stačí růst nad 103,59 $. Podle modelu skončí call 110 v zisku zhruba ve 12 % případů, call 100 asi ve 34 %.</p>' },
-          { type: 'table', caption: 'Zisk nebo ztráta na kontrakt při expiraci (v závorce výnos z vložené prémie)', head: ['XYZ při expiraci', 'Call 100 za ' + f.money(call100.premium), 'Call 110 za ' + f.money(call110.premium)], num: [0, 1, 2], rows: rowsCheap },
+          { type: 'table', caption: 'Zisk nebo ztráta na kontrakt při expiraci (pod částkou výnos z vložené prémie)', head: ['XYZ při<br>expiraci', 'Call 100<br>za ' + f.money(call100.premium), 'Call 110<br>za ' + f.money(call110.premium)], num: [0, 1, 2], rows: rowsCheap },
           { type: 'text', html: '<p>Levná opce mimo peníze se chová jako los: většinou propadne celá, výjimečně vydělá mnohonásobek. Opce na penězích vydělává častěji, ale méně. Ani jedna není automaticky „lepší“ – model obě oceňuje tak, aby si cena a šance odpovídaly.</p>' },
           { type: 'callout', variant: 'key', html: '<p>Levná ≠ výhodná. Nízká cena opce jen odráží nízkou pravděpodobnost výplaty. Jestli je opce levná, nebo drahá, neurčuje její cena v dolarech, ale srovnání s tím, jak velký pohyb akcie je reálný. To měří implikovaná volatilita – k ní se vrátíme v lekci 6.</p>' }
         ]
@@ -252,7 +252,7 @@
           return { type: 'num',
             q: 'Akcie stojí ' + K.fmt.short(s) + nbsp + '$. ' + (isCall ? 'Call' : 'Put') + ' se strikem ' + K.fmt.short(k) + nbsp + '$ stojí ' + K.fmt.money(price) + '. Kolik z jeho ceny tvoří časová hodnota? (v $ za akcii)',
             answer: K.round(tv, 2), tol: 0.01, unit: '$',
-            explain: 'Vnitřní hodnota ' + (isCall ? 'callu = max(S − K; 0)' : 'putu = max(K − S; 0)') + ' = max(' + K.fmt.short(a) + ' − ' + K.fmt.short(b) + '; 0) = ' + K.fmt.money(intr) +
+            explain: 'Vnitřní hodnota ' + (isCall ? 'callu = <span class="nowrap">max(S − K; 0)</span>' : 'putu = <span class="nowrap">max(K − S; 0)</span>') + ' = <span class="nowrap">max(' + K.fmt.short(a) + ' − ' + K.fmt.short(b) + '; 0)</span> = ' + K.fmt.money(intr) +
               '. Časová hodnota = cena − vnitřní hodnota = ' + K.fmt.num(price) + ' − ' + K.fmt.num(intr) + ' = ' + K.fmt.money(tv) + '.' +
               (intr === 0 ? ' Opce není v penězích, takže celá její cena je časová hodnota.' : '') };
         } },
@@ -263,9 +263,9 @@
           var pv = K.round(k * Math.exp(-0.04 * days / 365), 2);
           var p = K.round(c - 100 + pv, 2);
           return { type: 'num',
-            q: 'XYZ stojí 100' + nbsp + '$. Call se strikem ' + k + nbsp + '$ a expirací za ' + days + ' dní stojí ' + K.fmt.money(c) + '. Dnešní hodnota strike (K · e^(−r·T)) je ' + K.fmt.money(pv) + '. Kolik má podle parity put–call stát put ' + k + ' se stejnou expirací? (v $ za akcii, na 2 desetinná místa)',
+            q: 'XYZ stojí 100' + nbsp + '$. Call se strikem ' + k + nbsp + '$ a expirací za ' + days + ' dní stojí ' + K.fmt.money(c) + '. Dnešní hodnota striku (<span class="nowrap">K · e<sup>−r·T</sup></span>) je ' + K.fmt.money(pv) + '. Kolik má podle parity put–call stát put ' + k + ' se stejnou expirací? (v $ za akcii, na 2 desetinná místa)',
             answer: p, tol: 0.01, unit: '$',
-            explain: 'Z parity C − P = S − K · e^(−r·T) plyne P = C − S + K · e^(−r·T) = ' + K.fmt.num(c) + ' − 100 + ' + K.fmt.num(pv) + ' = ' + K.fmt.money(p) + '.' };
+            explain: 'Z parity C − P = S − <span class="nowrap">K · e<sup>−r·T</sup></span> plyne P = C − S + <span class="nowrap">K · e<sup>−r·T</sup></span> = ' + K.fmt.num(c) + ' − 100 + ' + K.fmt.num(pv) + ' = ' + K.fmt.money(p) + '.' };
         } },
         { id: 'q3', type: 'gen', gen: function (rnd, K) {
           var nbsp = ' ';
@@ -275,8 +275,8 @@
           var be = K.round(k + prem, 2), pct = K.round((be - s) / s * 100, 2);
           return { type: 'num',
             q: 'Akcie stojí ' + K.fmt.short(s) + nbsp + '$. Call se strikem ' + K.fmt.short(k) + nbsp + '$ a expirací za ' + days + ' dní stojí ' + K.fmt.money(prem) + '. O kolik procent musí akcie do expirace vyrůst, abys byl v bodě zvratu? (v %, na 2 desetinná místa)',
-            answer: pct, tol: 0.02, unit: '%',
-            explain: 'Bod zvratu = strike + prémie = ' + K.fmt.short(k) + ' + ' + K.fmt.num(prem) + ' = ' + K.fmt.money(be) + '. Potřebný růst = (' + K.fmt.num(be) + ' − ' + K.fmt.short(s) + ') / ' + K.fmt.short(s) + ' = ' + K.fmt.num(pct) + nbsp + '%.' };
+            answer: pct, tol: 0.01, unit: '%',
+            explain: 'Bod zvratu = strike + prémie = ' + K.fmt.short(k) + ' + ' + K.fmt.num(prem) + ' = ' + K.fmt.money(be) + '. Potřebný růst = (' + K.fmt.num(be) + ' − ' + K.fmt.short(s) + ') / ' + K.fmt.short(s) + ' × 100 = ' + K.fmt.num(pct) + nbsp + '%.' };
         } },
         { id: 'q4', type: 'gen', gen: function (rnd, K) {
           var F = [
@@ -305,7 +305,7 @@
         { id: 'q11', type: 'single', q: 'Které tvrzení o Black–Scholesově modelu je pravdivé?', options: ['Počítá se stálou volatilitou, která ve skutečnosti kolísá', 'Předpovídá, kterým směrem se cena akcie pohne', 'Platí přesně i pro americké opce na akcie s dividendou', 'Cena opce v něm závisí na očekávaném růstu akcie'], answer: 0,
           explain: 'Model předpokládá stálou volatilitu a plynulý pohyb ceny, což ve skutečnosti platí jen přibližně. Směr nepředpovídá a očekávaný růst akcie v něm vůbec nefiguruje.' },
         { id: 'q12', type: 'single', q: 'XYZ stojí přesně 100 $, firma nevyplácí dividendy a úrokové sazby jsou kladné. Co podle parity put–call platí pro call 100 a put 100 se stejnou expirací?', options: ['Call je o něco dražší než put', 'Put je o něco dražší než call', 'Oba stojí přesně stejně', 'Který je dražší, určuje volatilita'], answer: 0,
-          explain: 'C − P = S − K · e^(−r·T). Když S = K, je pravá strana kladná – je to úrok ze strike, při 30 dnech a sazbě 4 % 0,33 $. Volatilita zdražuje call i put stejně, takže na rozdílu nic nemění.' },
+          explain: 'C − P = S − <span class="nowrap">K · e<sup>−r·T</sup></span>. Když S = K, je pravá strana kladná – je to úrok ze striku (při 30 dnech a sazbě 4 % činí 0,33 $). Volatilita zdražuje call i put stejně, takže na rozdílu nic nemění.' },
         { id: 'q13', type: 'tf', q: 'V okamžiku expirace je časová hodnota každé opce nulová.', answer: true,
           explain: 'Při expiraci už nezbývá čas na další pohyb, takže cena opce se rovná její vnitřní hodnotě. Opce mimo peníze propadá bez hodnoty.' },
         { id: 'q14', type: 'tf', q: 'Levnější opce na stejnou akcii je vždy výhodnější koupě než dražší.', answer: false,

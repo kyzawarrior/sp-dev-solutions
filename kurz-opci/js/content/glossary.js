@@ -94,7 +94,7 @@
     { id: 'iv', term: 'Implikovaná volatilita (IV)', en: 'implied volatility', module: 'volatilita',
       def: '<p>Volatilita „schovaná“ v tržní ceně opce: hodnota, kterou je třeba dosadit do modelu (např. Black–Scholes), aby vyšla cena, za kterou se opce obchoduje. Vyjadřuje, jak velké pohyby trh čeká; vyšší IV = dražší opce.</p>' },
     { id: 'iv-rank', term: 'IV rank (IVR)', en: 'IV rank', module: 'volatilita',
-      def: '<p>Kde leží dnešní IV v rozpětí za poslední rok: IVR = (IV − roční minimum) / (roční maximum − roční minimum) × 100. IVR 80 % znamená, že dnešní IV leží v horní pětině ročního rozpětí. Nezaměňuj ho s IV percentilem, který udává podíl dní za poslední rok, kdy byla IV níž než dnes.</p>' },
+      def: '<p>Kde leží dnešní IV v rozpětí za poslední rok: IVR = (IV − roční minimum) / (roční maximum − roční minimum) × 100. IVR 80 % znamená, že dnešní IV leží ve čtyřech pětinách ročního rozpětí, tedy blízko ročního maxima. Nezaměňuj ho s IV percentilem, který udává podíl dní za poslední rok, kdy byla IV níž než dnes.</p>' },
     { id: 'iv-crush', term: 'Propad IV (IV crush)', en: 'IV crush', module: 'volatilita',
       def: '<p>Prudký pokles implikované volatility po události, na kterou trh čekal – typicky po zveřejnění výsledků hospodaření. Opce pak zlevní, i když se cena podkladu pohnula správným směrem.</p>' },
     { id: 'ocekavany-pohyb', term: 'Očekávaný pohyb (expected move)', en: 'expected move', module: 'volatilita',
