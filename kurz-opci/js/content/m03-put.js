@@ -12,15 +12,18 @@
   var NB = ' ';
 
   /* Pevné mezery, aby se na úzkém displeji nerozdělilo, co patří k sobě: čísla („9 320 $“, „15 %“),
-     jednopísmenné předložky a spojky („v penězích“, „a ty“) a pomlčka, která nemá začínat řádek.
+     jednopísmenné předložky a spojky („v penězích“, „a ty“), pomlčka, která nemá začínat řádek, a „× 100“.
      Jednopísmenné slovo se váže jen před slovem, číslem nebo HTML značkou, ne ve vzorcích („S − K“, „K · e“).
      Druhý průchod zachytí dvě taková slova za sebou („a v penězích“); bez lookbehindu kvůli iOS 16. */
   var ONE = /(^|[\s(„>])([ksvzouaiKSVZOUAI]) (?=[0-9A-Za-zÀ-ž„($±]|<[a-z])/g;
   function nb(x) {
     if (typeof x === 'string') {
       return x.replace(/(\d) (?=\d{3}(?!\d))/g, '$1' + NB).replace(/(\d) (?=[$%])/g, '$1' + NB)
-        .replace(ONE, '$1$2' + NB).replace(ONE, '$1$2' + NB).replace(/ – /g, NB + '– ');
+        .replace(ONE, '$1$2' + NB).replace(ONE, '$1$2' + NB).replace(/ – /g, NB + '– ')
+        .replace(/ × (?=\d)/g, ' ×' + NB);
     }
+    /* Generované otázky (gen) projdou stejnou úpravou až po vygenerování. */
+    if (typeof x === 'function') return function () { return nb(x.apply(this, arguments)); };
     if (Array.isArray(x)) return x.map(nb);
     if (x && typeof x === 'object') {
       var o = {};
@@ -146,7 +149,7 @@
         title: 'Put jako pojištění (protective put)',
         blocks: [
           { type: 'text', html: '<p>Teď druhé využití putu. Vlastníš 100 akcií XYZ koupených za 100 $ a bojíš se propadu, ale prodávat je nechceš. Koupíš k nim put 95 za 1,80 $. Této kombinaci se říká <span class="term" data-term="protective-put">ochranný put (protective put)</span>.</p>' +
-            '<p>Ať XYZ spadne kamkoli, do expirace můžeš akcie prodat za 95 $. Dokud put platí, mají pro tebe tvých 100 akcií hodnotu aspoň 9 500 $ – to je tvoje <strong>podlaha</strong>. Nejvyšší možná ztráta je pokles ke striku plus zaplacená prémie: (100 − 95 + 1,80) × 100 = <strong>680 $</strong>. Bez putu by tě pád na 70 $ stál 3 000 $, s putem jen 680 $.</p>' +
+            '<p>Ať XYZ spadne kamkoli, do expirace můžeš akcie prodat za 95 $. Dokud put platí, má pro tebe tvých 100 akcií hodnotu aspoň 9 500 $ – to je tvoje <strong>podlaha</strong>. Nejvyšší možná ztráta je pokles ke striku plus zaplacená prémie: (100 − 95 + 1,80) × 100 = <strong>680 $</strong>. Bez putu by tě pád na 70 $ stál 3 000 $, s putem jen 680 $.</p>' +
             '<p>Nahoru zůstává cesta otevřená. Když XYZ vyroste na 120 $, vyděláš na akciích 2 000 $, odečteš 180 $ za pojistku a zbude ti 1 820 $. Bod zvratu celé pozice je 100 + 1,80 = 101,80 $.</p>' },
           { type: 'callout', variant: 'example', title: 'Jako pojištění auta', html: '<p>Prémie je pojistné. Vzdálenost od nákupní ceny ke striku (100 − 95 = 5 $ na akcii) je spoluúčast – tu neseš sám. Vyšší strike znamená menší spoluúčast, ale dražší pojistné.</p>' },
           { type: 'table', caption: 'Tři pojistky pro 100 akcií XYZ koupených za 100 $ (expirace za 6 týdnů)', head: ['Ochranný put', 'Pojistné za kontrakt', 'Spoluúčast na akcii', 'Max. ztráta pozice', 'Bod zvratu'], num: [1, 2, 3, 4], stack: true, rows: rowsProtect },

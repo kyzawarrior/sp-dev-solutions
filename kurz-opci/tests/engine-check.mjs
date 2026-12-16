@@ -620,6 +620,119 @@ async function hotTests() {
   await close(t);
 }
 
+/* ================= 8b. Regrese z QA na telefonu ================= */
+/** Nadpisy v #app v pořadí dokumentu: první je h1 a žádná úroveň se nepřeskočí (h2 → h4). */
+async function headingOutline(page) {
+  return page.evaluate(() => {
+    const hs = [...document.querySelectorAll('#app h1, #app h2, #app h3, #app h4, #app h5, #app h6')]
+      .filter((el) => el.getClientRects().length && !el.closest('[hidden]'));
+    const lv = hs.map((el) => Number(el.tagName[1]));
+    const bad = [];
+    if (lv[0] !== 1) bad.push('první nadpis je h' + lv[0]);
+    for (let i = 1; i < lv.length; i++) {
+      if (lv[i] > lv[i - 1] + 1) bad.push('h' + lv[i - 1] + ' → h' + lv[i] + ' („' + hs[i].textContent.trim().slice(0, 40) + '“)');
+    }
+    return { n: lv.length, bad, first: hs[0] ? hs[0].textContent.trim() : '' };
+  });
+}
+
+async function regressTests() {
+  const t = await open(ENGINE(), { vp: PHONE });
+  const { page } = t;
+
+  // 1) Číselná klávesnice iPhonu (inputmode=decimal) nemá minus → záporné výsledky musí jít zadat tlačítkem „+/−“.
+  await page.evaluate(() => {
+    const box = document.createElement('div');
+    box.id = 'qa-num';
+    document.body.appendChild(box);
+    box.appendChild(window.Kurz.quiz.renderQuestion({ type: 'num', q: 'Jaký je zisk/ztráta?', answer: -12.5, tol: 0.01, unit: '$', explain: 'Ztráta.' }, {}).el);
+  });
+  const sign = page.locator('#qa-num .q-num-row .q-sign');
+  const inp = page.locator('#qa-num .q-input');
+  ok(await sign.count() === 1, 'číselná otázka má tlačítko „+/−“');
+  ok(((await sign.getAttribute('aria-label')) || '').length > 5, 'tlačítko „+/−“ má přístupný název');
+  ok(await inp.getAttribute('inputmode') === 'decimal', 'pole odpovědi dál otevírá číselnou klávesnici');
+  await sign.tap();
+  await page.keyboard.type('12,5');
+  let v = await inp.inputValue();
+  ok(v === '−12,5', `„+/−“ a pak číslice → „−12,5“ (${v})`);
+  await sign.tap();
+  v = await inp.inputValue();
+  ok(v === '12,5', `druhé „+/−“ minus odebere (${v})`);
+  await sign.tap();
+  await page.locator('#qa-num .q-check').tap();
+  ok(await page.locator('#qa-num .q-fb.is-ok').count() === 1, 'záporná odpověď zadaná přes „+/−“ je vyhodnocena jako správná');
+  ok(await sign.isHidden(), 'po vyhodnocení tlačítko „+/−“ zmizí');
+  const g = await page.evaluate(() => ['-12,5', '−12,5', '– 12,5', '−12.50 $'].map((r) => window.Kurz.quiz.grade({ type: 'num', answer: -12.5, tol: 0.01 }, r)));
+  ok(g.every(Boolean), `minus jako „-“, „−“ i „–“ se hodnotí stejně (${g.join(', ')})`);
+  await page.evaluate(() => document.getElementById('qa-num').remove());
+
+  // 2) Klepání: rychlé dvojí klepnutí nepřiblíží stránku (touch-action) a druhé klepnutí nepropadne na nový obsah.
+  await go(page, 'lekce-ukazka-1');
+  const ta = await page.evaluate(() => {
+    const r = document.createElement('input');
+    r.type = 'range';
+    document.body.appendChild(r);
+    const out = { next: getComputedStyle(document.querySelector('.bb-next')).touchAction,
+      icon: getComputedStyle(document.querySelector('.topbar .icon-btn')).touchAction, range: getComputedStyle(r).touchAction };
+    r.remove();
+    return out;
+  });
+  ok(ta.next === 'manipulation' && ta.icon === 'manipulation', `tlačítka mají touch-action: manipulation (${ta.next}, ${ta.icon})`);
+  ok(ta.range === 'pan-y', `posuvník si nechává touch-action: pan-y (${ta.range})`);
+  const box = await page.locator('.bb-next').boundingBox();
+  const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+  // čeká, až je nový krok opravdu vykreslený (tlačítko „Další“ už vede na následující krok)
+  const waitRoute = (n) => page.waitForFunction((k) => location.hash === '#lekce-ukazka-' + k &&
+    (document.querySelector('.bb-next') || {}).hash === '#lekce-ukazka-' + (k + 1), n, { timeout: 3000 });
+  // myš: dvojklik na „Další“ → jen o jeden krok
+  await page.mouse.move(cx, cy);
+  await page.mouse.down(); await page.mouse.up();
+  await waitRoute(2);
+  await page.mouse.down({ clickCount: 2 }); await page.mouse.up({ clickCount: 2 });
+  await page.waitForTimeout(250);
+  ok(await route(page) === 'lekce-ukazka-2', `dvojklik na „Další“ posune jen o jeden krok (${await route(page)})`);
+  // běžné další kliknutí po chvíli projde
+  await page.waitForTimeout(400);
+  await page.mouse.down(); await page.mouse.up();
+  await waitRoute(3);
+  ok(await route(page) === 'lekce-ukazka-3', 'další samostatné kliknutí projde');
+  // dotyk: dvojí klepnutí na „Další“ → jen o jeden krok
+  await page.waitForTimeout(600);
+  await page.touchscreen.tap(cx, cy);
+  await waitRoute(4);
+  await page.touchscreen.tap(cx, cy);
+  await page.waitForTimeout(250);
+  ok(await route(page) === 'lekce-ukazka-4', `dvojí klepnutí prstem posune jen o jeden krok (${await route(page)})`);
+
+  // 3) Osnova nadpisů: kroky s widgety, laboratoř, otázka testu
+  for (let n = 1; n <= 6; n++) {
+    await go(page, 'lekce-ukazka-' + n);
+    const o = await headingOutline(page);
+    ok(!o.bad.length, `krok ${n}: nadpisy bez přeskočené úrovně (${o.n})` + (o.bad.length ? ' – ' + o.bad.join('; ') : ''));
+  }
+  await go(page, 'laborator');
+  const tabs = await page.locator('.lab-tabs .chip').count();
+  const labBad = [];
+  for (let i = 0; i < tabs; i++) {
+    await page.locator('.lab-tabs .chip').nth(i).click();
+    await page.waitForTimeout(60);
+    const o = await headingOutline(page);
+    if (o.bad.length) labBad.push(i + ': ' + o.bad.join('; '));
+  }
+  ok(tabs > 0 && !labBad.length, `laboratoř: ${tabs} nástrojů bez přeskočené úrovně nadpisů` + (labBad.length ? ' – ' + labBad.join(' | ') : ''));
+  await go(page, 'test-ukazka');
+  await page.getByRole('button', { name: 'Začít test' }).click();
+  let o = await headingOutline(page);
+  ok(/^Otázka 1 z 5$/.test(o.first) && !o.bad.length, `otázka testu: h1 „${o.first}“ a nadpisy bez mezer` + (o.bad.length ? ' – ' + o.bad.join('; ') : ''));
+  ok(await page.evaluate(() => document.activeElement && document.activeElement.classList.contains('q-text')), 'fokus po startu testu je na textu otázky');
+  await answer(page, true);
+  o = await headingOutline(page);
+  ok(/^Otázka 1 z 5$/.test(o.first) && !o.bad.length, 'po vyhodnocení zůstává h1 otázky');
+  noErrors(t, 'regrese');
+  await close(t);
+}
+
 /* ================= 9. Skutečný index.html ================= */
 async function realIndex() {
   for (const vp of VIEWPORTS) {
@@ -803,6 +916,7 @@ try {
   if (want('fallbacks')) { section('náhradní stavy'); await fallbacks(); }
   if (want('sync')) { section('synchronizace (mock)'); await syncTests(); }
   if (want('hot')) { section('hot reload (mock)'); await hotTests(); }
+  if (want('regress')) { section('regrese z QA (telefon)'); await regressTests(); }
   if (want('index')) { section('skutečný index.html'); await realIndex(); }
   if (want('build')) { section('offline build'); await buildTest(); }
   if (want('shots')) { section('snímky obrazovky'); await screenshots(); }

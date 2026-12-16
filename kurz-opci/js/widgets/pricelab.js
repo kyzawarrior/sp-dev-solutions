@@ -140,7 +140,7 @@
       var gRows = {};
       var gNote = null;
       if (greeks.length) {
-        var gs = h('div', { class: 'w-sec w-greeks' }, h('h4', { class: 'w-sec-t', text: 'Řecká písmena' }));
+        var gs = h('div', { class: 'w-sec w-greeks' }, h('h3', { class: 'w-sec-t', text: 'Řecká písmena' }));
         greeks.forEach(function (g) {
           var v = h('span', { class: 'w-greek-v' });
           var n = h('span', { class: 'w-greek-n' });

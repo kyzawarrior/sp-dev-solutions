@@ -51,7 +51,7 @@
       });
       root.appendChild(ticket);
 
-      var exTitle = h('h4', { class: 'w-sec-t' });
+      var exTitle = h('h3', { class: 'w-sec-t' });
       var exText = h('p', { class: 'w-sentence' });
       var explain = h('div', { class: 'w-panel w-an-ex', 'aria-live': 'polite' }, exTitle, exText);
       root.appendChild(explain);

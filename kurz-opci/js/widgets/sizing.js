@@ -70,7 +70,7 @@
       /* --- tabulka ztrát v řadě --- */
       var tbody = h('tbody');
       root.appendChild(h('div', { class: 'w-sec' },
-        h('h4', { class: 'w-sec-t', text: 'Kolik ztrát v řadě tě připraví o polovinu účtu' }),
+        h('h3', { class: 'w-sec-t', text: 'Kolik ztrát v řadě tě připraví o polovinu účtu' }),
         h('div', { class: 'scroll w-table' }, h('table', null,
           h('thead', null, h('tr', null, h('th', { text: 'Riziko na obchod' }), h('th', { class: 'n', text: 'Ztrát v řadě do −50 %' }))), tbody)),
         h('p', { class: 'w-note', text: 'Každá ztráta odečte stanovené procento z aktuálního zůstatku: n = ln 0,5 / ln(1 − riziko), zaokrouhleno nahoru.' })));

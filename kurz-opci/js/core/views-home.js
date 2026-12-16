@@ -242,7 +242,10 @@
           ro = new ResizeObserver(function () { layout(false); });
           ro.observe(nav);
         } else window.addEventListener('resize', onResize);
-        if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (nav.isConnected) layout(true); });
+        // popisky se měří – přepočet po načtení písma jen tehdy, když se písmo ještě načítá
+        if (document.fonts && document.fonts.ready && document.fonts.status === 'loading') {
+          document.fonts.ready.then(function () { if (nav.isConnected) layout(true); });
+        }
       },
       destroy: function () {
         if (ro) ro.disconnect();

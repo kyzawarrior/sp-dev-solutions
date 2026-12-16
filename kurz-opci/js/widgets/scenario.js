@@ -74,7 +74,7 @@
           h('span', { class: 'w-leg-dot', 'aria-hidden': 'true' }), h('span', { text: P.describe(shown) })));
       });
       root.appendChild(h('div', { class: 'w-sec' },
-        h('h4', { class: 'w-sec-t', text: 'Pozice' }),
+        h('h3', { class: 'w-sec-t', text: 'Pozice' }),
         posList,
         h('p', { class: 'w-note', text: 'Start: XYZ ' + f.money(S0) + ', IV ' + f.pct(iv0, 0) + ', úrok ' + f.short(r * 100, 2) + K.NBSP + '%. Prémie spočítal model (za akcii).' })));
 
@@ -133,7 +133,7 @@
           tb.appendChild(tr);
         });
         root.appendChild(h('div', { class: 'w-sec' },
-          h('h4', { class: 'w-sec-t', text: 'Odhad pomocí řeckých písmen' }),
+          h('h3', { class: 'w-sec-t', text: 'Odhad pomocí řeckých písmen' }),
           h('div', { class: 'scroll w-table w-bd' }, h('table', null,
             h('thead', null, h('tr', null, h('th', { text: 'Složka' }), h('th', { class: 'n', text: 'Za pozici' }))), tb)),
           h('p', { class: 'w-note', text: 'Řecká písmena jsou jen místní odhad: při velkém pohybu ceny nebo blízko expirace roste zbytek.' })));

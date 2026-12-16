@@ -133,7 +133,7 @@
 
       /* --- nohy pozice --- */
       var legsSec = h('div', { class: 'w-sec w-legs' });
-      var legsHead = h('h4', { class: 'w-sec-t' });
+      var legsHead = h(cfg.title ? 'h4' : 'h3', { class: 'w-sec-t' }); // pod nadpisem kroku (h2) bez přeskočené úrovně
       var legsList = h('div', { class: 'w-leg-list' });
       legsSec.appendChild(legsHead);
       legsSec.appendChild(legsList);

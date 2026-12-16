@@ -7,6 +7,7 @@
   var K = window.Kurz;
   var h = K.h;
   var NBSP = ' ';
+  var MINUS = K.MINUS || '−';
 
   var TYPES = { single: 1, multi: 1, tf: 1, num: 1 };
 
@@ -229,7 +230,7 @@
     root.appendChild(head);
 
     var optBtns = [];
-    var input = null, errEl = null;
+    var input = null, errEl = null, signBtn = null;
     var body;
 
     function refresh() {
@@ -276,20 +277,34 @@
     } else {
       input = h('input', { type: 'text', id: uid + '-in', inputmode: 'decimal', autocomplete: 'off', autocapitalize: 'off',
         spellcheck: 'false', enterkeyhint: 'done', class: 'q-input', 'aria-describedby': uid + '-hint' });
-      input.addEventListener('input', function () {
+      var onInput = function () {
         resp = input.value;
         if (errEl) errEl.textContent = '';
         checkBtn.disabled = !hasResp();
         if (opts.onChange) opts.onChange(resp);
-      });
+      };
+      input.addEventListener('input', onInput);
       input.addEventListener('keydown', function (e) {
         if (e.key === 'Enter') { e.preventDefault(); check(); }
+      });
+      // Číselná klávesnice (inputmode=decimal) na iPhonu nemá minus – znaménko přepíná tlačítko „+/−“.
+      signBtn = h('button', { type: 'button', class: 'q-sign', 'aria-controls': uid + '-in',
+        'aria-label': 'Přepnout znaménko plus nebo minus', text: '+/' + MINUS });
+      signBtn.addEventListener('click', function () {
+        if (checked) return;
+        var v = input.value.replace(/^\s+/, '');
+        input.value = /^[-−–]/.test(v) ? v.replace(/^[-−–]\s*/, '') : MINUS + v;
+        onInput();
+        try {
+          input.focus({ preventScroll: true });
+          input.setSelectionRange(input.value.length, input.value.length);
+        } catch (e) { /* ignoruj */ }
       });
       errEl = h('p', { class: 'q-err', role: 'alert' });
       body = h('div', { class: 'q-num' },
         h('label', { class: 'q-num-label', for: uid + '-in', text: 'Tvoje odpověď' }),
-        h('div', { class: 'q-num-row' }, input, inst.unit ? h('span', { class: 'q-unit', text: inst.unit }) : null),
-        h('p', { class: 'q-num-hint', id: uid + '-hint', text: 'Desetinná čárka i tečka fungují, např. 104,5.' }),
+        h('div', { class: 'q-num-row' }, input, inst.unit ? h('span', { class: 'q-unit', text: inst.unit }) : null, signBtn),
+        h('p', { class: 'q-num-hint', id: uid + '-hint', text: 'Desetinná čárka i tečka fungují, např. 104,5. Znaménko minus přepneš tlačítkem +/' + MINUS + '.' }),
         errEl);
     }
     root.appendChild(body);
@@ -332,6 +347,7 @@
       var ok = grade(inst, resp);
       root.classList.add('is-checked', ok ? 'is-ok' : 'is-bad');
       if (input) { input.readOnly = true; input.classList.add(ok ? 'is-correct' : 'is-wrong'); }
+      if (signBtn) signBtn.hidden = true;
       markOptions();
       actions.hidden = true;
       fb.className = 'q-fb ' + (ok ? 'is-ok' : 'is-bad');

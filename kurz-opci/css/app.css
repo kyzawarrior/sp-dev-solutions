@@ -8,6 +8,9 @@ body { min-height: 100vh; min-height: 100dvh; }
 [hidden] { display: none !important; }
 [tabindex="-1"]:focus { outline: none; }
 a { text-underline-offset: 3px; }
+/* Ovládací prvky: rychlé dvojí klepnutí nepřiblíží stránku (iOS) a klepnutí reaguje hned.
+   Posuvníky a grafy si nechávají vlastní touch-action (base.css, widgets.css). */
+a, button, summary, label, input, select, textarea, [role=button], .term { touch-action: manipulation; }
 
 /* ---------- Start (statický první obraz) ---------- */
 .boot { min-height: 70vh; display: grid; place-content: center; gap: 8px; padding: 24px var(--gutter-r) 24px var(--gutter); text-align: center; }
@@ -386,6 +389,14 @@ h2.q-text { font-size: clamp(21px, 5.6vw, 27px); font-weight: 800; line-height: 
 .q-num-label { display: block; margin: 0 0 6px; font-weight: 700; }
 .q-num-row { display: flex; align-items: center; gap: 10px; }
 input.q-input { max-width: 13em; font-size: max(20px, calc(20px * var(--fs))); font-weight: 700; font-variant-numeric: tabular-nums; }
+.q-num-row input.q-input { flex: 1 1 auto; min-width: 0; }
+/* „+/−“: číselná klávesnice iPhonu nemá minus */
+.q-sign {
+  flex: none; min-width: 48px; min-height: 48px; padding: 0 10px;
+  border: 0; border-radius: var(--radius-s); background: var(--surface-2); color: var(--ink);
+  font-weight: 800; font-size: calc(18px * var(--fs)); line-height: 1; white-space: nowrap; cursor: pointer;
+}
+.q-sign:hover { background: var(--line); }
 .q-unit { font-weight: 800; font-size: calc(20px * var(--fs)); }
 .q-num-hint { margin: 6px 0 0; color: var(--muted); font-size: calc(14px * var(--fs)); }
 .q-err { margin: 6px 0 0; color: var(--loss); font-weight: 700; }
@@ -414,6 +425,7 @@ input.q-input.is-wrong { border-color: var(--loss-fill); background: var(--loss-
 .qz-intro > .btn { margin-top: 10px; }
 .qz-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin: 0 0 18px; }
 .qz-count { margin: 0; color: var(--muted); font-weight: 700; }
+h1.qz-count { font-size: calc(17px * var(--fs)); line-height: 1.55; letter-spacing: normal; }
 .qz-dots { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
 .qz-dots li { width: 12px; height: 12px; margin: 0; border-radius: 50%; background: var(--surface-2); }
 .qz-dots li.is-cur { background: var(--ink); }

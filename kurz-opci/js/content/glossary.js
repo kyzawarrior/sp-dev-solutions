@@ -70,7 +70,7 @@
     { id: 'black-scholes', term: 'Model Black–Scholes (Black–Scholes model)', en: 'Black–Scholes model', module: 'cena',
       def: '<p>Matematický model z roku 1973, který z ceny podkladu, striku, času do expirace, volatility a úrokové sazby spočítá teoretickou cenu evropské opce (rozšířená verze počítá i s dividendami). Předpokládá mimo jiné konstantní volatilitu; v praxi se často používá obráceně – k výpočtu IV z tržních cen.</p>' },
     { id: 'parita', term: 'Parita put–call (put–call parity)', en: 'put–call parity', module: 'cena',
-      def: '<p>Vztah mezi cenou evropského callu (C) a putu (P) se stejným strikem a expirací: C − P = S − K · e<sup>−rT</sup> (bez dividend). Kdyby neplatil, dalo by se bez rizika vydělat (arbitráž), a proto ho trh udržuje.</p>' },
+      def: '<p>Vztah mezi cenou evropského callu (C) a putu (P) se stejným strikem a expirací: <span class="nowrap">C − P = S − K · e<sup>−r·T</sup></span> (bez dividend; r je úroková sazba, T doba do expirace v letech). Kdyby neplatil, dalo by se bez rizika vydělat (arbitráž), a proto ho trh udržuje.</p>' },
 
     /* ---------- Lekce 5: Řecká písmena ---------- */
     { id: 'recka-pismena', term: 'Řecká písmena (greeks)', en: 'the Greeks', module: 'recka',
@@ -138,7 +138,7 @@
     { id: 'strangle', term: 'Strangle', en: 'strangle', module: 'strategie',
       def: '<p>Koupě OTM callu a OTM putu se stejnou expirací. Je levnější než straddle, ale potřebuje větší pohyb: dolní bod zvratu = strike putu − celková prémie, horní = strike callu + celková prémie.</p>' },
     { id: 'iron-condor', term: 'Iron condor', en: 'iron condor', module: 'strategie',
-      def: '<p>Kombinace bull put spreadu a bear call spreadu se stejnou expirací, tedy čtyři opce. Vydělá, když cena zůstane mezi prodanými striky; max. zisk = přijatý kredit, max. ztráta = šířka spreadu − kredit (při stejně širokých křídlech).</p>' },
+      def: '<p>Kombinace bull put spreadu a bear call spreadu se stejnou expirací, tedy čtyři opce. Vydělá, když cena zůstane mezi prodanými striky; max. zisk = přijatý kredit, max. ztráta = šířka křídla − kredit (šířka křídla je vzdálenost koupeného striku od prodaného; při stejně širokých křídlech).</p>' },
     { id: 'butterfly', term: 'Motýlek (butterfly)', en: 'butterfly spread', module: 'strategie',
       def: '<p>Strategie se třemi striky ve stejných odstupech: koupíš 1 opci s nižším strikem, prodáš 2 se středním a koupíš 1 s vyšším. Je levná, nejvíc vydělá, když cena při expiraci skončí přesně na středním striku, a riskuje jen zaplacený debet.</p>' },
     { id: 'kalendarni-spread', term: 'Kalendářní spread (calendar spread)', en: 'calendar spread', module: 'strategie',

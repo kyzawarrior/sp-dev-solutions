@@ -12,15 +12,18 @@
   var S0 = 100, IV = 0.30, R = 0.04;
 
   /* Pevné mezery, aby se na úzkém displeji nerozdělilo, co patří k sobě: čísla („1 415 %“, „0,33 $“),
-     jednopísmenné předložky a spojky („v penězích“, „a put“) a pomlčka, která nemá začínat řádek.
+     jednopísmenné předložky a spojky („v penězích“, „a put“), pomlčka, která nemá začínat řádek, a „× 100“.
      Jednopísmenné slovo se váže jen před slovem, číslem nebo HTML značkou, ne ve vzorcích („S − K“, „K · e“).
      Druhý průchod zachytí dvě taková slova za sebou („a v penězích“); bez lookbehindu kvůli iOS 16. */
   var ONE = /(^|[\s(„>])([ksvzouaiKSVZOUAI]) (?=[0-9A-Za-zÀ-ž„($±]|<[a-z])/g;
   function nb(x) {
     if (typeof x === 'string') {
       return x.replace(/(\d) (?=\d{3}(?!\d))/g, '$1' + NB).replace(/(\d) (?=[$%])/g, '$1' + NB)
-        .replace(ONE, '$1$2' + NB).replace(ONE, '$1$2' + NB).replace(/ – /g, NB + '– ');
+        .replace(ONE, '$1$2' + NB).replace(ONE, '$1$2' + NB).replace(/ – /g, NB + '– ')
+        .replace(/ × (?=\d)/g, ' ×' + NB);
     }
+    /* Generované otázky (gen) projdou stejnou úpravou až po vygenerování. */
+    if (typeof x === 'function') return function () { return nb(x.apply(this, arguments)); };
     if (Array.isArray(x)) return x.map(nb);
     if (x && typeof x === 'object') {
       var o = {};
@@ -209,8 +212,8 @@
       {
         title: 'Parita put–call',
         blocks: [
-          { type: 'text', html: '<p>Ceny callu a putu se stejným strikem a expirací na sobě nejsou nezávislé. Svazuje je jednoduchý vztah – <span class="term" data-term="parita">parita put–call</span>. V přesné podobě platí pro evropské opce na akcie bez dividend.</p>' },
-          { type: 'formula', html: 'C − P = S − K · e<sup>−r·T</sup>', note: 'C = cena callu, P = cena putu (stejný strike K i expirace), S = cena akcie, K · e<sup>−r·T</sup> = dnešní hodnota striku, který zaplatíš až při expiraci' },
+          { type: 'text', html: '<p>Ceny callu a putu se stejným strikem a expirací na sobě nejsou nezávislé. Svazuje je jednoduchý vztah – <span class="term" data-term="parita">parita <span class="nowrap">put–call</span></span>. V přesné podobě platí pro evropské opce na akcie bez dividend.</p>' },
+          { type: 'formula', html: 'C − P = S − K · e<sup>−r·T</sup>', note: 'C = cena callu, P = cena putu (stejný strike K i expirace), S = cena akcie, <span class="nowrap">K · e<sup>−r·T</sup></span> = dnešní hodnota striku, který zaplatíš až při expiraci' },
           { type: 'callout', variant: 'example', title: 'Ověř si to na číslech', html: '<p>Call 100 (30 dní) stojí 3,59 $, put 100 stojí 3,26 $. Levá strana: 3,59 − 3,26 = 0,33 $. Pravá strana: 100 − <span class="nowrap">100 · e<sup>−0,04 · 30/365</sup></span> = 100 − 99,67 = 0,33 $. Sedí to.</p>' },
           { type: 'text', html: '<p>Odkud parita pochází? Kup call 100 a prodej put 100 se stejnou expirací. Při expiraci akcie za 100 $ koupíš tak jako tak: nad 100 $ uplatníš call, pod 100 $ ti přidělí put. Dvojice se tedy chová jako akcie, kterou zaplatíš až při expiraci – říká se jí <strong>syntetická akcie</strong>. Rozdíl C − P proto musí odpovídat ceně akcie minus dnešní hodnota striku.</p>' +
             '<p>Kdyby se ceny od parity odchýlily, obchodníci by levnější stranu koupili, dražší prodali a inkasovali zisk bez rizika. Tomu se říká <strong>arbitráž</strong>. Velcí obchodníci a tvůrci trhu (market makers), tedy firmy, které na burze stále nabízejí opce k nákupu i prodeji, to dělají automaticky a ve velkém. Odchylky proto zmizí dřív, než si jich všimneš.</p>' },

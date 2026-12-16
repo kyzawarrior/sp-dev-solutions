@@ -155,8 +155,9 @@
       }
       var total = s.items.length;
       var isLast = i === total - 1;
-      var head = h('div', { class: 'qz-top' },
-        h('p', { class: 'qz-count', text: 'Otázka ' + (i + 1) + ' z ' + total }), dots(s));
+      // „Otázka 1 z 5“ je nadpis obrazovky (h1), text otázky pod ním je h2 – osnova nadpisů bez mezer
+      var count = function () { return h('h1', { class: 'qz-count', text: 'Otázka ' + (i + 1) + ' z ' + total }); };
+      var head = h('div', { class: 'qz-top' }, count(), dots(s));
       var already = s.ok[i] !== undefined;
       var api = K.quiz.renderQuestion(q, {
         heading: 'h2',
@@ -166,7 +167,7 @@
           var first = s.ok[i] === undefined;
           s.resp[i] = r; s.ok[i] = ok; s.phase = 'fb';
           if (first) recordAnswer(s, i, ok);
-          head.replaceChildren(h('p', { class: 'qz-count', text: 'Otázka ' + (i + 1) + ' z ' + total }), dots(s));
+          head.replaceChildren(count(), dots(s));
           K.blocks.enhanceTerms(api.el);
           var nextBtn = h('button', { type: 'button', class: 'btn btn-primary btn-block btn-go qz-next', on: { click: advance } },
             h('span', { text: isLast ? 'Zobrazit výsledek' : 'Další otázka' }), icon('next', 20));
