@@ -10,7 +10,7 @@
  *     price = vstupní cena akcie, qty = počet akcií (výchozí 100)
  *
  * Všechny výsledky P/L jsou v $ za CELOU pozici.
- * opts = {iv:0.30, r:0.04, days:30, daysElapsed:0}
+ * opts = {iv:0.30, r:0.04, days:30, daysElapsed:0}  (výchozí iv 0,30 a r 0,04 = konvence kurzu)
  */
 (function () {
   'use strict';
@@ -53,7 +53,7 @@
     var remaining = legDays(leg, opts) - (opts.daysElapsed || 0);
     if (remaining <= 1e-9) return K.bs.intrinsic(leg.kind, S, leg.strike);
     var iv = typeof leg.iv === 'number' ? leg.iv : (typeof opts.iv === 'number' ? opts.iv : 0.3);
-    return K.bs.price({ type: leg.kind, S: S, K: leg.strike, T: remaining / 365, sigma: iv, r: opts.r || 0 });
+    return K.bs.price({ type: leg.kind, S: S, K: leg.strike, T: remaining / 365, sigma: iv, r: typeof opts.r === 'number' ? opts.r : 0.04 });
   }
 
   /** P/L jedné nohy v $. */

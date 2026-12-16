@@ -348,6 +348,18 @@
   /**
    * stats([{key, label, sub?}], cls) → {el, set(key, text, toneClass), label(key, text), sub(key, text), show(key, bool)}
    */
+  /** Přibližná šířka textu v šířkách číslice (úzké znaky ~0,45, široké ~1,5). */
+  function textUnits(str) {
+    var u = 0;
+    for (var i = 0; i < str.length; i++) {
+      var c = str.charAt(i);
+      if (/[\s\u00a0\u202f,.:;'’!|()\[\]ilIíjf\/]/.test(c)) u += 0.45;
+      else if (/[%mwMWŠ@]/.test(c)) u += 1.55;
+      else u += 1;
+    }
+    return u;
+  }
+
   function stats(items, cls) {
     var el = h('div', { class: 'stats w-stats' + (cls ? ' ' + cls : '') });
     var map = {};
@@ -362,10 +374,19 @@
     });
     return {
       el: el,
-      /* dlouhá hodnota (např. −10 100,00 $) dostane menší písmo, aby se nezalomila uprostřed čísla */
+      /* Dlouhá hodnota (např. −10 100,00 $) nesmí zalomit číslo uprostřed: --w-len je její
+       * přibližná šířka v číslicích a CSS podle ní a šířky dlaždice (cqi) zmenší písmo.
+       * is-long je záloha pro prohlížeče bez jednotek cqi. */
       set: function (key, text, t) {
         var m = map[key];
-        if (m) setText(m.v, text, (t || '') + (String(text == null ? '' : text).length > 11 ? ' is-long' : ''));
+        if (!m) return;
+        var str = String(text == null ? '' : text);
+        setText(m.v, str, (t || '') + (str.length > 11 ? ' is-long' : ''));
+        /* rozhoduje nejdelší nezalomitelný úsek: „93,15 $ a 106,85 $“ se smí zalomit u „a“ */
+        var len = 0;
+        str.split(/[ \t\n]+/).forEach(function (part) { len = Math.max(len, textUnits(part)); });
+        len = K.round(len, 2);
+        if (m.len !== len) { m.len = len; m.v.style.setProperty('--w-len', String(Math.max(len, 1))); }
       },
       label: function (key, text) { var m = map[key]; if (m) setText(m.k, text); },
       sub: function (key, text) {

@@ -1,8 +1,8 @@
 // Složí celý kurz do jednoho souboru offline/kurz-opci.html (otevře se i bez serveru, přes file://).
 // Vloží místní CSS a JS z index.html ve stejném pořadí, ikonu jako data URI, vynechá manifest
 // a apple-touch-icon (bez serveru nedávají smysl) a přidá <html data-build="single">,
-// díky čemuž se neregistruje service worker. Písmo Figtree se dál načítá z Google Fonts;
-// bez internetu se použije systémové písmo.
+// díky čemuž se neregistruje service worker. Písmo Figtree je vložené v css/fonts.css (data URI),
+// takže soubor funguje i úplně bez internetu.
 // Spuštění: node tools/build-single.mjs
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';

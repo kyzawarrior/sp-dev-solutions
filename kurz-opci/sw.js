@@ -3,10 +3,10 @@
  * Při instalaci uloží index.html a všechny místní soubory, na které index odkazuje
  * (seznam se čte přímo z index.html, takže nové lekce není potřeba sem dopisovat).
  * Soubory se servírují z mezipaměti a na pozadí se obnovují; nová verze se projeví
- * při dalším otevření. Písmo z Google Fonts se ukládá, jakmile se jednou načte.
+ * při dalším otevření. Písmo Figtree je vložené přímo v css/fonts.css.
  * Při větší změně stačí zvýšit VERSION.
  */
-var VERSION = '1.0.0-r1';
+var VERSION = '1.0.0-r2';
 var CACHE = 'kurz-opci-' + VERSION;
 var FONT_CACHE = 'kurz-opci-fonts-1';
 var CORE = [

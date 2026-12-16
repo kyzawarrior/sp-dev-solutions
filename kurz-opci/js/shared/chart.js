@@ -193,9 +193,8 @@
       readKey = key;
       read.className = 'w-chart-read' + (idle ? ' is-idle' : '');
       while (read.firstChild) read.removeChild(read.firstChild);
-      if (content == null) return '';
-      if (typeof content === 'string') { read.textContent = content; return content; }
-      if (Array.isArray(content)) {
+      if (typeof content === 'string') read.textContent = content;
+      else if (Array.isArray(content)) {
         content.forEach(function (seg) {
           if (seg == null) return;
           if (typeof seg === 'string') { read.appendChild(document.createTextNode(seg)); return; }
@@ -204,7 +203,18 @@
           read.appendChild(K.h('span', { class: seg.c || null, text: seg.t }));
         });
       }
+      holdReadHeight();
       return plainOf(content);
+    }
+    /* Výška odečtu nad grafem jen roste (do změny šířky): graf pod prstem ani pod myší
+     * neposkočí, když se nápověda (2–3 řádky) vystřídá s kratším odečtem a zpět. */
+    var readHoldW = 0, readHoldH = 0;
+    function holdReadHeight() {
+      var w = read.clientWidth;
+      if (!w) return;
+      if (w !== readHoldW) { readHoldW = w; readHoldH = 0; read.style.minHeight = ''; }
+      var hh = read.offsetHeight;
+      if (hh > readHoldH) { readHoldH = hh; read.style.minHeight = hh + 'px'; }
     }
     function plainOf(content) {
       if (content == null) return '';
@@ -523,6 +533,7 @@
       svg.setAttribute('aria-valuemin', String(K.round(x0, 4)));
       svg.setAttribute('aria-valuemax', String(K.round(x1, 4)));
       drawCross();
+      holdReadHeight();
     }
 
     function snapX(x) {

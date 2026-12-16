@@ -160,7 +160,8 @@ input[type=text], input[type=number], input[type=search], input:not([type]), tex
   min-height: 48px; padding: 10px 12px; width: 100%;
 }
 textarea { min-height: 120px; resize: vertical; }
-input:focus, textarea:focus, select:focus { border-color: var(--ink); outline: none; }
+input:not([type=range]):focus, textarea:focus, select:focus { border-color: var(--ink); outline: none; }
+input:not([type=range]):focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; }
 
 input[type=range] {
   -webkit-appearance: none; appearance: none;
@@ -178,7 +179,7 @@ input[type=range]::-moz-range-thumb {
 }
 
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
-input[type=range]:focus-visible { outline-offset: 0; }
+input[type=range]:focus-visible { outline: 3px solid var(--blue); outline-offset: 0; border-radius: 8px; }
 
 /* ---------- Karty, statistiky, tabulky ---------- */
 .card { background: var(--surface); border-radius: var(--radius); padding: 16px; }

@@ -11,6 +11,9 @@
   (function () {
     var m = /[?&]theme=(dark|light)/.exec(location.search);
     if (m) document.documentElement.setAttribute('data-theme', m[1]);
+    /* ?size=s|l = velikost písma z nastavení aplikace (data-size na <html>) */
+    var z = /[?&]size=(s|m|l)/.exec(location.search);
+    if (z) document.documentElement.setAttribute('data-size', z[1]);
   })();
 </script>
 <style>

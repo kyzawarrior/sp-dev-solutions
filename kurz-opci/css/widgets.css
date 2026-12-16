@@ -95,6 +95,15 @@
 .w-stats .stat { background: var(--bg); border-radius: var(--radius-s); }
 .w-stats .stat .v { font-size: calc(20px * var(--fs)); }
 .w-stats .stat .v.is-long { font-size: calc(17px * var(--fs)); }
+/* Hodnota se vejde na jeden řádek: písmo se zmenší podle šířky dlaždice (cqi) a délky
+ * textu (--w-len v šířkách číslice, nastavuje K.ctl.stats). Číslice tučného písma ≈ 0,66 em. */
+@supports (width: 1cqi) {
+  .w-stats .stat { container-type: inline-size; }
+  .w-stats .stat .v,
+  .w-stats .stat .v.is-long {
+    font-size: max(calc(14px * var(--fs)), min(calc(20px * var(--fs)), calc(100cqi / (var(--w-len, 6) * 0.66))));
+  }
+}
 .w-stat-sub { display: block; margin-top: 2px; font-size: calc(13px * var(--fs)); color: var(--muted); line-height: 1.3; font-weight: 500; }
 
 /* ---------- Graf (K.chart) ---------- */

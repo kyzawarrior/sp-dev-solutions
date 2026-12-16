@@ -63,8 +63,13 @@ const VIEWS = [
   { name: '1280-light', width: 1280, height: 800, scheme: 'light' },
   { name: '1280-dark', width: 1280, height: 800, scheme: 'dark', shots: true, interact: true },
   { name: '360-system-light-data-theme-dark', width: 360, height: 740, scheme: 'light', theme: 'dark', touch: true },
-  { name: '1280-wide-system-dark-data-theme-light', width: 1280, height: 800, scheme: 'dark', theme: 'light', wide: true, shots: true }
-].filter((v) => !QUICK || v.width === 360 && !v.theme);
+  { name: '1280-wide-system-dark-data-theme-light', width: 1280, height: 800, scheme: 'dark', theme: 'light', wide: true, shots: true },
+  /* velikost písma z nastavení aplikace (data-size=l → --fs 1,12; s → 0,92) */
+  { name: '360-light-size-l', width: 360, height: 740, scheme: 'light', size: 'l', touch: true, shots: true, interact: true },
+  { name: '360-dark-size-s', width: 360, height: 740, scheme: 'dark', size: 's', touch: true }
+].filter((v) => !QUICK || v.width === 360 && !v.theme)
+ /* --view NAZEV: jen jeden pohled (ladění), např. --view 360-light-size-l */
+ .filter((v) => !argVal('--view') || v.name === argVal('--view'));
 
 /* Pomocníci vložení do stránky před jejími skripty. */
 function pageHelpers() {
@@ -108,6 +113,7 @@ async function openPage(browser, view, extraQuery) {
   if (CONTENT && !extraQuery) q.push('content=1');
   if (view.theme) q.push('theme=' + view.theme);
   if (view.wide) q.push('wide=1');
+  if (view.size) q.push('size=' + view.size);
   if (extraQuery) q.push(extraQuery);
   await page.goto(PAGE_URL + (q.length ? '?' + q.join('&') : ''));
   await page.waitForFunction(() => window.__ready === true);
@@ -404,9 +410,13 @@ async function chartGestures(page, sec, view, L, readoutRe) {
     await frames(page);
     check(await isIdle(sec), `${L}: odjetí myší odečet skryje`);
   }
+  const topOf = () => svg.evaluate((n) => n.getBoundingClientRect().top + window.scrollY);
+  const top0 = await topOf();
   await dragChart(page, svg, view, 0.2, 0.7);
   const txt = await readout(sec);
   check(!(await isIdle(sec)), `${L}: tažení po grafu ukáže odečet`);
+  const top1 = await topOf();
+  check(top1 >= top0 - 0.5, `${L}: graf při odečtu neposkočí nahoru (kratší odečet než nápověda; ${top0.toFixed(1)} → ${top1.toFixed(1)})`);
   if (readoutRe) check(readoutRe.test(txt), `${L}: formát odečtu „${txt}“`);
   check(await sec.locator('.w-ch-cross *').count() > 0, `${L}: po tažení je vidět záměrný kříž`);
   /* klávesnice */
@@ -419,6 +429,8 @@ async function chartGestures(page, sec, view, L, readoutRe) {
   await page.keyboard.press('Escape');
   await frames(page);
   check(await isIdle(sec), `${L}: Escape kříž skryje`);
+  const top2 = await topOf();
+  check(Math.abs(top2 - top1) < 0.5, `${L}: po skrytí kříže graf zůstane na místě (${top1.toFixed(1)} → ${top2.toFixed(1)})`);
   return txt;
 }
 
@@ -517,11 +529,12 @@ const DRIVERS = {
       await tapOrClick(chips.nth(1), view);
       await frames(page);
       eq(await chips.nth(1).getAttribute('aria-pressed'), 'true', `${L}: čip předvolby je stisknutý`);
-      const want = await page.evaluate((k) => {
-        const T = window.__T, P = window.Kurz.payoff;
-        const a = P.analyze(window.__W[k].config.presets[1].legs);
+      /* stejné iv/r/dny jako widget: u kalendáře (více expirací) na nich max. zisk závisí */
+      const want = await page.evaluate(({ k, o }) => {
+        const T = window.__T, P = window.Kurz.payoff, c = window.__W[k].config;
+        const a = P.analyze(c.presets[1].legs, Object.assign({}, o, typeof c.spot === 'number' ? { spot: c.spot } : {}));
         return isFinite(a.maxProfit) ? T.signed(a.maxProfit) : 'neomezený';
-      }, i);
+      }, { k: i, o: popts });
       eq(await page.evaluate((k) => window.__T.stat(k, 'Max. zisk'), i), want, `${L}: předvolba přepočítá max. zisk`);
     }
     /* krokování a psaní strike u první nohy */
