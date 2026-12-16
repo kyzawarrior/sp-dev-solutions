@@ -141,7 +141,7 @@
           case 'delta': return 'Delta tohoto ' + (t.side === 'call' ? 'callu' : 'putu') + ' je ' + f.num(r.delta) + ' – nejblíž hodnotě ' + f.num(t.value) + '.';
           case 'maxOI': return 'Strike ' + f.short(r.k, 2) + ' má nejvíc otevřených pozic: ' + f.short(r.oi, 0) + '. Vysoký open interest = dobrá likvidita.';
           case 'widestSpread': return 'Rozpětí ' + f.num(r.bid) + ' / ' + f.num(r.ask) + ' je ' + f.money(r.spr) + ', tedy ' + f.pct(r.sprPct, 0) +
-            ' ze střední ceny ' + f.money(r.mid) + '. Tolik bys ztratil(a) jen tím, že koupíš za ask a hned prodáš za bid.';
+            ' ze střední ceny ' + f.money(r.mid) + '. Tolik by tě stál okamžitý nákup za ask a prodej za bid.';
           case 'strike': return 'Strike ' + f.short(r.k, 2) + ': bid ' + f.money(r.bid) + ', ask ' + f.money(r.ask) + ' (za akcii; za kontrakt ' + f.money(r.ask * 100) + ' při nákupu).';
           case 'firstITM': return t.side === 'call'
             ? 'Call je v penězích, když je strike pod cenou akcie. Nejbližší takový strike pod ' + f.money(p.S) + ' je ' + f.short(r.k, 2) + '.'

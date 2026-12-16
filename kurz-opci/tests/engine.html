@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Kurz opcí – test enginu</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&display=swap">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/app.css">
+<link rel="stylesheet" href="../css/widgets.css">
+<!--
+  Testovací stránka enginu: sdílené knihovny, widgety (které existují), ukázkový modul
+  z tests/fixtures/m00-ukazka.js a engine. Obsah kurzu (js/content) se nenačítá.
+  Parametry v adrese:
+    ?w=anatomy,payoff   načte jen tyto widgety (w= prázdné = žádné); bez parametru všechny
+    ?mods=0             bez ukázkového modulu (prázdný kurz)
+    ?terms=0            bez testovacích pojmů
+  Spouští ji tests/engine-check.mjs; dá se otevřít i ručně přes file://.
+-->
+</head>
+<body>
+<div id="app">
+  <div class="boot">
+    <p class="boot-title">Obchodování s opcemi</p>
+    <p class="boot-note">Načítám kurz…</p>
+  </div>
+</div>
+<script src="../js/core/base.js"></script>
+<script src="../js/shared/bs.js"></script>
+<script src="../js/shared/pnl.js"></script>
+<script>
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var all = ['anatomy', 'expiry', 'payoff', 'pricelab', 'scenario', 'expmove', 'income', 'chain', 'sizing'];
+    var w = q.has('w') ? q.get('w').split(',').filter(Boolean) : all;
+    var list = [];
+    if (w.length) list.push('../js/shared/chart.js', '../js/shared/controls.js');
+    w.forEach(function (n) { list.push('../js/widgets/' + n + '.js'); });
+    if (q.get('mods') !== '0') list.push('fixtures/m00-ukazka.js');
+    list.forEach(function (src) { document.write('<script src="' + src + '"><\/script>'); });
+    window.__engineTest = { widgets: w, mods: q.get('mods') !== '0', terms: q.get('terms') !== '0' };
+  })();
+</script>
+<script>
+  // Testovací pojmy (místo js/content/glossary.js). „strike“ je jen tady, „premie“ taky;
+  // chybějící pojem se testuje zvlášť.
+  if (window.__engineTest.terms) {
+    Kurz.addTerms([
+      { id: 'premie', term: 'Prémie', en: 'premium', def: '<p>Cena, kterou kupující opce platí prodávajícímu. Uvádí se za jednu akcii.</p>', module: 'ukazka' },
+      { id: 'strike', term: 'Realizační cena (strike)', en: 'strike price', def: '<p>Cena, za kterou opce dovoluje akcii koupit nebo prodat.</p>', module: 'ukazka' },
+      { id: 'cas-hodnota', term: 'Časová hodnota', en: 'time value', def: '<p>Část prémie nad vnitřní hodnotou.</p>' },
+      { id: 'call', term: 'Call', en: 'call option', def: '<p>Kupní opce.</p>' }
+    ]);
+  }
+</script>
+<script src="../js/core/storage.js"></script>
+<script src="../js/core/sync.js"></script>
+<script src="../js/core/quiz.js"></script>
+<script src="../js/core/blocks.js"></script>
+<script src="../js/core/views.js"></script>
+<script src="../js/core/views-home.js"></script>
+<script src="../js/core/views-lesson.js"></script>
+<script src="../js/core/views-quiz.js"></script>
+<script src="../js/core/views-tools.js"></script>
+<script src="../js/core/app.js"></script>
+</body>
+</html>

@@ -168,7 +168,7 @@
   function correctResponse(inst) {
     if (!inst) return null;
     if (inst.type === 'multi') return inst.answers.slice();
-    if (inst.type === 'num') return K.fmt.num(inst.answer, decimals(inst)).replace(/ /g, '');
+    if (inst.type === 'num') return K.fmt.num(inst.answer, decimals(inst)).replace(/[\s\u00a0\u202f]/g, '');
     return inst.answer;
   }
 

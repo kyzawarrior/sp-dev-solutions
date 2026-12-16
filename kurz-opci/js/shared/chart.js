@@ -41,7 +41,8 @@
     if (mctx) {
       try {
         mctx.font = (weight || 600) + ' ' + FS + 'px ' + (family || 'sans-serif');
-        return mctx.measureText(str).width;
+        /* malá rezerva: vykreslený text se může o pár procent lišit (hinting, jiné písmo) */
+        return mctx.measureText(str).width * 1.04 + 1;
       } catch (e) { /* záloha níže */ }
     }
     return str.length * FS * 0.62;
@@ -197,8 +198,10 @@
       if (Array.isArray(content)) {
         content.forEach(function (seg) {
           if (seg == null) return;
-          if (typeof seg === 'string') read.appendChild(document.createTextNode(seg));
-          else read.appendChild(K.h('span', { class: seg.c || null, text: seg.t }));
+          if (typeof seg === 'string') { read.appendChild(document.createTextNode(seg)); return; }
+          /* druhý řádek odečtu: mezera, aby text (i pro čtečky) nesplýval */
+          if (seg.c === 'w-rd-2' && read.firstChild) read.appendChild(document.createTextNode(' '));
+          read.appendChild(K.h('span', { class: seg.c || null, text: seg.t }));
         });
       }
       return plainOf(content);
@@ -314,18 +317,20 @@
       }
       /* značky na ose x (např. cena XYZ): pilulka v řádku popisků osy, překrývající se dílky se vynechají */
       var axisTaken = [];
+      /* popisky osy x nezajedou pod popisky osy y (roh vlevo dole) */
+      var xLabMin = yAxis ? padL - 3 : 1;
       markers.forEach(function (m) {
         m._lab = null; m._axis = null;
         if (!m.label || m.at !== 'axis') return;
         var tw = textW(m.label, 700, family) + 12;
-        var left = clamp(X(m.x) - tw / 2, 1, W - 1 - tw);
+        var left = clamp(X(m.x) - tw / 2, xLabMin, W - 1 - tw);
         var free = axisTaken.every(function (iv) { return left + tw + 4 <= iv[0] || left >= iv[1] + 4; });
         if (free) { axisTaken.push([left, left + tw]); m._axis = { x: left, y: padT + plotH + 4, w: tw }; }
       });
       /* popisky osy x bez překryvů (hladově zleva) */
       var xs = xTicks.map(function (t) {
         var w = textW(t.l, 500, family), cx = X(t.x);
-        return { t: t, w: w, left: clamp(cx - w / 2, 1, W - 1 - w) };
+        return { t: t, w: w, left: clamp(cx - w / 2, xLabMin, W - 1 - w) };
       }).sort(function (a, b) { return a.left - b.left; });
       var lastR = -Infinity;
       xs.forEach(function (o) {

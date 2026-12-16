@@ -33,7 +33,7 @@
         h('div', null, h('div', { class: 'w-pl-k', text: 'Očekávaný pohyb (1 směrodatná odchylka)' }), big, bigSub),
         sent));
 
-      var chart = K.chart.create(root, {
+      var copt = {
         label: 'Rozdělení ceny XYZ při expiraci (zjednodušeně)',
         caption: 'Zjednodušené normální rozdělení ceny XYZ za zvolený počet dní. Tmavší pásmo ±1σ (asi 68 %), světlejší ±2σ (asi 95 %).',
         idle: 'Táhni prstem po grafu a uvidíš, jak daleko je cena od dneška v násobcích σ.',
@@ -45,7 +45,8 @@
           var z = m > 0 ? (x - st.S) / m : 0;
           return [{ t: 'XYZ ' + f.money(x) + ' → ' }, { t: f.signedMoney(x - st.S) + ' (' + f.signed(z, 1) + 'σ)' }];
         }
-      });
+      };
+      var chart = K.chart.create(root, copt);
 
       var stats = C.stats([
         { key: 'r1', label: 'Pásmo 68 % (±1σ)' },
@@ -84,6 +85,8 @@
 
         var lo = S - 3.3 * m, hi = S + 3.3 * m;
         if (!(m > 0)) { lo = S * 0.9; hi = S * 1.1; }
+        /* krok kříže: ~60 kroků přes graf, nejvýš krok posuvníku ceny */
+        copt.snap = Math.min(sStep, K.chart.niceStep(hi - lo, 60));
         var pdf = function (x) { var z = m > 0 ? (x - S) / m : 0; return Math.exp(-0.5 * z * z); };
         chart.set({
           x: [lo, hi], yMin0: true, minSpan: 0.1,

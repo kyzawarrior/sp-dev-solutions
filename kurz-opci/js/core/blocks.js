@@ -139,6 +139,11 @@
   function closeAll() { open.slice().reverse().forEach(function (d) { d.close(); }); }
 
   /* ================= Pojmy ze slovníku (bottom sheet) ================= */
+  /** Anglický název ukaž jen tehdy, když už není v závorce v českém názvu. */
+  function showEn(t) {
+    if (!t || !t.en) return false;
+    return textOf(t.term || '').toLowerCase().indexOf(String(t.en).toLowerCase()) < 0;
+  }
   var glossaryFocus = null;
   function moduleOfTerm(t) {
     var m = t && t.module ? K.getModule(t.module) : null;
@@ -148,7 +153,7 @@
     var t = K.terms[id];
     if (!t) return null;
     var body = [];
-    if (t.en) body.push(h('p', { class: 'term-en' }, 'anglicky ', h('span', { lang: 'en', text: t.en })));
+    if (showEn(t)) body.push(h('p', { class: 'term-en' }, 'anglicky ', h('span', { lang: 'en', text: t.en })));
     body.push(h('div', { class: 'term-def', html: t.def || '' }));
     var m = moduleOfTerm(t);
     var actions = [{ label: 'Otevřít ve slovníku', kind: 'ghost', href: '#slovnik', value: 'gl' }];
@@ -400,6 +405,7 @@
     confirm: confirmDlg,
     closeAll: closeAll,
     openTerm: openTerm,
+    showEn: showEn,
     takeGlossaryFocus: function () { var g = glossaryFocus; glossaryFocus = null; return g; }
   };
   K.blocks = {

@@ -57,7 +57,7 @@
     syncLine: function (cls) {
       return h('p', { class: 'sync-line ' + (cls || '') },
         h('span', { class: 'sync-dot', 'aria-hidden': 'true' }),
-        h('span', { 'data-sync': '', text: K.sync.text() }));
+        h('span', { 'data-sync-text': '', text: K.sync.text() }));
     },
 
     /** Odkaz vypadající jako tlačítko. */
@@ -116,7 +116,7 @@
   /* Živá aktualizace stavu synchronizace ve všech řádcích. */
   K.on('sync', function () {
     var t = K.sync.text();
-    document.querySelectorAll('[data-sync]').forEach(function (el) { el.textContent = t; });
+    document.querySelectorAll('[data-sync-text]').forEach(function (el) { el.textContent = t; });
     document.documentElement.setAttribute('data-sync', K.sync.status());
   });
 

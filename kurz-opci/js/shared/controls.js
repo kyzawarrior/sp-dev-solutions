@@ -51,6 +51,8 @@
   function days(n) { return K.fmt.short(n, 0) + K.NBSP + plural(n, 'den', 'dny', 'dní'); }
   function contracts(n) { return K.fmt.short(n, 0) + K.NBSP + plural(n, 'kontrakt', 'kontrakty', 'kontraktů'); }
   function shares(n) { return K.fmt.short(n, 0) + K.NBSP + plural(n, 'akcie', 'akcie', 'akcií'); }
+  /** 4. pád (koupit/prodat …): 1 akcii, 2 akcie, 100 akcií. */
+  function sharesAcc(n) { return K.fmt.short(n, 0) + K.NBSP + plural(n, 'akcii', 'akcie', 'akcií'); }
   /** Třída pro barvu zisku/ztráty: 'profit' | 'loss' | ''. */
   function tone(x, eps) {
     eps = eps == null ? 0.005 : eps;
@@ -278,8 +280,15 @@
       v = Math.min(max, Math.max(min, v));
       return K.round(v, Math.max(dec, decimalsOf(step)));
     }
+    /* šířka pole (v ch) u řádkové varianty: výchozí 6 znaků, u delších hodnot se pole rozšíří (nikdy nezúží) */
+    var chars = 6;
+    function fit(text) {
+      var n = Math.min(14, String(text).length);
+      if (n > chars) { chars = n; el.style.setProperty('--w-st-ch', String(chars)); }
+    }
     function render() {
       input.value = fmt(value);
+      fit(input.value);
       input.removeAttribute('aria-invalid');
       minus.setAttribute('aria-disabled', value <= min + 1e-9 ? 'true' : 'false');
       plus.setAttribute('aria-disabled', value >= max - 1e-9 ? 'true' : 'false');
@@ -299,6 +308,7 @@
     minus.addEventListener('click', function () { if (minus.getAttribute('aria-disabled') !== 'true') bump(-1); });
     plus.addEventListener('click', function () { if (plus.getAttribute('aria-disabled') !== 'true') bump(1); });
     input.addEventListener('input', function () {
+      fit(input.value);
       var v = K.fmt.parseNum(input.value);
       if (isFinite(v) && v >= min - 1e-9 && v <= max + 1e-9) {
         input.removeAttribute('aria-invalid');
@@ -352,7 +362,11 @@
     });
     return {
       el: el,
-      set: function (key, text, t) { var m = map[key]; if (m) setText(m.v, text, t || ''); },
+      /* dlouhá hodnota (např. −10 100,00 $) dostane menší písmo, aby se nezalomila uprostřed čísla */
+      set: function (key, text, t) {
+        var m = map[key];
+        if (m) setText(m.v, text, (t || '') + (String(text == null ? '' : text).length > 11 ? ' is-long' : ''));
+      },
       label: function (key, text) { var m = map[key]; if (m) setText(m.k, text); },
       sub: function (key, text) {
         var m = map[key];
@@ -367,7 +381,7 @@
 
   K.ctl = {
     num: num, oneOf: oneOf, isObj: isObj, arr: arr, clone: clone, decimalsOf: decimalsOf,
-    plural: plural, days: days, contracts: contracts, shares: shares, tone: tone,
+    plural: plural, days: days, contracts: contracts, shares: shares, sharesAcc: sharesAcc, tone: tone,
     once: once, doneFn: doneFn, frame: frame, icon: icon, root: root, setText: setText,
     slider: slider, seg: seg, chips: chips, stepper: stepper, stats: stats
   };

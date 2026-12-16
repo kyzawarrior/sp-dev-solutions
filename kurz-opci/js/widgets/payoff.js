@@ -62,7 +62,13 @@
       var presets = rawPresets.map(function (p) { return { name: String(p.name || 'Předvolba'), legs: normLegs(p.legs) }; })
         .filter(function (p) { return p.legs.length; });
       var initial = normLegs(rawLegs);
-      var activePreset = null;
+      /* čip předvolby je stisknutý, když pozice přesně odpovídá některé předvolbě */
+      function matchPreset(list) {
+        var key = JSON.stringify(list);
+        for (var i = 0; i < presets.length; i++) if (JSON.stringify(presets[i].legs) === key) return i;
+        return null;
+      }
+      var activePreset = matchPreset(initial);
       if (!initial.length && presets.length) { initial = C.clone(presets[0].legs); activePreset = 0; }
       if (!initial.length) initial = [normLeg({ kind: 'call', side: 'long', strike: roundStrike(spot) })];
       var legs = C.clone(initial);
@@ -151,7 +157,7 @@
         var resetBtn = h('button', { type: 'button', class: 'btn btn-s btn-ghost' }, C.icon('reset', 18), 'Obnovit');
         resetBtn.addEventListener('click', function () {
           legs = C.clone(initial);
-          activePreset = presets.length && !normLegs(rawLegs).length ? 0 : null;
+          activePreset = matchPreset(initial);
           if (chips) chips.set(activePreset, true);
           openIdx = legs.length === 1 ? 0 : -1;
           done(); rebuildLegs(); update();

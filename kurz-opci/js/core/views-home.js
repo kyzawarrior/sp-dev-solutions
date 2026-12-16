@@ -188,8 +188,10 @@
         if (xa === xb) stroke('M' + xa + ' ' + ya + 'V' + yb, b0.part, faded);
         else {
           var dx = Math.abs(xb - xa), mid = (ya + yb) / 2, y1 = mid - dx / 2, y2 = mid + dx / 2;
-          stroke('M' + xa + ' ' + ya + 'V' + y1, a0.part, faded);
-          stroke('M' + xa + ' ' + y1 + 'L' + xb + ' ' + y2 + 'V' + yb, b0.part, faded);
+          // úseky se nepřekrývají (useknuté konce), aby průsvitná linka neměla tmavší místa;
+          // barva se mění rovným řezem těsně před ohybem
+          stroke('M' + xa + ' ' + ya + 'V' + (y1 - 1), a0.part, faded);
+          stroke('M' + xa + ' ' + (y1 - 1) + 'V' + y1 + 'L' + xb + ' ' + y2 + 'V' + yb, b0.part, faded);
         }
       }
       stations.forEach(function (s, j) {
@@ -270,8 +272,7 @@
     if (st.done === st.total) {
       return K.prog.finalPassed() ? 'Kurz máš hotový. Gratulujeme!' : 'Všechny lekce hotové. Zbývá závěrečný test.';
     }
-    var m = ct && ct.mid ? K.getModule(ct.mid) : null;
-    return 'Hotovo ' + st.done + ' z ' + V.lessonsWord(st.total) + (m ? ' · teď: ' + m.title : '');
+    return 'Hotovo ' + st.done + ' z ' + V.lessonsWord(st.total) + (st.streak > 1 ? ' · série ' + st.streak + ' ' + V.plural(st.streak, 'den', 'dny', 'dní') : '');
   }
   function howCard() {
     var mods = K.modules;
@@ -287,7 +288,16 @@
         li('Po každé lekci <strong>mini-test o 5 otázkách</strong>.'),
         li('<strong>' + pm + ' správně = splněno</strong> a odemkne se další stanice.'),
         li('Postup se <strong>ukládá</strong> sám, můžeš kdykoli odejít.')),
-      V.btn('#lekce-' + mods[0].id, 'Začít první lekci', 'btn-primary btn-block btn-go'));
+      startBtn('how-go'));
+  }
+  /** „Začít první lekci“: na telefonu v hlavičce nad mapou, na širokém displeji v kartě „Jak kurz funguje“ (řeší CSS). */
+  function startBtn(cls) {
+    var m = K.modules[0];
+    return h('a', { class: 'btn btn-primary btn-block btn-go ' + cls, href: '#lekce-' + m.id },
+      h('span', { class: 'go-txt' },
+        h('span', { class: 'go-main', text: 'Začít první lekci' }),
+        h('span', { class: 'go-sub', text: 'Lekce 1 · ' + m.title + ' · ' + V.minutes(m) })),
+      icon('next', 22));
   }
   function continueBtn(ct) {
     if (!ct) return null;
@@ -332,7 +342,8 @@
 
     var head = h('div', { class: 'home-head' },
       h('h1', { tabindex: '-1', text: 'Obchodování s opcemi' }),
-      h('p', { class: 'home-status', text: statusLine(st, ct, first) }));
+      h('p', { class: 'home-status', text: statusLine(st, ct, first) }),
+      mods.length ? (first ? startBtn('go-first') : continueBtn(ct)) : null);
     var mapBox = h('section', { class: 'home-map', 'aria-label': 'Mapa kurzu' });
     if (mods.length) {
       map = buildMap(stationsData());
@@ -343,7 +354,7 @@
         [V.btn('#laborator', 'Otevřít laboratoř', 'btn-primary')]));
     }
     var panel = h('div', { class: 'home-panel' },
-      mods.length ? (first ? howCard() : continueBtn(ct)) : null,
+      first ? howCard() : null,
       mods.length ? statsRow(st) : null,
       linksGrid(st));
     var main = h('main', { id: 'main', class: 'home' }, h('div', { class: 'home-grid' }, head, mapBox, panel));
