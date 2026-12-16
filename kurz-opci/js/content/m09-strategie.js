@@ -432,7 +432,7 @@
           q: 'Při jaké ceně akcie má koupený motýlek z callů 95/100/105 při expiraci maximální zisk?',
           options: ['Přesně 100 $, na středním striku', 'Kdekoli mezi 95 a 105 $ stejně', 'Pod 95 $ nebo nad 105 $', 'Na obou bodech zvratu'],
           answer: 0,
-          explain: 'Při ceně 100 $ má hodnotu jen koupený call 95 (5 $) a prodané cally propadnou. Čím dál od 100 $, tím menší zisk, a pod 95 nebo nad 105 $ ztratíš zaplacený debet. Stejný zisk v celém pásmu má iron condor, ne motýlek.' },
+          explain: 'Při ceně 100 $ má hodnotu jen koupený call 95 (5 $) a prodané cally propadnou. Čím dál od 100 $, tím menší zisk. Pod 95 nebo nad 105 $ ztratíš zaplacený debet. Stejný zisk v celém pásmu má iron condor, ne motýlek.' },
         { id: 'q10', type: 'tf',
           q: 'Iron condor může při expiraci prodělat na obou stranách zároveň – na putech i na callech.',
           answer: false,
@@ -455,7 +455,7 @@
           q: 'Den před výsledky hospodaření koupíš ATM straddle. Druhý den se akcie pohne o méně, než kolik straddle stál, a IV prudce klesne. Jak obchod nejspíš dopadne?',
           options: ['Ztrátou: pohyb nepokryl prémii a pokles IV opce zlevnil', 'Ziskem: straddle vydělává na pohybu kterýmkoli směrem', 'Přesně na nule: zisk callu vyrovná ztrátu putu', 'Ziskem: pokles IV koupené opce zdražuje'],
           answer: 0,
-          explain: 'Po výsledcích IV spadne (IV crush) a obě opce ztratí většinu časové hodnoty. Zbude hlavně vnitřní hodnota, a ta je menší než zaplacená prémie, protože se akcie pohnula o méně, než straddle stál. Kupující proto potřebuje pohyb větší, než trh čekal.' }
+          explain: 'Po výsledcích IV spadne (IV crush) a obě opce ztratí většinu časové hodnoty. Zbude hlavně vnitřní hodnota. Ta je menší než zaplacená prémie, protože se akcie pohnula o méně, než straddle stál. Kupující proto potřebuje pohyb větší, než trh čekal.' }
       ]
     }
   }));

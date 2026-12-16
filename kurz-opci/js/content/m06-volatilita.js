@@ -167,6 +167,7 @@
             '<li><strong>Beze změny, IV na 35 %:</strong> −263 $. Tolik stojí samotný propad IV a jeden den času.</li>' +
             '<li><strong>+3 %, IV zůstane 80 %:</strong> +141 $. Takhle by obchod dopadl bez propadu IV.</li>' +
             '<li><strong>+10 %, IV na 35 %:</strong> +564 $. Dost velký pohyb propad IV přebije.</li></ul>' +
+            '<p>V rozkladu si všimni řádku „Zbytek“: tady je velký, u skoku o 10 % přes 139 $. IV se změnila o 45 bodů a při tak velkých změnách řecká písmena ujíždějí. Čísla v seznamu jsou proto z přesného přecenění, z řádku „Skutečnost“.</p>' +
             '<p>Aby call den po výsledcích vyšel aspoň na nulu, musela by XYZ vyrůst zhruba na 103,90 $. A nepomohla by ani sázka na pohyb oběma směry: straddle 100 by před výsledky stál 8,83 $ a druhý den (XYZ 103 $, IV 35 %) jen 4,43 $, ztratil by tedy skoro polovinu.</p>' },
           { type: 'callout', variant: 'key', html: '<p>U výsledků hospodaření nestačí trefit směr. Kupující opce potřebuje pohyb větší, než trh už zaplatil v ceně opce. Prodávající na propadu IV vydělává – ale jen do chvíle, kdy akcie skočí víc, než trh čekal.</p>' }
         ]
