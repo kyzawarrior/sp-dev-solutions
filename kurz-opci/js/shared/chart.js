@@ -262,7 +262,7 @@
       var markers = (data.markers || []).filter(function (m) {
         return m && finite(m.x) && m.x >= x0 - 1e-9 && m.x <= x1 + 1e-9;
       });
-      var nLab = markers.filter(function (m) { return m.label; }).length;
+      var nLab = markers.filter(function (m) { return m.label && m.at !== 'axis'; }).length;
       var rows = nLab === 0 ? 0 : (nLab === 1 ? 1 : 2);
       var padT = rows ? rows * ROW_H + 6 : 12;
       var padB = 24;
@@ -312,6 +312,16 @@
         var xd = decimalsFor(xt.step);
         xTicks = xt.ticks.map(function (v) { return { x: v, l: fmtX(v, xd) }; });
       }
+      /* značky na ose x (např. cena XYZ): pilulka v řádku popisků osy, překrývající se dílky se vynechají */
+      var axisTaken = [];
+      markers.forEach(function (m) {
+        m._lab = null; m._axis = null;
+        if (!m.label || m.at !== 'axis') return;
+        var tw = textW(m.label, 700, family) + 12;
+        var left = clamp(X(m.x) - tw / 2, 1, W - 1 - tw);
+        var free = axisTaken.every(function (iv) { return left + tw + 4 <= iv[0] || left >= iv[1] + 4; });
+        if (free) { axisTaken.push([left, left + tw]); m._axis = { x: left, y: padT + plotH + 4, w: tw }; }
+      });
       /* popisky osy x bez překryvů (hladově zleva) */
       var xs = xTicks.map(function (t) {
         var w = textW(t.l, 500, family), cx = X(t.x);
@@ -320,6 +330,7 @@
       var lastR = -Infinity;
       xs.forEach(function (o) {
         if (o.left < lastR + 8) return;
+        if (axisTaken.some(function (iv) { return o.left < iv[1] + 6 && o.left + o.w > iv[0] - 6; })) return;
         lastR = o.left + o.w;
         gAxis.appendChild(S('text', { class: 'w-ch-t w-ch-tick', x: f1(o.left + o.w / 2), y: f1(padT + plotH + 17), 'text-anchor': 'middle', text: o.t.l }));
       });
@@ -409,7 +420,7 @@
       /* popisky značek v horním pásu: řádek 0 (nahoře), jinak řádek 1, jinak vynechat */
       var occupied = [[], []];
       markers.forEach(function (m) {
-        if (!m.label || !rows) return;
+        if (!m.label || !rows || m.at === 'axis') return;
         var tw = textW(m.label, 700, family) + 12;
         var cx = X(m.x);
         var left = clamp(cx - tw / 2, 1, W - 1 - tw);
@@ -423,8 +434,9 @@
         var cls = MARKER_CLS[m.kind] || 'muted';
         var cx = f1(X(m.x));
         var top = m._lab ? m._lab.y + PILL_H : padT;
+        var bottom = m._axis ? m._axis.y : padT + plotH;
         if (m.kind !== 'be' || !hasZero) {
-          gMk.appendChild(S('line', { class: 'w-ch-mline is-' + cls, x1: cx, x2: cx, y1: f1(top), y2: f1(padT + plotH) }));
+          gMk.appendChild(S('line', { class: 'w-ch-mline is-' + cls, x1: cx, x2: cx, y1: f1(top), y2: f1(bottom) }));
         } else if (m._lab) {
           gMk.appendChild(S('line', { class: 'w-ch-mline is-be', x1: cx, x2: cx, y1: f1(top), y2: f1(padT) }));
         }
@@ -444,14 +456,19 @@
         var pick = null;
         for (var i = 0; i < fr.length && !pick; i++) {
           var px = padL + plotW * fr[i];
-          var dx = invX(px);
-          var py = Y(yAtPts(o.p, dx));
-          var cands = [{ x: px - tw / 2, y: py - th - 6, w: tw, h: th }, { x: px - tw / 2, y: py + 6, w: tw, h: th }];
+          var lo = Infinity, hi = -Infinity;
+          for (var q = 0; q <= 6; q++) {
+            var yy = Y(yAtPts(o.p, invX(px - tw / 2 - 2 + (tw + 4) * q / 6)));
+            if (yy < lo) lo = yy;
+            if (yy > hi) hi = yy;
+          }
+          var cands = [{ x: px - tw / 2, y: lo - th - 3, w: tw, h: th }, { x: px - tw / 2, y: hi + 3, w: tw, h: th }];
           for (var c = 0; c < cands.length; c++) {
             var bx = cands[c];
             if (bx.x < padL + 2 || bx.x + bx.w > padL + plotW - 2 || bx.y < padT + 1 || bx.y + bx.h > padT + plotH - 1) continue;
             if (boxes.some(function (b) { return hit(bx, b); })) continue;
             var clash = series.some(function (other) {
+              if (other === o) return false;
               for (var k = 0; k <= 4; k++) {
                 var sx = invX(bx.x + bx.w * k / 4);
                 var sy = Y(yAtPts(other.p, sx));
@@ -473,11 +490,12 @@
 
       /* popisky značek (pilulky) */
       markers.forEach(function (m) {
-        if (!m._lab) return;
+        var L = m._lab || m._axis;
+        if (!L) return;
         var cls = MARKER_CLS[m.kind] || 'muted';
         var g = S('g', { class: 'w-ch-pill is-' + cls });
-        g.appendChild(S('rect', { x: f1(m._lab.x), y: f1(m._lab.y), width: f1(m._lab.w), height: PILL_H, rx: 9 }));
-        g.appendChild(S('text', { class: 'w-ch-t', x: f1(m._lab.x + m._lab.w / 2), y: f1(m._lab.y + 13), 'text-anchor': 'middle', text: m.label }));
+        g.appendChild(S('rect', { x: f1(L.x), y: f1(L.y), width: f1(L.w), height: PILL_H, rx: 9 }));
+        g.appendChild(S('text', { class: 'w-ch-t', x: f1(L.x + L.w / 2), y: f1(L.y + 13), 'text-anchor': 'middle', text: m.label }));
         svg.appendChild(g);
       });
       markers.forEach(function (m) {

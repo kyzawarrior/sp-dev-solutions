@@ -159,3 +159,40 @@
   paint-order: stroke; stroke: var(--w-chart-bg); stroke-width: 4px; stroke-linejoin: round;
 }
 .w-ch-slab.is-blue { fill: var(--link); }
+
+/* ---------- Tabulky ve widgetech ---------- */
+.w-table { background: var(--bg); border-radius: var(--radius-s); padding: 4px 12px 8px; }
+.w-table table { font-size: calc(15px * var(--fs)); }
+.w-table caption { caption-side: top; text-align: left; padding: 8px 0 4px; }
+.w-table th, .w-table td { padding: 8px 6px; }
+.w-table tr:last-child td { border-bottom: 0; }
+.w-table td.profit, .w-table td.loss { font-weight: 700; }
+.w-table tr.is-me td { background: var(--amber-tint); font-weight: 700; }
+.w-table tr.is-me td:first-child { border-radius: 8px 0 0 8px; }
+.w-table tr.is-me td:last-child { border-radius: 0 8px 8px 0; }
+
+/* ---------- payoff: nohy pozice ---------- */
+.w-leg-list { display: grid; gap: 8px; }
+.w-leg { background: var(--bg); border-radius: var(--radius-s); }
+.w-leg-head { display: flex; align-items: center; gap: 2px; padding-right: 2px; }
+.w-leg-head.is-static { padding: 12px 14px; gap: 12px; font-weight: 700; }
+.w-leg-tog {
+  flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 12px;
+  min-height: 48px; padding: 10px 12px 10px 14px; border: 0; background: transparent; color: var(--ink);
+  text-align: left; font-weight: 700; font-size: calc(16px * var(--fs)); line-height: 1.3; cursor: pointer;
+  border-radius: var(--radius-s);
+}
+.w-leg-tog.is-static { cursor: default; }
+.w-leg-t { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.w-leg-dot { flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--ink); box-sizing: border-box; }
+.w-leg.is-short .w-leg-dot { background: transparent; border: 3.5px solid var(--ink); }
+.w-leg-chev {
+  flex: none; width: 10px; height: 10px; margin: 0 6px 4px 4px;
+  border-right: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor; transform: rotate(45deg);
+}
+.w-leg-tog[aria-expanded=true] .w-leg-chev { transform: rotate(225deg); margin-bottom: -4px; }
+@media (prefers-reduced-motion: no-preference) { .w-leg-chev { transition: transform .15s ease; } }
+.w-leg-rm { flex: none; color: var(--muted); }
+.w-leg-rm:hover { color: var(--loss); }
+.w-leg-body { display: grid; gap: 12px; padding: 2px 12px 14px; }
+.w-leg-body[hidden] { display: none; }

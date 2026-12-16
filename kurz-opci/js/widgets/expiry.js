@@ -177,7 +177,7 @@
         if (chart) {
           var markers = [];
           if (be != null) markers.push({ x: be, label: 'BZ ' + f.num(be), kind: 'be' });
-          markers.push({ x: st.strike, label: 'strike ' + f.short(st.strike), kind: 'strike' });
+          markers.push({ x: st.strike, label: 'strike ' + f.short(st.strike), kind: 'strike', at: 'axis' });
           chart.set({
             x: [lo, hi], zero: true, minSpan: 100,
             series: [{ pnl: true, fn: function (x) { return K.payoff.pnlAtExpiry(legs, x); }, kinks: [st.strike] }],
