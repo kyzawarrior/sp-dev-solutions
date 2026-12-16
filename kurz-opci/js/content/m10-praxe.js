@@ -366,7 +366,7 @@
           var left = K.round(acct * (100 - loss) / 100, 2), lost = K.round(acct - left, 2);
           var need = K.round(lost / left * 100, 1);
           return { type: 'num',
-            q: 'Účet s ' + K.fmt.money(acct, 0) + ' ztratil ' + loss + nbsp + '% a má teď ' + K.fmt.money(left, 0) + '. O kolik procent musí vyrůst, aby se vrátil na ' + K.fmt.money(acct, 0) + '? (v %, zaokrouhli na jedno desetinné místo)',
+            q: 'Na účtu bylo ' + K.fmt.money(acct, 0) + '. Po ztrátě ' + loss + nbsp + '% na něm zbývá ' + K.fmt.money(left, 0) + '. O kolik procent musí účet vyrůst, aby se vrátil na ' + K.fmt.money(acct, 0) + '? (v %, zaokrouhli na jedno desetinné místo)',
             answer: need, tol: 0.05, unit: '%',
             explain: 'Potřebuješ vydělat ' + K.fmt.money(lost, 0) + ' ze zbylých ' + K.fmt.money(left, 0) + ': ' + K.fmt.num(lost, 0) + ' / ' + K.fmt.num(left, 0) + ' = ' + K.fmt.pct(lost / left, 1) + '. Potřebný zisk je vždy větší než ztráta, protože se počítá z menší částky.' };
         } },

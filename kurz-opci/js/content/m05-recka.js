@@ -74,9 +74,9 @@
   var divS = S0 - 1 * Math.exp(-R * 15 / 365);   // dividenda 1 $ vyplacená za 15 dní (stejně jako v lekci 4)
   function arrow(a, b) { return f.num(a) + ' → ' + f.money(b); }
   var rowsRho = [
-    ['Sazba 4 → 5 %, 30 dní', arrow(px('call', 100, 30), px('call', 100, 30, { r: 0.05 })), arrow(px('put', 100, 30), px('put', 100, 30, { r: 0.05 }))],
-    ['Sazba 4 → 5 %, 1 rok', arrow(px('call', 100, 365), px('call', 100, 365, { r: 0.05 })), arrow(px('put', 100, 365), px('put', 100, 365, { r: 0.05 }))],
-    ['Dividenda 1 $, 30 dní', arrow(px('call', 100, 30), px('call', 100, 30, { S: divS })), arrow(px('put', 100, 30), px('put', 100, 30, { S: divS }))]
+    ['Sazba 4 → 5 %, expirace 30 dní', arrow(px('call', 100, 30), px('call', 100, 30, { r: 0.05 })), arrow(px('put', 100, 30), px('put', 100, 30, { r: 0.05 }))],
+    ['Sazba 4 → 5 %, expirace 1 rok', arrow(px('call', 100, 365), px('call', 100, 365, { r: 0.05 })), arrow(px('put', 100, 365), px('put', 100, 365, { r: 0.05 }))],
+    ['Dividenda 1 $, expirace 30 dní', arrow(px('call', 100, 30), px('call', 100, 30, { S: divS })), arrow(px('put', 100, 30), px('put', 100, 30, { S: divS }))]
   ];
 
   /* Krok 8: příklad pozice (2 koupené cally 100 + 1 prodaný put 100) — hodnoty za kontrakt */
@@ -209,7 +209,7 @@
         blocks: [
           { type: 'text', html: '<p><span class="term" data-term="rho">Rhó</span> říká, o kolik se změní cena opce, když úroková sazba vzroste o 1 procentní bod. Cally mají rhó kladné, puty záporné. Důvod znáš z minulé lekce: s callem zaplatíš strike až později a peníze ti mezitím vydělávají úrok.</p>' +
             '<p>U krátkých opcí je rhó zanedbatelné. Call 100 s expirací za 30 dní má rhó 0,04 $: kdyby sazba vzrostla ze 4 na 5 %, zdražil by z 3,59 na 3,63 $. Jediný den théty s ním pohne víc. U opcí s expirací za rok už rhó znát je.</p>' },
-          { type: 'table', caption: 'Call a put 100 na XYZ (100 $, IV 30 %): cena za akcii před změnou a po ní', head: ['Co se změní (expirace)', 'Call 100', 'Put 100'], num: [1, 2], rows: rowsRho,
+          { type: 'table', caption: 'Call a put 100 na XYZ (100 $, IV 30 %): cena za akcii před změnou a po ní', head: ['Co se změní', 'Call 100', 'Put 100'], num: [1, 2], rows: rowsRho,
             note: 'Dividenda: XYZ vyplatí 1 $ na akcii zhruba v polovině doby do expirace (stejný příklad jako v lekci 4).' },
           { type: 'text', html: '<p>U dividend je to podobně jednoduché. V <span class="term" data-term="ex-dividend">ex-dividendový den</span> akcie zlevní zhruba o dividendu, kterou držitel opce nedostane. Očekávaná dividenda proto call zlevňuje a put zdražuje. Trh ji do cen započítává dopředu, takže opce se výrazněji pohnou hlavně tehdy, když firma dividendu nečekaně zvýší, sníží nebo zruší.</p>' },
           { type: 'callout', variant: 'key', html: '<p>U opcí do pár měsíců rozhodují delta, gama, théta a vega. Rhó sleduj u opcí s expirací za rok a víc, a hlavně když se sazby výrazně mění – jako v roce 2022, kdy americká centrální banka zvedla sazby z blízkosti nuly na víc než 4 %.</p>' }
