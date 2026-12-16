@@ -249,6 +249,9 @@ body { min-height: 100vh; min-height: 100dvh; }
 [hidden] { display: none !important; }
 [tabindex="-1"]:focus { outline: none; }
 a { text-underline-offset: 3px; }
+/* Ovládací prvky: rychlé dvojí klepnutí nepřiblíží stránku (iOS) a klepnutí reaguje hned.
+   Posuvníky a grafy si nechávají vlastní touch-action (base.css, widgets.css). */
+a, button, summary, label, input, select, textarea, [role=button], .term { touch-action: manipulation; }
 
 /* ---------- Start (statický první obraz) ---------- */
 .boot { min-height: 70vh; display: grid; place-content: center; gap: 8px; padding: 24px var(--gutter-r) 24px var(--gutter); text-align: center; }
@@ -627,6 +630,14 @@ h2.q-text { font-size: clamp(21px, 5.6vw, 27px); font-weight: 800; line-height: 
 .q-num-label { display: block; margin: 0 0 6px; font-weight: 700; }
 .q-num-row { display: flex; align-items: center; gap: 10px; }
 input.q-input { max-width: 13em; font-size: max(20px, calc(20px * var(--fs))); font-weight: 700; font-variant-numeric: tabular-nums; }
+.q-num-row input.q-input { flex: 1 1 auto; min-width: 0; }
+/* „+/−“: číselná klávesnice iPhonu nemá minus */
+.q-sign {
+  flex: none; min-width: 48px; min-height: 48px; padding: 0 10px;
+  border: 0; border-radius: var(--radius-s); background: var(--surface-2); color: var(--ink);
+  font-weight: 800; font-size: calc(18px * var(--fs)); line-height: 1; white-space: nowrap; cursor: pointer;
+}
+.q-sign:hover { background: var(--line); }
 .q-unit { font-weight: 800; font-size: calc(20px * var(--fs)); }
 .q-num-hint { margin: 6px 0 0; color: var(--muted); font-size: calc(14px * var(--fs)); }
 .q-err { margin: 6px 0 0; color: var(--loss); font-weight: 700; }
@@ -655,6 +666,7 @@ input.q-input.is-wrong { border-color: var(--loss-fill); background: var(--loss-
 .qz-intro > .btn { margin-top: 10px; }
 .qz-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin: 0 0 18px; }
 .qz-count { margin: 0; color: var(--muted); font-weight: 700; }
+h1.qz-count { font-size: calc(17px * var(--fs)); line-height: 1.55; letter-spacing: normal; }
 .qz-dots { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
 .qz-dots li { width: 12px; height: 12px; margin: 0; border-radius: 50%; background: var(--surface-2); }
 .qz-dots li.is-cur { background: var(--ink); }
@@ -2940,7 +2952,7 @@ html.has-dialog { overflow: hidden; }
       });
       root.appendChild(ticket);
 
-      var exTitle = h('h4', { class: 'w-sec-t' });
+      var exTitle = h('h3', { class: 'w-sec-t' });
       var exText = h('p', { class: 'w-sentence' });
       var explain = h('div', { class: 'w-panel w-an-ex', 'aria-live': 'polite' }, exTitle, exText);
       root.appendChild(explain);
@@ -3361,7 +3373,7 @@ html.has-dialog { overflow: hidden; }
 
       /* --- nohy pozice --- */
       var legsSec = h('div', { class: 'w-sec w-legs' });
-      var legsHead = h('h4', { class: 'w-sec-t' });
+      var legsHead = h(cfg.title ? 'h4' : 'h3', { class: 'w-sec-t' }); // pod nadpisem kroku (h2) bez přeskočené úrovně
       var legsList = h('div', { class: 'w-leg-list' });
       legsSec.appendChild(legsHead);
       legsSec.appendChild(legsList);
@@ -3785,7 +3797,7 @@ html.has-dialog { overflow: hidden; }
       var gRows = {};
       var gNote = null;
       if (greeks.length) {
-        var gs = h('div', { class: 'w-sec w-greeks' }, h('h4', { class: 'w-sec-t', text: 'Řecká písmena' }));
+        var gs = h('div', { class: 'w-sec w-greeks' }, h('h3', { class: 'w-sec-t', text: 'Řecká písmena' }));
         greeks.forEach(function (g) {
           var v = h('span', { class: 'w-greek-v' });
           var n = h('span', { class: 'w-greek-n' });
@@ -4008,7 +4020,7 @@ html.has-dialog { overflow: hidden; }
           h('span', { class: 'w-leg-dot', 'aria-hidden': 'true' }), h('span', { text: P.describe(shown) })));
       });
       root.appendChild(h('div', { class: 'w-sec' },
-        h('h4', { class: 'w-sec-t', text: 'Pozice' }),
+        h('h3', { class: 'w-sec-t', text: 'Pozice' }),
         posList,
         h('p', { class: 'w-note', text: 'Start: XYZ ' + f.money(S0) + ', IV ' + f.pct(iv0, 0) + ', úrok ' + f.short(r * 100, 2) + K.NBSP + '%. Prémie spočítal model (za akcii).' })));
 
@@ -4067,7 +4079,7 @@ html.has-dialog { overflow: hidden; }
           tb.appendChild(tr);
         });
         root.appendChild(h('div', { class: 'w-sec' },
-          h('h4', { class: 'w-sec-t', text: 'Odhad pomocí řeckých písmen' }),
+          h('h3', { class: 'w-sec-t', text: 'Odhad pomocí řeckých písmen' }),
           h('div', { class: 'scroll w-table w-bd' }, h('table', null,
             h('thead', null, h('tr', null, h('th', { text: 'Složka' }), h('th', { class: 'n', text: 'Za pozici' }))), tb)),
           h('p', { class: 'w-note', text: 'Řecká písmena jsou jen místní odhad: při velkém pohybu ceny nebo blízko expirace roste zbytek.' })));
@@ -4792,7 +4804,7 @@ html.has-dialog { overflow: hidden; }
       /* --- tabulka ztrát v řadě --- */
       var tbody = h('tbody');
       root.appendChild(h('div', { class: 'w-sec' },
-        h('h4', { class: 'w-sec-t', text: 'Kolik ztrát v řadě tě připraví o polovinu účtu' }),
+        h('h3', { class: 'w-sec-t', text: 'Kolik ztrát v řadě tě připraví o polovinu účtu' }),
         h('div', { class: 'scroll w-table' }, h('table', null,
           h('thead', null, h('tr', null, h('th', { text: 'Riziko na obchod' }), h('th', { class: 'n', text: 'Ztrát v řadě do −50 %' }))), tbody)),
         h('p', { class: 'w-note', text: 'Každá ztráta odečte stanovené procento z aktuálního zůstatku: n = ln 0,5 / ln(1 − riziko), zaokrouhleno nahoru.' })));
@@ -4912,7 +4924,7 @@ html.has-dialog { overflow: hidden; }
     { id: 'black-scholes', term: 'Model Black–Scholes (Black–Scholes model)', en: 'Black–Scholes model', module: 'cena',
       def: '<p>Matematický model z roku 1973, který z ceny podkladu, striku, času do expirace, volatility a úrokové sazby spočítá teoretickou cenu evropské opce (rozšířená verze počítá i s dividendami). Předpokládá mimo jiné konstantní volatilitu; v praxi se často používá obráceně – k výpočtu IV z tržních cen.</p>' },
     { id: 'parita', term: 'Parita put–call (put–call parity)', en: 'put–call parity', module: 'cena',
-      def: '<p>Vztah mezi cenou evropského callu (C) a putu (P) se stejným strikem a expirací: C − P = S − K · e<sup>−rT</sup> (bez dividend). Kdyby neplatil, dalo by se bez rizika vydělat (arbitráž), a proto ho trh udržuje.</p>' },
+      def: '<p>Vztah mezi cenou evropského callu (C) a putu (P) se stejným strikem a expirací: <span class="nowrap">C − P = S − K · e<sup>−r·T</sup></span> (bez dividend; r je úroková sazba, T doba do expirace v letech). Kdyby neplatil, dalo by se bez rizika vydělat (arbitráž), a proto ho trh udržuje.</p>' },
 
     /* ---------- Lekce 5: Řecká písmena ---------- */
     { id: 'recka-pismena', term: 'Řecká písmena (greeks)', en: 'the Greeks', module: 'recka',
@@ -4980,7 +4992,7 @@ html.has-dialog { overflow: hidden; }
     { id: 'strangle', term: 'Strangle', en: 'strangle', module: 'strategie',
       def: '<p>Koupě OTM callu a OTM putu se stejnou expirací. Je levnější než straddle, ale potřebuje větší pohyb: dolní bod zvratu = strike putu − celková prémie, horní = strike callu + celková prémie.</p>' },
     { id: 'iron-condor', term: 'Iron condor', en: 'iron condor', module: 'strategie',
-      def: '<p>Kombinace bull put spreadu a bear call spreadu se stejnou expirací, tedy čtyři opce. Vydělá, když cena zůstane mezi prodanými striky; max. zisk = přijatý kredit, max. ztráta = šířka spreadu − kredit (při stejně širokých křídlech).</p>' },
+      def: '<p>Kombinace bull put spreadu a bear call spreadu se stejnou expirací, tedy čtyři opce. Vydělá, když cena zůstane mezi prodanými striky; max. zisk = přijatý kredit, max. ztráta = šířka křídla − kredit (šířka křídla je vzdálenost koupeného striku od prodaného; při stejně širokých křídlech).</p>' },
     { id: 'butterfly', term: 'Motýlek (butterfly)', en: 'butterfly spread', module: 'strategie',
       def: '<p>Strategie se třemi striky ve stejných odstupech: koupíš 1 opci s nižším strikem, prodáš 2 se středním a koupíš 1 s vyšším. Je levná, nejvíc vydělá, když cena při expiraci skončí přesně na středním striku, a riskuje jen zaplacený debet.</p>' },
     { id: 'kalendarni-spread', term: 'Kalendářní spread (calendar spread)', en: 'calendar spread', module: 'strategie',
@@ -5266,9 +5278,9 @@ html.has-dialog { overflow: hidden; }
           options: ['Kontrakt stojí 230 $, protože zahrnuje 100 akcií', 'Kontrakt stojí 2,30 $ bez ohledu na počet akcií', 'Za 2,30 $ získáš právo na 1 000 akcií XYZ', 'Kontrakt stojí 23 $, protože zahrnuje 10 akcií'],
           answer: 0,
           explain: 'Prémie se kotuje za jednu akcii a standardní kontrakt zahrnuje 100 akcií: 2,30 × 100 = 230 $. Záměna ceny za akcii a za kontrakt je častá chyba začátečníků.' },
-        { id: 'q9', type: 'tf', q: 'Kupující opce může ztratit víc peněz, než kolik zaplatil na prémii.',
+        { id: 'q9', type: 'tf', q: 'Kupující opce může ztratit víc peněz, než kolik zaplatil na prémii (bez poplatků).',
           answer: false,
-          explain: 'Kupující má jen právo, žádnou povinnost. Nejhorší, co se mu může stát, je, že opce propadne bezcenná a on přijde o celou zaplacenou prémii (plus poplatky).' },
+          explain: 'Kupující má jen právo, žádnou povinnost. Nejhorší, co se mu může stát, je, že opce propadne bezcenná a on přijde o celou zaplacenou prémii. Poplatky brokerovi k tomu přidají jen malou částku.' },
         { id: 'q10', type: 'tf', q: 'Prodávající putu může být povinen koupit akcie za strike, i když na trhu stojí mnohem méně.',
           answer: true,
           explain: 'Prodávající putu převzal povinnost akcie za strike koupit. Když dostane přidělení, musí je koupit za strike, i kdyby tržní cena byla výrazně nižší – proto může ztratit mnohem víc, než inkasoval.' },
@@ -5628,15 +5640,18 @@ html.has-dialog { overflow: hidden; }
   var NB = ' ';
 
   /* Pevné mezery, aby se na úzkém displeji nerozdělilo, co patří k sobě: čísla („9 320 $“, „15 %“),
-     jednopísmenné předložky a spojky („v penězích“, „a ty“) a pomlčka, která nemá začínat řádek.
+     jednopísmenné předložky a spojky („v penězích“, „a ty“), pomlčka, která nemá začínat řádek, a „× 100“.
      Jednopísmenné slovo se váže jen před slovem, číslem nebo HTML značkou, ne ve vzorcích („S − K“, „K · e“).
      Druhý průchod zachytí dvě taková slova za sebou („a v penězích“); bez lookbehindu kvůli iOS 16. */
-  var ONE = /(^|[\s(„>])([ksvzouaiKSVZOUAI]) (?=[0-9A-Za-zÀ-ž„($]|<[a-z])/g;
+  var ONE = /(^|[\s(„>])([ksvzouaiKSVZOUAI]) (?=[0-9A-Za-zÀ-ž„($±]|<[a-z])/g;
   function nb(x) {
     if (typeof x === 'string') {
       return x.replace(/(\d) (?=\d{3}(?!\d))/g, '$1' + NB).replace(/(\d) (?=[$%])/g, '$1' + NB)
-        .replace(ONE, '$1$2' + NB).replace(ONE, '$1$2' + NB).replace(/ – /g, NB + '– ');
+        .replace(ONE, '$1$2' + NB).replace(ONE, '$1$2' + NB).replace(/ – /g, NB + '– ')
+        .replace(/ × (?=\d)/g, ' ×' + NB);
     }
+    /* Generované otázky (gen) projdou stejnou úpravou až po vygenerování. */
+    if (typeof x === 'function') return function () { return nb(x.apply(this, arguments)); };
     if (Array.isArray(x)) return x.map(nb);
     if (x && typeof x === 'object') {
       var o = {};
@@ -5762,7 +5777,7 @@ html.has-dialog { overflow: hidden; }
         title: 'Put jako pojištění (protective put)',
         blocks: [
           { type: 'text', html: '<p>Teď druhé využití putu. Vlastníš 100 akcií XYZ koupených za 100 $ a bojíš se propadu, ale prodávat je nechceš. Koupíš k nim put 95 za 1,80 $. Této kombinaci se říká <span class="term" data-term="protective-put">ochranný put (protective put)</span>.</p>' +
-            '<p>Ať XYZ spadne kamkoli, do expirace můžeš akcie prodat za 95 $. Dokud put platí, mají pro tebe tvých 100 akcií hodnotu aspoň 9 500 $ – to je tvoje <strong>podlaha</strong>. Nejvyšší možná ztráta je pokles ke striku plus zaplacená prémie: (100 − 95 + 1,80) × 100 = <strong>680 $</strong>. Bez putu by tě pád na 70 $ stál 3 000 $, s putem jen 680 $.</p>' +
+            '<p>Ať XYZ spadne kamkoli, do expirace můžeš akcie prodat za 95 $. Dokud put platí, má pro tebe tvých 100 akcií hodnotu aspoň 9 500 $ – to je tvoje <strong>podlaha</strong>. Nejvyšší možná ztráta je pokles ke striku plus zaplacená prémie: (100 − 95 + 1,80) × 100 = <strong>680 $</strong>. Bez putu by tě pád na 70 $ stál 3 000 $, s putem jen 680 $.</p>' +
             '<p>Nahoru zůstává cesta otevřená. Když XYZ vyroste na 120 $, vyděláš na akciích 2 000 $, odečteš 180 $ za pojistku a zbude ti 1 820 $. Bod zvratu celé pozice je 100 + 1,80 = 101,80 $.</p>' },
           { type: 'callout', variant: 'example', title: 'Jako pojištění auta', html: '<p>Prémie je pojistné. Vzdálenost od nákupní ceny ke striku (100 − 95 = 5 $ na akcii) je spoluúčast – tu neseš sám. Vyšší strike znamená menší spoluúčast, ale dražší pojistné.</p>' },
           { type: 'table', caption: 'Tři pojistky pro 100 akcií XYZ koupených za 100 $ (expirace za 6 týdnů)', head: ['Ochranný put', 'Pojistné za kontrakt', 'Spoluúčast na akcii', 'Max. ztráta pozice', 'Bod zvratu'], num: [1, 2, 3, 4], stack: true, rows: rowsProtect },
@@ -5913,11 +5928,19 @@ html.has-dialog { overflow: hidden; }
   var NB = ' ';
   var S0 = 100, IV = 0.30, R = 0.04;
 
-  /* Pevné mezery v číslech („1 415 %“, „0,33 $“), aby se na úzkém displeji nerozdělila na dva řádky. */
+  /* Pevné mezery, aby se na úzkém displeji nerozdělilo, co patří k sobě: čísla („1 415 %“, „0,33 $“),
+     jednopísmenné předložky a spojky („v penězích“, „a put“), pomlčka, která nemá začínat řádek, a „× 100“.
+     Jednopísmenné slovo se váže jen před slovem, číslem nebo HTML značkou, ne ve vzorcích („S − K“, „K · e“).
+     Druhý průchod zachytí dvě taková slova za sebou („a v penězích“); bez lookbehindu kvůli iOS 16. */
+  var ONE = /(^|[\s(„>])([ksvzouaiKSVZOUAI]) (?=[0-9A-Za-zÀ-ž„($±]|<[a-z])/g;
   function nb(x) {
     if (typeof x === 'string') {
-      return x.replace(/(\d) (?=\d{3}(?!\d))/g, '$1' + NB).replace(/(\d) (?=[$%])/g, '$1' + NB);
+      return x.replace(/(\d) (?=\d{3}(?!\d))/g, '$1' + NB).replace(/(\d) (?=[$%])/g, '$1' + NB)
+        .replace(ONE, '$1$2' + NB).replace(ONE, '$1$2' + NB).replace(/ – /g, NB + '– ')
+        .replace(/ × (?=\d)/g, ' ×' + NB);
     }
+    /* Generované otázky (gen) projdou stejnou úpravou až po vygenerování. */
+    if (typeof x === 'function') return function () { return nb(x.apply(this, arguments)); };
     if (Array.isArray(x)) return x.map(nb);
     if (x && typeof x === 'object') {
       var o = {};
@@ -6034,7 +6057,7 @@ html.has-dialog { overflow: hidden; }
             '<p>Posuň cenu na 80 $. Opce je hluboko mimo peníze. Kolik teď stojí?</p>',
             '<p>Najdi cenu akcie, při které je časová hodnota největší.</p>'
           ] },
-          { type: 'reveal', label: 'Ukaž, co jsi měl vidět', html: '<p>Při 120 $ stojí call 25,32 $: 25,00 $ je vnitřní hodnota a jen 0,32 $ časová. Hluboko v penězích se opce chová skoro jako akcie. Těch 32 centů je mimochodem hlavně úrok (0,31 $) – kupující callu platí za akcie až při uplatnění.</p>' +
+          { type: 'reveal', label: 'Ukaž, co jsi měl vidět', html: '<p>Při 120 $ stojí call 25,32 $: 25,00 $ je vnitřní hodnota a jen 0,32 $ časová. Hluboko v penězích se opce chová skoro jako akcie. Těch 32 centů je mimochodem hlavně úrok ze striku (0,31 $) – kupující callu platí za akcie až při uplatnění.</p>' +
             '<p>Při 80 $ stojí call jen 0,07 $. Celá cena je časová hodnota, ale je malá, protože šance, že se XYZ do měsíce vrátí nad 95 $, je mizivá.</p>' +
             '<p>Nejvíc časové hodnoty má opce na penězích: při ceně XYZ 95 $ je to 3,41 $.</p>' },
           { type: 'text', html: '<p>Proč právě na penězích? Tam je výsledek nejistější: i malý pohyb rozhoduje, jestli opce skončí v penězích, nebo propadne. Hluboko v penězích je skoro jisté, že opce hodnotu mít bude, hluboko mimo peníze zase, že ji mít nebude. A za téměř jistý výsledek se nic navíc neplatí.</p>' }
@@ -6043,7 +6066,7 @@ html.has-dialog { overflow: hidden; }
       {
         title: 'Šest faktorů ceny',
         blocks: [
-          { type: 'text', html: '<p>Cenu opce určuje šest vstupů. Strike a expiraci dává kontrakt, zbylé čtyři přináší trh: cenu akcie, volatilitu, úrokovou sazbu a dividendy. Tabulka ukazuje, co se stane s callem a putem 100, když změníš vždy jen jeden z nich.</p>' },
+          { type: 'text', html: '<p>Cenu opce určuje šest vstupů. Strike a expiraci dává kontrakt, zbylé čtyři přináší trh: cenu akcie, volatilitu (IV – jak silně podle trhu bude cena akcie kolísat), úrokovou sazbu a dividendy. Tabulka ukazuje, co se stane s callem a putem 100, když změníš vždy jen jeden z nich.</p>' },
           { type: 'table', caption: 'XYZ za 100 $, strike 100, 30 dní, IV 30 %, sazba 4 % (cena v $ za akcii)', head: ['Co se změní', 'Call 100', 'Put 100'], num: [1, 2], rows: rowsFactors,
             note: 'Dividenda: XYZ vyplatí 1 $ na akcii zhruba v polovině doby do expirace.' },
           { type: 'text', html: '<ul>' +
@@ -6061,7 +6084,7 @@ html.has-dialog { overflow: hidden; }
         title: 'Čas: rozpad časové hodnoty',
         blocks: [
           { type: 'text', html: '<p>Časová hodnota se s blížící expirací ztrácí, ale ne rovnoměrně: nejdřív pomalu, na konci čím dál rychleji. Když se cena XYZ ani volatilita nemění, stojí call 100 při 90 dnech do expirace 6,41 $, při 60 dnech 5,17 $, při 30 dnech 3,59 $, týden před expirací 1,70 $ a den před ní 0,63 $.</p>' },
-          { type: 'table', caption: 'Kolik call 100 ztratí, když XYZ zůstane na 100 $ (IV 30 %)', head: ['Období', 'Call ztratí', 'Průměrně za den'], num: [1, 2], rows: rowsDecay },
+          { type: 'table', caption: 'Kolik call 100 ztratí, když XYZ zůstane na 100 $ (IV 30 %, v $ za akcii)', head: ['Období', 'Call ztratí', 'Průměrně za den'], num: [1, 2], rows: rowsDecay },
           { type: 'text', html: '<p>Za posledních 30 dní ztratí call víc (3,59 $) než za předchozích 60 dní dohromady (2,82 $). Když ho koupíš 90 dní před expirací a akcie se nepohne, víc než polovinu ceny ztratíš až v posledním měsíci.</p>' +
             '<p>Proč? Cena opce na penězích roste zhruba s <strong>odmocninou</strong> zbývajícího času. Čtyřikrát kratší čas proto znamená zhruba poloviční cenu: call 100 s 28 dny stojí 3,46 $, se 7 dny 1,70 $. Stejně se chová i rozkmit ceny akcie – za čtyřikrát delší dobu se akcie typicky pohne jen zhruba dvakrát víc.</p>' },
           { type: 'widget', name: 'pricelab', config: { type: 'call', S: 100, K: 100, days: 60, iv: 0.30, r: 0.04, controls: ['days', 'K'], show: { split: true, greeks: ['theta'], chart: 'time' }, ranges: { days: [0, 90], K: [80, 120] } },
@@ -6085,7 +6108,7 @@ html.has-dialog { overflow: hidden; }
             caption: 'Posouvej implikovanou volatilitu a sleduj cenu callu. Pak přepni na put – volatilita zdražuje obě opce.' },
           { type: 'check', question: { type: 'single', q: 'Před důležitým oznámením vzroste IV akcie XYZ z 30 % na 45 %. Cena akcie ani nic jiného se nezmění. Co se stane s callem 100 a putem 100?', options: ['Oba zdraží', 'Call zdraží, put zlevní', 'Call zlevní, put zdraží', 'Ceny se nezmění'], answer: 0,
             explain: 'Vyšší volatilita znamená větší šanci na velký pohyb oběma směry, a to se hodí callu i putu. Call 100 (30 dní) by zdražil z 3,59 na 5,30 $ a put 100 z 3,26 na 4,97 $.' } },
-          { type: 'callout', variant: 'info', html: '<p>Po oznámení se IV často zase propadne a opce zlevní, i když se akcie pohne správným směrem. Tomu se říká <span class="term" data-term="iv-crush">IV crush</span> a vrátíme se k němu v lekci 6.</p>' }
+          { type: 'callout', variant: 'info', html: '<p>Po oznámení se IV často zase propadne a opce zlevní, i když se akcie pohne správným směrem. Tomu se říká <span class="term" data-term="iv-crush">propad IV (IV crush)</span> a vrátíme se k němu v lekci 6.</p>' }
         ]
       },
       {
@@ -6106,13 +6129,13 @@ html.has-dialog { overflow: hidden; }
       {
         title: 'Parita put–call',
         blocks: [
-          { type: 'text', html: '<p>Ceny callu a putu se stejným strikem a expirací na sobě nejsou nezávislé. Svazuje je jednoduchý vztah – <span class="term" data-term="parita">parita put–call</span>. V přesné podobě platí pro evropské opce na akcie bez dividend.</p>' },
-          { type: 'formula', html: 'C − P = S − K · e<sup>−r·T</sup>', note: 'C = cena callu, P = cena putu (stejný strike K i expirace), S = cena akcie, K · e<sup>−r·T</sup> = dnešní hodnota striku, který zaplatíš až při expiraci' },
+          { type: 'text', html: '<p>Ceny callu a putu se stejným strikem a expirací na sobě nejsou nezávislé. Svazuje je jednoduchý vztah – <span class="term" data-term="parita">parita <span class="nowrap">put–call</span></span>. V přesné podobě platí pro evropské opce na akcie bez dividend.</p>' },
+          { type: 'formula', html: 'C − P = S − K · e<sup>−r·T</sup>', note: 'C = cena callu, P = cena putu (stejný strike K i expirace), S = cena akcie, <span class="nowrap">K · e<sup>−r·T</sup></span> = dnešní hodnota striku, který zaplatíš až při expiraci' },
           { type: 'callout', variant: 'example', title: 'Ověř si to na číslech', html: '<p>Call 100 (30 dní) stojí 3,59 $, put 100 stojí 3,26 $. Levá strana: 3,59 − 3,26 = 0,33 $. Pravá strana: 100 − <span class="nowrap">100 · e<sup>−0,04 · 30/365</sup></span> = 100 − 99,67 = 0,33 $. Sedí to.</p>' },
           { type: 'text', html: '<p>Odkud parita pochází? Kup call 100 a prodej put 100 se stejnou expirací. Při expiraci akcie za 100 $ koupíš tak jako tak: nad 100 $ uplatníš call, pod 100 $ ti přidělí put. Dvojice se tedy chová jako akcie, kterou zaplatíš až při expiraci – říká se jí <strong>syntetická akcie</strong>. Rozdíl C − P proto musí odpovídat ceně akcie minus dnešní hodnota striku.</p>' +
-            '<p>Kdyby se ceny od parity odchýlily, obchodníci by levnější stranu koupili, dražší prodali a inkasovali zisk bez rizika. Tomu se říká <strong>arbitráž</strong>. Tvůrci trhu to dělají automaticky a ve velkém, takže odchylky zmizí dřív, než si jich všimneš.</p>' },
+            '<p>Kdyby se ceny od parity odchýlily, obchodníci by levnější stranu koupili, dražší prodali a inkasovali zisk bez rizika. Tomu se říká <strong>arbitráž</strong>. Velcí obchodníci a tvůrci trhu (market makers), tedy firmy, které na burze stále nabízejí opce k nákupu i prodeji, to dělají automaticky a ve velkém. Odchylky proto zmizí dřív, než si jich všimneš.</p>' },
           { type: 'reveal', label: 'Ukaž příklad arbitráže', html: '<p>Představ si, že by put 100 stál jen 3,00 $ místo 3,26 $. Koupíš akcii za 100 $, koupíš put za 3,00 $ a prodáš call za 3,59 $. Zaplatíš 99,41 $.</p>' +
-            '<p>Při expiraci akcii prodáš přesně za 100 $: pod 100 $ uplatníš put, nad 100 $ ti přidělí call. Kdyby sis 99,41 $ na 30 dní půjčil za 4 %, vrátíš 99,74 $. Bez jakéhokoli rizika ti zbude 0,26 $ na akcii, tedy 26 $ na kontrakt.</p>' },
+            '<p>Při expiraci akcii prodáš přesně za 100 $: pod 100 $ uplatníš put, nad 100 $ ti přidělí call. Kdyby sis 99,41 $ na 30 dní půjčil za 4 % ročně, vrátíš 99,74 $. Bez jakéhokoli rizika ti zbude 0,26 $ na akcii, tedy 26 $ na kontrakt.</p>' },
           { type: 'text', html: '<p>Parita má i praktické důsledky:</p><ul>' +
             '<li>Call na penězích stojí o něco víc než put na penězích (u akcie bez dividend). Rozdíl je úrok ze striku – u XYZ 0,33 $ na 30 dní.</li>' +
             '<li>Akcie + koupený put mají stejný výplatní diagram jako koupený call + hotovost ve výši striku. Proto ochranný put z minulé lekce vypadal jako call.</li>' +
@@ -6123,7 +6146,7 @@ html.has-dialog { overflow: hidden; }
       {
         title: 'Levná ≠ výhodná',
         blocks: [
-          { type: 'text', html: '<p>Začátečníky často lákají levné opce. Call 110 na XYZ stojí 0,66 $, tedy 66 $ za kontrakt, zatímco call 100 stojí 3,59 $. Za cenu jednoho callu 100 koupíš víc než pět callů 110. Vypadá to výhodně, jenže cena odráží, jak pravděpodobné je, že se opce vyplatí.</p>' +
+          { type: 'text', html: '<p>Začátečníky často lákají levné opce. Call 110 na XYZ stojí 0,66 $, tedy 66 $ za kontrakt, zatímco call 100 stojí 3,59 $ (359 $ za kontrakt). Za cenu jednoho callu 100 tak koupíš pět callů 110 a ještě ti zbude. Vypadá to výhodně, jenže cena odráží, jak pravděpodobné je, že se opce vyplatí.</p>' +
             '<p>Aby call 110 při expiraci vydělal, musí XYZ do 30 dní vyrůst nad 110,66 $, tedy o víc než 10 %. <span class="term" data-term="ocekavany-pohyb">Očekávaný pohyb</span> XYZ za 30 dní je přitom při IV 30 % zhruba ±8,60 $ (jak se počítá, uvidíš v lekci 6). Callu 100 stačí růst nad 103,59 $. Podle modelu skončí call 110 v zisku zhruba ve 12 % případů, call 100 asi ve 34 %.</p>' },
           { type: 'table', caption: 'Zisk nebo ztráta na kontrakt při expiraci (pod částkou výnos z vložené prémie)', head: ['XYZ při<br>expiraci', 'Call 100<br>za ' + f.money(call100.premium), 'Call 110<br>za ' + f.money(call110.premium)], num: [0, 1, 2], rows: rowsCheap },
           { type: 'text', html: '<p>Levná opce mimo peníze se chová jako los: většinou propadne celá, výjimečně vydělá mnohonásobek. Opce na penězích vydělává častěji, ale méně. Ani jedna není automaticky „lepší“ – model obě oceňuje tak, aby si cena a šance odpovídaly.</p>' },
@@ -6174,7 +6197,9 @@ html.has-dialog { overflow: hidden; }
           var s = rnd.pick([40, 50, 80, 100, 120, 160, 200]), up = rnd.pick([5, 10, 15]), days = rnd.pick([30, 45, 60]);
           var k = K.round(s * (100 + up) / 100, 2);
           var prem = K.round(K.bs.priceDays('call', s, k, days, 0.3, 0.04), 2);
-          var be = K.round(k + prem, 2), pct = K.round((be - s) / s * 100, 2);
+          /* Přesný výsledek může končit pětkou na třetím místě (44,69 / 40 → 11,725 %). Plovoucí čárka ho
+             spočítá jako 11,72499…, takže drobná korekce zajistí běžné zaokrouhlení nahoru (11,73 %). */
+          var be = K.round(k + prem, 2), pct = K.round((be - s) / s * 100 + 1e-9, 2);
           return { type: 'num',
             q: 'Akcie stojí ' + K.fmt.short(s) + nbsp + '$. Call se strikem ' + K.fmt.short(k) + nbsp + '$ a expirací za ' + days + ' dní stojí ' + K.fmt.money(prem) + '. O kolik procent musí akcie do expirace vyrůst, abys byl v bodě zvratu? (v %, na 2 desetinná místa)',
             answer: pct, tol: 0.01, unit: '%',
@@ -6182,7 +6207,7 @@ html.has-dialog { overflow: hidden; }
         } },
         { id: 'q4', type: 'gen', gen: function (rnd, K) {
           var F = [
-            { t: 'vzroste cena akcie', c: 0, p: 1, w: 'Call je právo koupit, a s dražší akcií proto roste. Put je právo prodat, a s dražší akcií ztrácí.' },
+            { t: 'vzroste cena akcie', c: 0, p: 1, w: 'Call je právo koupit, takže s dražší akcií roste. Put je právo prodat, takže s dražší akcií ztrácí.' },
             { t: 'vzroste implikovaná volatilita', c: 0, p: 0, w: 'Větší rozkmit zvyšuje šanci na velký pohyb, ze kterého těží call i put. Volatilita proto zdražuje obě opce.' },
             { t: 'vzroste úroková sazba', c: 0, p: 1, w: 'S callem platíš strike až později a peníze mezitím vydělávají úrok, call proto mírně zdraží. Put mírně zlevní, protože peníze za prodej dostaneš později.' },
             { t: 'firma oznámí vyšší dividendu vyplácenou před expirací', c: 1, p: 0, w: 'V ex-dividendový den akcie zlevní zhruba o dividendu, kterou držitel opce nedostane. Call proto zlevní a put zdraží.' },
@@ -6295,9 +6320,9 @@ html.has-dialog { overflow: hidden; }
   var divS = S0 - 1 * Math.exp(-R * 15 / 365);   // dividenda 1 $ vyplacená za 15 dní (stejně jako v lekci 4)
   function arrow(a, b) { return f.num(a) + ' → ' + f.money(b); }
   var rowsRho = [
-    ['Sazba 4 → 5 %, 30 dní', arrow(px('call', 100, 30), px('call', 100, 30, { r: 0.05 })), arrow(px('put', 100, 30), px('put', 100, 30, { r: 0.05 }))],
-    ['Sazba 4 → 5 %, 1 rok', arrow(px('call', 100, 365), px('call', 100, 365, { r: 0.05 })), arrow(px('put', 100, 365), px('put', 100, 365, { r: 0.05 }))],
-    ['Dividenda 1 $, 30 dní', arrow(px('call', 100, 30), px('call', 100, 30, { S: divS })), arrow(px('put', 100, 30), px('put', 100, 30, { S: divS }))]
+    ['Sazba 4 → 5 %, expirace 30 dní', arrow(px('call', 100, 30), px('call', 100, 30, { r: 0.05 })), arrow(px('put', 100, 30), px('put', 100, 30, { r: 0.05 }))],
+    ['Sazba 4 → 5 %, expirace 1 rok', arrow(px('call', 100, 365), px('call', 100, 365, { r: 0.05 })), arrow(px('put', 100, 365), px('put', 100, 365, { r: 0.05 }))],
+    ['Dividenda 1 $, expirace 30 dní', arrow(px('call', 100, 30), px('call', 100, 30, { S: divS })), arrow(px('put', 100, 30), px('put', 100, 30, { S: divS }))]
   ];
 
   /* Krok 8: příklad pozice (2 koupené cally 100 + 1 prodaný put 100) — hodnoty za kontrakt */
@@ -6430,7 +6455,7 @@ html.has-dialog { overflow: hidden; }
         blocks: [
           { type: 'text', html: '<p><span class="term" data-term="rho">Rhó</span> říká, o kolik se změní cena opce, když úroková sazba vzroste o 1 procentní bod. Cally mají rhó kladné, puty záporné. Důvod znáš z minulé lekce: s callem zaplatíš strike až později a peníze ti mezitím vydělávají úrok.</p>' +
             '<p>U krátkých opcí je rhó zanedbatelné. Call 100 s expirací za 30 dní má rhó 0,04 $: kdyby sazba vzrostla ze 4 na 5 %, zdražil by z 3,59 na 3,63 $. Jediný den théty s ním pohne víc. U opcí s expirací za rok už rhó znát je.</p>' },
-          { type: 'table', caption: 'Call a put 100 na XYZ (100 $, IV 30 %): cena za akcii před změnou a po ní', head: ['Co se změní (expirace)', 'Call 100', 'Put 100'], num: [1, 2], rows: rowsRho,
+          { type: 'table', caption: 'Call a put 100 na XYZ (100 $, IV 30 %): cena za akcii před změnou a po ní', head: ['Co se změní', 'Call 100', 'Put 100'], num: [1, 2], rows: rowsRho,
             note: 'Dividenda: XYZ vyplatí 1 $ na akcii zhruba v polovině doby do expirace (stejný příklad jako v lekci 4).' },
           { type: 'text', html: '<p>U dividend je to podobně jednoduché. V <span class="term" data-term="ex-dividend">ex-dividendový den</span> akcie zlevní zhruba o dividendu, kterou držitel opce nedostane. Očekávaná dividenda proto call zlevňuje a put zdražuje. Trh ji do cen započítává dopředu, takže opce se výrazněji pohnou hlavně tehdy, když firma dividendu nečekaně zvýší, sníží nebo zruší.</p>' },
           { type: 'callout', variant: 'key', html: '<p>U opcí do pár měsíců rozhodují delta, gama, théta a vega. Rhó sleduj u opcí s expirací za rok a víc, a hlavně když se sazby výrazně mění – jako v roce 2022, kdy americká centrální banka zvedla sazby z blízkosti nuly na víc než 4 %.</p>' }
@@ -6479,7 +6504,7 @@ html.has-dialog { overflow: hidden; }
             '<ul><li><strong>+5 % za týden:</strong> delta přidá asi 266 $, gama 58 $ a théta ubere 44 $. Odhad +280 $ sedí s modelem téměř na dolar.</li>' +
             '<li><strong>IV −10 bodů:</strong> vega pozice 11,40 $ × (−10) = −114 $. Model ukáže totéž – akcie se ani nepohnula, a přesto ztrácíš.</li>' +
             '<li><strong>Nic se nestane 10 dní:</strong> théta odhadne −62 $, skutečnost je −68 $. Théta se během těch 10 dní zrychlila.</li>' +
-            '<li><strong>Skok +15 %:</strong> odhad +1 319 $, model +1 192 $. Rozdíl 127 $ je velký, protože odhad počítá s gamou při 100 $. Jak call zabíhá hluboko do peněz, gama klesá (při 115 $ je skoro jen 0,01) a delta už roste pomaleji, než odhad předpokládá.</li></ul>' },
+            '<li><strong>Skok +15 %:</strong> odhad +1 319 $, model +1 192 $. Rozdíl 127 $ je velký, protože odhad počítá s gamou při 100 $. Jak call zabíhá hluboko do peněz, gama klesá (při 115 $ už je jen asi 0,01) a delta už roste pomaleji, než odhad předpokládá.</li></ul>' },
           { type: 'callout', variant: 'key', html: '<p>Řecká písmena jsou <strong>místní odhad</strong>: přesná pro malé změny a krátký čas. Při velkém skoku ceny nebo těsně před expirací se sama rychle mění a odhad z nich ujíždí. Pak je lepší pozici přecenit modelem – přesně to dělá řádek „Skutečnost“.</p>' }
         ]
       }
@@ -6784,6 +6809,7 @@ html.has-dialog { overflow: hidden; }
             '<li><strong>Beze změny, IV na 35 %:</strong> −263 $. Tolik stojí samotný propad IV a jeden den času.</li>' +
             '<li><strong>+3 %, IV zůstane 80 %:</strong> +141 $. Takhle by obchod dopadl bez propadu IV.</li>' +
             '<li><strong>+10 %, IV na 35 %:</strong> +564 $. Dost velký pohyb propad IV přebije.</li></ul>' +
+            '<p>V rozkladu si všimni řádku „Zbytek“: tady je velký, u skoku o 10 % přes 139 $. IV se změnila o 45 bodů a při tak velkých změnách řecká písmena ujíždějí. Čísla v seznamu jsou proto z přesného přecenění, z řádku „Skutečnost“.</p>' +
             '<p>Aby call den po výsledcích vyšel aspoň na nulu, musela by XYZ vyrůst zhruba na 103,90 $. A nepomohla by ani sázka na pohyb oběma směry: straddle 100 by před výsledky stál 8,83 $ a druhý den (XYZ 103 $, IV 35 %) jen 4,43 $, ztratil by tedy skoro polovinu.</p>' },
           { type: 'callout', variant: 'key', html: '<p>U výsledků hospodaření nestačí trefit směr. Kupující opce potřebuje pohyb větší, než trh už zaplatil v ceně opce. Prodávající na propadu IV vydělává – ale jen do chvíle, kdy akcie skočí víc, než trh čekal.</p>' }
         ]
@@ -6827,7 +6853,7 @@ html.has-dialog { overflow: hidden; }
             { title: 'Prodávající volatility', html: '<ul><li>Inkasuje prémii a vydělává ve většině klidných období.</li><li>Zisky jsou malé a časté.</li><li>Vzácně přijde prudký pohyb a jediná ztráta může smazat zisky mnoha měsíců.</li></ul>' },
             { title: 'Kupující volatility', html: '<ul><li>Platí prémii a ve většině klidných období ztrácí.</li><li>Ztráty jsou malé a časté (théta).</li><li>Vzácně přijde velký pohyb: obchod pak vydělá mnohonásobek, nebo kupujícího ochrání před katastrofou.</li></ul>' }
           ] },
-          { type: 'callout', variant: 'example', title: 'Únor 2018', html: '<p>5. února 2018 se VIX během jediného dne víc než zdvojnásobil – ze 17 na 37. Jeden z nejznámějších burzovních produktů (ETN), které roky vydělávaly na sázce na klid, přišel během jediného dne o víc než 80 % hodnoty a vydavatel ho pak zrušil. Roky malých zisků smazal jediný den.</p>' },
+          { type: 'callout', variant: 'example', title: 'Únor 2018', html: '<p>5. února 2018 se VIX během jediného dne víc než zdvojnásobil – ze 17 na 37. Jeden z nejznámějších burzovních produktů (ETN), které roky vydělávaly na sázce na klid, ztratil přes 80 % hodnoty a vydavatel ho pak zrušil. Roky malých zisků smazal jediný den.</p>' },
           { type: 'text', html: '<p>Ani jedna strana tedy nemá „jisté peníze“. Prodávající dostává zaplaceno za to, že nese riziko vzácné, ale velké ztráty, a musí ji umět ustát. Kupující platí za ochranu a za šanci na velký pohyb, a proto většinou prodělává malé částky. Prodeji opcí se věnuje lekce 7, strategiím na velký pohyb i na klid lekce 9.</p>' },
           { type: 'callout', variant: 'key', html: '<p>U každého obchodu s opcemi si polož otázku: čekám pohyb větší, nebo menší, než trh už započítal do IV? Kupující potřebuje víc pohybu, než zaplatil, prodávající méně, než inkasoval. Kurz ti nic nedoporučuje – jen ukazuje, za co na které straně platíš.</p>' }
         ]
@@ -7239,7 +7265,7 @@ html.has-dialog { overflow: hidden; }
           ] },
           { type: 'callout', variant: 'warn', title: 'Neroluj ztráty donekonečna', html: '<p>Rolování za kredit vypadá jako výhra, ale ztráta nezmizela – jen se přesunula do nové pozice s delší dobou rizika. Než přeroluješ, zeptej se: <em>Otevřel bych tuhle novou pozici i dnes, kdybych žádnou neměl?</em> Pokud ne, je lepší ztrátu uzavřít.</p>' },
           { type: 'check', question: { type: 'num',
-            q: 'Máš krytý call 105, do expirace zbývá 5 dní a XYZ stojí 108 $. Call 105 koupíš zpět za ' + f.money(ccOld) + ' a prodáš call 110 s expirací za 35 dní za ' + f.money(ccNew) + '. Kolik za toto rolování nahoru a ven zaplatíš? (v $ za kontrakt)',
+            q: 'Máš krytý call 105, do expirace zbývá 5 dní a XYZ stojí 108 $. Call 105 koupíš zpět za ' + f.money(ccOld) + ' a prodáš call 110 s expirací za 35 dní za ' + f.money(ccNew) + '. Kolik za toto rolování nahoru a ven zaplatíš? (v $ za kontrakt, jako kladné číslo)',
             answer: ccRoll, tol: 0.01, unit: '$',
             explain: f.num(ccOld) + ' − ' + f.num(ccNew) + ' = ' + f.money(ccRoll / 100) + ' za akcii, tedy ' + usd(ccRoll) + ' za kontrakt (čistý debet). Za to se ti strop posune ze 105 na 110 $, takže při odkoupení dostaneš za akcie o 500 $ víc.' } }
         ]
@@ -8266,7 +8292,7 @@ html.has-dialog { overflow: hidden; }
           q: 'Při jaké ceně akcie má koupený motýlek z callů 95/100/105 při expiraci maximální zisk?',
           options: ['Přesně 100 $, na středním striku', 'Kdekoli mezi 95 a 105 $ stejně', 'Pod 95 $ nebo nad 105 $', 'Na obou bodech zvratu'],
           answer: 0,
-          explain: 'Při ceně 100 $ má hodnotu jen koupený call 95 (5 $) a prodané cally propadnou. Čím dál od 100 $, tím menší zisk, a pod 95 nebo nad 105 $ ztratíš zaplacený debet. Stejný zisk v celém pásmu má iron condor, ne motýlek.' },
+          explain: 'Při ceně 100 $ má hodnotu jen koupený call 95 (5 $) a prodané cally propadnou. Čím dál od 100 $, tím menší zisk. Pod 95 nebo nad 105 $ ztratíš zaplacený debet. Stejný zisk v celém pásmu má iron condor, ne motýlek.' },
         { id: 'q10', type: 'tf',
           q: 'Iron condor může při expiraci prodělat na obou stranách zároveň – na putech i na callech.',
           answer: false,
@@ -8289,7 +8315,7 @@ html.has-dialog { overflow: hidden; }
           q: 'Den před výsledky hospodaření koupíš ATM straddle. Druhý den se akcie pohne o méně, než kolik straddle stál, a IV prudce klesne. Jak obchod nejspíš dopadne?',
           options: ['Ztrátou: pohyb nepokryl prémii a pokles IV opce zlevnil', 'Ziskem: straddle vydělává na pohybu kterýmkoli směrem', 'Přesně na nule: zisk callu vyrovná ztrátu putu', 'Ziskem: pokles IV koupené opce zdražuje'],
           answer: 0,
-          explain: 'Po výsledcích IV spadne (IV crush) a obě opce ztratí většinu časové hodnoty. Zbude hlavně vnitřní hodnota, a ta je menší než zaplacená prémie, protože se akcie pohnula o méně, než straddle stál. Kupující proto potřebuje pohyb větší, než trh čekal.' }
+          explain: 'Po výsledcích IV spadne (IV crush) a obě opce ztratí většinu časové hodnoty. Zbude hlavně vnitřní hodnota. Ta je menší než zaplacená prémie, protože se akcie pohnula o méně, než straddle stál. Kupující proto potřebuje pohyb větší, než trh čekal.' }
       ]
     }
   }));
@@ -8648,7 +8674,7 @@ html.has-dialog { overflow: hidden; }
         } },
         { id: 'q3', type: 'gen', gen: function (rnd, K) {
           var nbsp = '\u00a0';
-          var acct = rnd.step(10000, 50000, 1000), r = rnd.pick([1, 2, 3]), maxLoss = rnd.step(50, 300, 10);
+          var acct = rnd.step(10000, 50000, 1000), r = rnd.pick([1, 2]), maxLoss = rnd.step(50, 300, 10);
           var risk = K.round(acct * r / 100, 2), ratio = risk / maxLoss;
           var n = Math.floor(ratio + 1e-9);
           var tail = n === 0
@@ -8665,7 +8691,7 @@ html.has-dialog { overflow: hidden; }
           var left = K.round(acct * (100 - loss) / 100, 2), lost = K.round(acct - left, 2);
           var need = K.round(lost / left * 100, 1);
           return { type: 'num',
-            q: 'Účet s ' + K.fmt.money(acct, 0) + ' ztratil ' + loss + nbsp + '% a má teď ' + K.fmt.money(left, 0) + '. O kolik procent musí vyrůst, aby se vrátil na ' + K.fmt.money(acct, 0) + '? (v %, zaokrouhli na jedno desetinné místo)',
+            q: 'Na účtu bylo ' + K.fmt.money(acct, 0) + '. Po ztrátě ' + loss + nbsp + '% na něm zbývá ' + K.fmt.money(left, 0) + '. O kolik procent musí účet vyrůst, aby se vrátil na ' + K.fmt.money(acct, 0) + '? (v %, zaokrouhli na jedno desetinné místo)',
             answer: need, tol: 0.05, unit: '%',
             explain: 'Potřebuješ vydělat ' + K.fmt.money(lost, 0) + ' ze zbylých ' + K.fmt.money(left, 0) + ': ' + K.fmt.num(lost, 0) + ' / ' + K.fmt.num(left, 0) + ' = ' + K.fmt.pct(lost / left, 1) + '. Potřebný zisk je vždy větší než ztráta, protože se počítá z menší částky.' };
         } },
@@ -8688,7 +8714,7 @@ html.has-dialog { overflow: hidden; }
           q: 'Opce má kotaci bid 1,80 / ask 2,00. Chceš ji koupit za rozumnou cenu s dobrou šancí na vyplnění. Jak začneš?',
           options: ['Limitním příkazem za 1,90 $, tedy za střední cenu', 'Limitním příkazem za 2,00 $, plnění je pak jisté', 'Limitním příkazem za 1,80 $, bid je přece nákupní cena', 'Tržním příkazem, u opcí na ceně tolik nezáleží'],
           answer: 0,
-          explain: 'Začni u střední ceny (1,80 + 2,00) / 2 = 1,90 $ a případně limit posouvej po pár centech. Za ask zaplatíš zbytečně celé rozpětí a za bid se nákup obvykle nevyplní – bid je cena, za kterou chtějí nakoupit ostatní.' },
+          explain: 'Začni u střední ceny (1,80 + 2,00) / 2 = 1,90 $ a případně limit posouvej po pár centech. Za ask zaplatíš zbytečně o 0,10 $ víc než za střední cenu, tedy 10 $ na kontraktu. Za bid se nákup obvykle nevyplní – bid je cena, za kterou chtějí nakoupit ostatní.' },
         { id: 'q9', type: 'single',
           q: 'Prodal jsi put 50. V den expirace akcie hodinu před zavřením burzy stojí 50,03 $. Co je nejbezpečnější udělat?',
           options: ['Koupit put zpět (buy to close), i když stojí pár centů', 'Nic, put je mimo peníze, takže určitě propadne', 'Prodat další put 50 a získat víc prémie', 'Počkat do pondělí a rozhodnout se podle ceny'],
@@ -8711,7 +8737,7 @@ html.has-dialog { overflow: hidden; }
         { id: 'q13', type: 'tf',
           q: 'U opce se širokým rozpětím bid–ask je tržní příkaz nejlevnější způsob, jak obchod otevřít.',
           answer: false,
-          explain: 'Tržní příkaz se při nákupu vyplní za ask, nebo i hůř, takže zaplatíš celé rozpětí. Limitní příkaz kolem střední ceny bývá výrazně levnější.' },
+          explain: 'Tržní příkaz se při nákupu vyplní za ask, nebo i hůř. Oproti střední ceně tak zaplatíš aspoň polovinu rozpětí navíc a při prodeji za bid ztratíš i druhou polovinu. Limitní příkaz kolem střední ceny bývá výrazně levnější.' },
         { id: 'q14', type: 'multi',
           q: 'Vyber všechny body, které patří do obchodního plánu sepsaného ještě před vstupem.',
           options: ['Max. ztráta a počet kontraktů', 'Cíl zisku, při kterém pozici zavřeš', 'Kdy pozici zavřeš se ztrátou', 'Do kdy nejpozději obchod ukončíš', 'Kolik kontraktů přikoupíš, když se obchod nedaří', 'Kolik obchodů musíš ještě udělat, abys ztrátu dohnal'],
@@ -9361,6 +9387,7 @@ html.has-dialog { overflow: hidden; }
   var K = window.Kurz;
   var h = K.h;
   var NBSP = ' ';
+  var MINUS = K.MINUS || '−';
 
   var TYPES = { single: 1, multi: 1, tf: 1, num: 1 };
 
@@ -9583,7 +9610,7 @@ html.has-dialog { overflow: hidden; }
     root.appendChild(head);
 
     var optBtns = [];
-    var input = null, errEl = null;
+    var input = null, errEl = null, signBtn = null;
     var body;
 
     function refresh() {
@@ -9630,20 +9657,34 @@ html.has-dialog { overflow: hidden; }
     } else {
       input = h('input', { type: 'text', id: uid + '-in', inputmode: 'decimal', autocomplete: 'off', autocapitalize: 'off',
         spellcheck: 'false', enterkeyhint: 'done', class: 'q-input', 'aria-describedby': uid + '-hint' });
-      input.addEventListener('input', function () {
+      var onInput = function () {
         resp = input.value;
         if (errEl) errEl.textContent = '';
         checkBtn.disabled = !hasResp();
         if (opts.onChange) opts.onChange(resp);
-      });
+      };
+      input.addEventListener('input', onInput);
       input.addEventListener('keydown', function (e) {
         if (e.key === 'Enter') { e.preventDefault(); check(); }
+      });
+      // Číselná klávesnice (inputmode=decimal) na iPhonu nemá minus – znaménko přepíná tlačítko „+/−“.
+      signBtn = h('button', { type: 'button', class: 'q-sign', 'aria-controls': uid + '-in',
+        'aria-label': 'Přepnout znaménko plus nebo minus', text: '+/' + MINUS });
+      signBtn.addEventListener('click', function () {
+        if (checked) return;
+        var v = input.value.replace(/^\s+/, '');
+        input.value = /^[-−–]/.test(v) ? v.replace(/^[-−–]\s*/, '') : MINUS + v;
+        onInput();
+        try {
+          input.focus({ preventScroll: true });
+          input.setSelectionRange(input.value.length, input.value.length);
+        } catch (e) { /* ignoruj */ }
       });
       errEl = h('p', { class: 'q-err', role: 'alert' });
       body = h('div', { class: 'q-num' },
         h('label', { class: 'q-num-label', for: uid + '-in', text: 'Tvoje odpověď' }),
-        h('div', { class: 'q-num-row' }, input, inst.unit ? h('span', { class: 'q-unit', text: inst.unit }) : null),
-        h('p', { class: 'q-num-hint', id: uid + '-hint', text: 'Desetinná čárka i tečka fungují, např. 104,5.' }),
+        h('div', { class: 'q-num-row' }, input, inst.unit ? h('span', { class: 'q-unit', text: inst.unit }) : null, signBtn),
+        h('p', { class: 'q-num-hint', id: uid + '-hint', text: 'Desetinná čárka i tečka fungují, např. 104,5. Znaménko minus přepneš tlačítkem +/' + MINUS + '.' }),
         errEl);
     }
     root.appendChild(body);
@@ -9686,6 +9727,7 @@ html.has-dialog { overflow: hidden; }
       var ok = grade(inst, resp);
       root.classList.add('is-checked', ok ? 'is-ok' : 'is-bad');
       if (input) { input.readOnly = true; input.classList.add(ok ? 'is-correct' : 'is-wrong'); }
+      if (signBtn) signBtn.hidden = true;
       markOptions();
       actions.hidden = true;
       fb.className = 'q-fb ' + (ok ? 'is-ok' : 'is-bad');
@@ -10558,7 +10600,10 @@ html.has-dialog { overflow: hidden; }
           ro = new ResizeObserver(function () { layout(false); });
           ro.observe(nav);
         } else window.addEventListener('resize', onResize);
-        if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (nav.isConnected) layout(true); });
+        // popisky se měří – přepočet po načtení písma jen tehdy, když se písmo ještě načítá
+        if (document.fonts && document.fonts.ready && document.fonts.status === 'loading') {
+          document.fonts.ready.then(function () { if (nav.isConnected) layout(true); });
+        }
       },
       destroy: function () {
         if (ro) ro.disconnect();
@@ -11105,8 +11150,9 @@ html.has-dialog { overflow: hidden; }
       }
       var total = s.items.length;
       var isLast = i === total - 1;
-      var head = h('div', { class: 'qz-top' },
-        h('p', { class: 'qz-count', text: 'Otázka ' + (i + 1) + ' z ' + total }), dots(s));
+      // „Otázka 1 z 5“ je nadpis obrazovky (h1), text otázky pod ním je h2 – osnova nadpisů bez mezer
+      var count = function () { return h('h1', { class: 'qz-count', text: 'Otázka ' + (i + 1) + ' z ' + total }); };
+      var head = h('div', { class: 'qz-top' }, count(), dots(s));
       var already = s.ok[i] !== undefined;
       var api = K.quiz.renderQuestion(q, {
         heading: 'h2',
@@ -11116,7 +11162,7 @@ html.has-dialog { overflow: hidden; }
           var first = s.ok[i] === undefined;
           s.resp[i] = r; s.ok[i] = ok; s.phase = 'fb';
           if (first) recordAnswer(s, i, ok);
-          head.replaceChildren(h('p', { class: 'qz-count', text: 'Otázka ' + (i + 1) + ' z ' + total }), dots(s));
+          head.replaceChildren(count(), dots(s));
           K.blocks.enhanceTerms(api.el);
           var nextBtn = h('button', { type: 'button', class: 'btn btn-primary btn-block btn-go qz-next', on: { click: advance } },
             h('span', { text: isLast ? 'Zobrazit výsledek' : 'Další otázka' }), icon('next', 20));

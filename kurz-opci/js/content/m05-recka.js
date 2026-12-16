@@ -371,7 +371,7 @@
         { id: 'q8', type: 'single', q: 'Call na XYZ má deltu 0,25. Co to znamená?',
           options: ['Když XYZ zdraží o 1 $, kontrakt zdraží zhruba o 25 $', 'Když XYZ zdraží o 1 %, opce zdraží zhruba o 25 %', 'Když XYZ zdraží o 1 $, opce zdraží o 25 $ za akcii', 'Opce skončí v zisku s pravděpodobností 25 %'], answer: 0,
           explain: 'Delta 0,25 znamená změnu asi o 0,25 $ za akcii, tedy o 25 $ za kontrakt (× 100). Šanci, že opce skončí v penězích (ne v zisku), odhaduje delta jen přibližně.' },
-        { id: 'q9', type: 'single', q: 'Řecká písmena odhadla zisk callu při skoku XYZ o 15 % na 1 319 $, přesný výpočet modelem dal 1 192 $. Proč se liší?',
+        { id: 'q9', type: 'single', q: 'Při skoku XYZ o 15 % odhadla řecká písmena zisk koupeného callu na 1 319 $ za kontrakt, přesný výpočet modelem dal 1 192 $. Proč se liší?',
           options: ['Řecká písmena se během velkého pohybu sama mění', 'Model Black–Scholes velké pohyby počítá chybně', 'Při velkém pohybu automaticky vzroste IV', 'Odhad zapomněl odečíst zaplacenou prémii'], answer: 0,
           explain: 'Řecká písmena jsou místní odhad pro malé změny. Odhad počítá s deltou a gamou při výchozí ceně, jenže jak call zabíhá do peněz, gama klesá a delta roste pomaleji. Pro velké změny je lepší pozici přecenit modelem.' },
         { id: 'q10', type: 'single', q: 'Jak se mění théta opce na penězích, když se blíží expirace?',

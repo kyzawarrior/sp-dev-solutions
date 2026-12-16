@@ -235,7 +235,7 @@
           var em = K.round(S * iv / 100 * facR, 2);  // stejný zaokrouhlený činitel, jaký dostane student
           return { type: 'num',
             q: 'Akcie stojí ' + K.fmt.short(S) + nbsp + '$ a její opce s expirací za ' + days + ' dní mají IV ' + iv + nbsp + '%. Jaký je očekávaný pohyb (1σ) do expirace? Použij √(' + days + '/365) ≈ ' + K.fmt.num(facR, 4) + '. (v $ za akcii, na 2 desetinná místa)',
-            answer: em, tol: 0.02, unit: '$',
+            answer: em, tol: 0.05, unit: '$',
             explain: 'Očekávaný pohyb = S × IV × √(dny/365) = ' + K.fmt.short(S) + ' × ' + K.fmt.num(iv / 100) + ' × ' + K.fmt.num(facR, 4) + ' ≈ ' + K.fmt.money(em) + '. Zhruba v 68' + nbsp + '% případů tedy akcie do expirace skončí mezi ' + K.fmt.num(S - em) + ' a ' + K.fmt.money(S + em) + '.' };
         } },
         { id: 'q2', type: 'gen', gen: function (rnd, K) {
