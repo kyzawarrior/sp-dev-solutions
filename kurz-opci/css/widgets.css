@@ -196,3 +196,37 @@
 .w-leg-rm:hover { color: var(--loss); }
 .w-leg-body { display: grid; gap: 12px; padding: 2px 12px 14px; }
 .w-leg-body[hidden] { display: none; }
+
+/* ---------- pricelab ---------- */
+.w-pl-price { display: grid; gap: 2px; }
+.w-pl-k { font-weight: 600; font-size: calc(15px * var(--fs)); color: var(--muted); }
+.w-pl-price .w-note { margin-top: 6px; }
+.w-split { display: grid; gap: 8px; }
+.w-split-bar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--surface-2); }
+.w-split-in { display: block; height: 100%; background: var(--ink); }
+.w-split-tv { display: block; height: 100%; background: var(--amber); }
+@media (prefers-reduced-motion: no-preference) { .w-split-in, .w-split-tv { transition: width .12s linear; } }
+.w-split-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: calc(15px * var(--fs)); line-height: 1.35; }
+.w-split-legend span { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.w-split-legend b { font-weight: 800; }
+.w-sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: var(--ink); }
+.w-sw.is-tv { background: var(--amber); }
+.w-greeks { gap: 10px; }
+.w-greek { background: var(--bg); border-radius: var(--radius-s); padding: 12px 14px; display: grid; gap: 4px; }
+.w-greek-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.w-greek-n { font-weight: 800; }
+.w-greek-v { font-weight: 800; font-size: calc(19px * var(--fs)); font-variant-numeric: tabular-nums; }
+.w-greek-s { margin: 0; font-size: calc(15px * var(--fs)); line-height: 1.45; }
+
+/* ---------- scenario ---------- */
+.w-sc-legs { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.w-sc-legs li { display: flex; align-items: center; gap: 12px; margin: 0; font-weight: 700; line-height: 1.3; }
+.w-sc-legs li.is-short .w-leg-dot { background: transparent; border: 3.5px solid var(--ink); }
+.w-bd td { vertical-align: middle; }
+.w-bd-l { display: block; font-weight: 700; }
+.w-bd-d { display: block; font-size: calc(13px * var(--fs)); color: var(--muted); line-height: 1.35; overflow-wrap: anywhere; }
+.w-bd tr.w-bd-est td { border-top: 2px solid var(--ink); }
+.w-bd tr.w-bd-est td.n, .w-bd tr.w-bd-exact td.n { font-weight: 800; }
+.w-bd tr.w-bd-exact td { background: var(--surface); }
+.w-bd tr.w-bd-exact td:first-child { border-radius: 8px 0 0 8px; }
+.w-bd tr.w-bd-exact td:last-child { border-radius: 0 8px 8px 0; }
